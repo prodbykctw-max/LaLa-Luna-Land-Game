@@ -211,6 +211,14 @@ button.ghost{background:transparent;color:var(--bone);border:1px solid rgba(247,
 @media (hover:hover) and (pointer:fine){.pick:hover{border-color:var(--acc);transform:translateY(-2px)}}
 .pick:focus-visible,.isle[role=button]:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
 .isle[role=button]{cursor:pointer}
+/* Reel UX details (Dec 13): the Travel rows are one 21px line, under the 44px touch minimum. This grows only the
+   area that answers a tap - nothing is drawn, nothing moves. Rows are 10px apart, so each one reaches 5px into the
+   gap (half of it) and two neighbours' tap areas can never overlap; the first row also reaches up and the last row
+   down by 12px, into the space around the list, so a lone row is 45px tall. Sideways it is already the card's width. */
+.isle[role=button]{position:relative}
+.isle[role=button]::after{content:"";position:absolute;inset:-5px 0}
+.isle[role=button]:first-child::after{top:-12px}
+.isle[role=button]:last-child::after{bottom:-12px}
 .pick h3{font-family:"Instrument Serif",serif;font-style:italic;font-size:21px;color:var(--acc);font-weight:400}
 .pick .s{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-top:5px}
 .pick .st{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:11px;opacity:.55}
@@ -5442,6 +5450,17 @@ addEventListener("pointerup", e => {
 });
 $("mute").onclick = () => { AU.on = !AU.on; if(AU.master) AU.master.gain.value = AU.on ? .9 : 0;
   $("mute").textContent = AU.on ? "Sound on" : "Sound off"; };
+/* HAPTIC TAP (Dec 13, reel UX details). One short buzz on the buttons that commit to something: Step outside, Go ashore,
+   Go in, Back to the island, the second tap of Start over, "Yes, start over", and a pick in the boat or Travel list.
+   Android browsers only - iOS Safari has no vibrate(), where this is a silent no-op. Feature-detected, wrapped in
+   try/catch, and silent when Sound is off or the device asks for reduced motion. Delegated and capture-phase, so
+   none of those buttons' own handlers are touched. Jump / Interact / the sticks are controls and are left alone. */
+{ const BUZZ = {bBegin:1, bIntro:1, bEnter:1, bEnd:1, bResetYes:1};
+  document.addEventListener("click", e => { try{
+    if(!navigator.vibrate || !AU.on || GLIDE_REDUCE.matches) return;
+    const t = e.target && e.target.closest ? e.target.closest("button,.pick,.isle[role=button]") : null; if(!t) return;
+    if(BUZZ[t.id] || (t.id === "bTitleReset" && t.dataset.armed) || t.classList.contains("pick") || t.classList.contains("isle")) navigator.vibrate(10);
+  }catch(err){} }, true); }
 
 /* ============================================================
    FX

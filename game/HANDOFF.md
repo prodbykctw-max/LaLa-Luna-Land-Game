@@ -2416,3 +2416,21 @@ pass, after this change:
 - `I.moons`: one geometry, one material, 21-35 per island, plus the same again for their rings.
 - `-:ShapeGeometry` on hub/green/gr/town: one geometry, N materials that differ only in colour.
 - Town `I.buildings`: 284 separate meshes.
+
+---
+
+## Reel UX details, 2026-12-13 (branch `design/reel-ux-details-2026-12-13`, no visible change, BUILD not bumped)
+
+Two invisible changes, both in `index.html`, based on the live `main` (live page was byte-identical to `main` on 2026-12-13).
+
+- **Bigger tap area on the Travel rows.** `.isle[role=button]` rows are one 21px line. They now carry an invisible
+  `::after` hit area (5px into the 10px gap above and below, so neighbours can never overlap; the first row reaches 12px
+  up and the last row 12px down). A lone row is ~46px tall, first/last rows ~38px, middle rows ~31px: more than that would
+  need the rows spaced further apart, which is a visible change and was left for the owner. Every other control measured
+  at 390x844 was already 44px or more.
+- **Haptic tap.** One `navigator.vibrate(10)` on Step outside, Go ashore, Go in, Back to the island, the confirming second
+  tap of Start over, "Yes, start over", and a pick in the boat or Travel list. Delegated capture-phase `click` listener next
+  to the Sound button; feature-detected, try/catch, silent when Sound is off or reduced motion is on. Android only (iOS Safari
+  has no `vibrate`). Jump, Interact and the sticks are controls and were not touched.
+- Checked and left alone: no password fields; `overscroll-behavior:none` on `html,body` is part of the touch lock on a game
+  with no scrolling page; the only scroller is the `.ov` overlay (`overflow:auto`), which has no overscroll rule of its own and so keeps its native end-of-list bounce.
