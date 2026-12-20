@@ -146,11 +146,27 @@ if (mode === 'wind') {
   const PW = 540, PH = 720, dir = `${OUT}/tw_${opt}`; mkdirSync(dir, { recursive: true });
   const H = await openCtl({ viewport: { width: PW, height: PH }, query: 'trees=' + opt + (process.env.QX ? '&' + process.env.QX : '') });
   await clockCheck(H, opt);
-  const p = await H.page.evaluate(PICK); const P = poses(p);
-  console.error('[island]', await H.page.evaluate(() => window.__T.CUR.cfg.key));
+  let p, pose;
+  if (island === 'green') {
+    /* the willow clip: the most isolated willow on green (colliders are the same in every look), whole tree in frame (portrait pane), 15 u off, outside every crown, Lala beside it */
+    await gotoIsland(H, 'green');
+    const wc = await H.page.evaluate(() => { const I = window.__T.CUR, sp = I.cfg.spawn, all = I.colliders.filter(c => c.camR > 1 && (c.kind === 'tree' || c.kind === 'willow')), ws = all.filter(c => c.kind === 'willow'); let best = null, bs = -1e9;
+      for (const c of ws) { let nb = 1e9; for (const o of all) if (o !== c) nb = Math.min(nb, Math.hypot(o.x - c.x, o.z - c.z)); const d = Math.hypot(c.x - sp[0], c.z - sp[1]); const sco = Math.min(nb, 16) - .04 * d; if (sco > bs) { bs = sco; best = c; } }
+      const c = best, sc = c.r / .55, a0 = Math.atan2(sp[1] - c.z, sp[0] - c.x); let pick = null, pc = -1e9;
+      for (let k = -8; k < 8; k++) { const a = a0 + k * Math.PI / 8, ex = c.x + Math.cos(a) * 15, ez = c.z + Math.sin(a) * 15; let clr = 1e9;
+        for (const o of all) { if (o === c) continue; const osc = o.r / .55; for (let f = 0; f <= .62; f += .06) { const px = ex + (c.x - ex) * f, pz = ez + (c.z - ez) * f; clr = Math.min(clr, Math.hypot(o.x - px, o.z - pz) - (5.0 * osc + .8)); } }
+        const sc2 = Math.min(clr, 4) - .12 * Math.abs(k); if (sc2 > pc) { pc = sc2; pick = { a, clr }; } }
+      return { x: c.x, z: c.z, g: I.height(c.x, c.z), sc, a: pick.a, clr: pick.clr }; });
+    p = { x: wc.x, z: wc.z, g: wc.g, sc: wc.sc, spawn: [0, 0] }; const wux = Math.cos(wc.a), wuz = Math.sin(wc.a);
+    pose = { at: [wc.x + wux * 4.2 - wuz * 1.4, wc.z + wuz * 4.2 + wux * 1.4], e: [wc.x + wux * 19, wc.g + 4.0, wc.z + wuz * 19], t: [wc.x, wc.g + 4.5 * Math.max(1, wc.sc * .9), wc.z] };
+    console.error('[willow wind]', JSON.stringify(wc));
+  } else {
+  p = await H.page.evaluate(PICK); const P = poses(p);
   /* a closer pose than the lineup's close shot: the tree fills the pane, Lala beside it */
   const dx = p.spawn[0] - p.x, dz = p.spawn[1] - p.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, px = -uz, pz = ux;
-  const pose = { at: P.close.at, e: [p.x + ux * 4 + px * 17, p.g + 4.2, p.z + uz * 4 + pz * 17], t: [p.x + ux * 1.2, p.g + 4.6 * Math.max(1, p.sc), p.z + uz * 1.2] };
+  pose = { at: P.close.at, e: [p.x + ux * 4 + px * 17, p.g + 4.2, p.z + uz * 4 + pz * 17], t: [p.x + ux * 1.2, p.g + 4.6 * Math.max(1, p.sc), p.z + uz * 1.2] };
+  }
+  console.error('[island]', await H.page.evaluate(() => window.__T.CUR.cfg.key));
   await H.page.evaluate(`${POSE_SRC}(${JSON.stringify(pose)})`);
   await settle(H, 90);
   for (let i = 0; i < FR; i++) {
