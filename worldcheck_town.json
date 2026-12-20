@@ -1,0 +1,115 @@
+{
+ "island": "town",
+ "items": 54,
+ "leftovers": [],
+ "shore": [],
+ "bakedInSea": {
+  "n": 0,
+  "sample": []
+ },
+ "facing": [],
+ "sliding": {
+  "flamingo": {
+   "n": 6,
+   "why": "plays a clip, but not a walk",
+   "who": [
+    {
+     "rig": "flamingo",
+     "clip": "idle",
+     "at": [
+      -21.4,
+      174
+     ],
+     "moved": 1.01
+    },
+    {
+     "rig": "flamingo",
+     "clip": "idle",
+     "at": [
+      -44.5,
+      155.9
+     ],
+     "moved": 1.01
+    },
+    {
+     "rig": "flamingo",
+     "clip": "idle",
+     "at": [
+      29.4,
+      204.1
+     ],
+     "moved": 1.01
+    },
+    {
+     "rig": "flamingo",
+     "clip": "idle",
+     "at": [
+      -31,
+      165.1
+     ],
+     "moved": 1.01
+    },
+    {
+     "rig": "flamingo",
+     "clip": "idle",
+     "at": [
+      26.3,
+      200.4
+     ],
+     "moved": 1.01
+    },
+    {
+     "rig": "flamingo",
+     "clip": "idle",
+     "at": [
+      -34.5,
+      163.7
+     ],
+     "moved": 1.01
+    }
+   ]
+  }
+ },
+ "moved": {
+  "cow": 2,
+  "chicken": 7,
+  "iguana": 2,
+  "troupial": 4,
+  "flamingo": 6
+ },
+ "swimOnly": {},
+ "postman": {
+  "riderVsHorse": 0,
+  "moving": true,
+  "horseVsTravel": 1
+ },
+ "mounts": [
+  {
+   "who": "Neri",
+   "riderVsMount": 0
+  }
+ ],
+ "take": [
+  {
+   "kind": "ability",
+   "hidden": true,
+   "ghostsLeft": 0
+  },
+  {
+   "kind": "pen",
+   "hidden": true,
+   "ghostsLeft": 0
+  },
+  {
+   "kind": "letter",
+   "hidden": true,
+   "ghostsLeft": 0
+  },
+  {
+   "kind": "secret",
+   "hidden": true,
+   "ghostsLeft": 0
+  }
+ ],
+ "errors": []
+}
