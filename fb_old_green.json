@@ -1,0 +1,99 @@
+{
+ "green": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1761366,
+    "calls": 838
+   },
+   {
+    "spot": "Horse Hill",
+    "tris": 1852354,
+    "calls": 739
+   },
+   {
+    "spot": "The High Rock",
+    "tris": 1713027,
+    "calls": 348
+   },
+   {
+    "spot": "The Ruins",
+    "tris": 1771326,
+    "calls": 391
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1578953,
+   "meshes": 931,
+   "uniqueMaterials": 673,
+   "uniqueGeometries": 836,
+   "lights": 9,
+   "shadowCasters": 453,
+   "skinnedTris": 310819,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 397077,
+     "meshes": 141
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 282819,
+     "meshes": 20
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 258802,
+     "meshes": 7
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 200856,
+     "meshes": 6
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 140602,
+     "meshes": 20
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 22408,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 16778,
+     "meshes": 81
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 16395,
+     "meshes": 10
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 7404,
+     "meshes": 110
+    },
+    {
+     "key": "MeshBasicMaterial:TorusGeometry",
+     "tris": 5508,
+     "meshes": 10
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
