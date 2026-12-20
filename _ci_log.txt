@@ -1,0 +1,155 @@
+{"video":false,"tag":"new","clockSteps":{"green":[17,17,16,17,17,16]},"errors":{"green":[]},"shots":{"green":[19,79,95,110,139,145,151,157,163,169,175,181,187,193,199],"green_finalPose":{"x":0,"y":0.75,"z":748.027}},"simFrames":{"green":120},"seedState":{"green":{"fc":231,"npcs":[["Wren",-36.91,140.1,"walk",-0.01],["Juno",59.54,77.21,"idle",5.71],["Marisol",-7,256,"idle",0.48],["Dee",-106,-64,"idle",0.3],["Theo",81.02,-144.27,"walk",-0.01],["Nan",40.3,26.51,"walk",-0.01],["Ollie the postman",0,248,"idle",0.07]]}}}
+{"video":false,"tag":"old","clockSteps":{"green":[17,17,16,17,17,16]},"errors":{"green":[]},"shots":{"green":[19,79,95,110,139,145,151,157,163,169,175,181,187,193,199],"green_finalPose":{"x":0,"y":0.75,"z":748.027}},"simFrames":{"green":120},"seedState":{"green":{"fc":237,"npcs":[["Wren",-39.55,138.32,"walk",-0.01],["Juno",56,77.98,"idle",4.14],["Marisol",-7,256,"idle",0.46],["Dee",-106,-64,"idle",0.28],["Theo",80.86,-143.73,"walk",-0.01],["Nan",38.79,23.58,"idle",3.66],["Ollie the postman",0,248,"idle",0.05]]}}}
+{"video":false,"tag":"old2","clockSteps":{"green":[17,17,16,17,17,16]},"errors":{"green":[]},"shots":{"green":[19,79,95,110,139,145,151,157,163,169,175,181,187,193,199],"green_finalPose":{"x":0,"y":0.75,"z":748.027}},"simFrames":{"green":120},"seedState":{"green":{"fc":231,"npcs":[["Wren",-38.72,139.25,"walk",-0.01],["Juno",56.76,80.71,"idle",1.64],["Marisol",-7,256,"idle",0.46],["Dee",-106,-64,"idle",0.28],["Theo",81.29,-143.9,"walk",-0.01],["Nan",41.18,25.85,"walk",-0.01],["Ollie the postman",0,248,"idle",0.05]]}}}
+{"video":false,"tag":"new2","clockSteps":{"green":[17,17,16,17,17,16]},"errors":{"green":[]},"shots":{"green":[19,79,95,110,139,145,151,157,163,169,175,181,187,193,199],"green_finalPose":{"x":0,"y":0.75,"z":748.027}},"simFrames":{"green":120},"seedState":{"green":{"fc":231,"npcs":[["Wren",-39.33,138.62,"walk",-0.01],["Juno",52.07,80.52,"idle",5.33],["Marisol",-7,256,"idle",0.46],["Dee",-106,-64,"idle",0.28],["Theo",81.18,-144.24,"walk",-0.01],["Nan",37.08,26.12,"walk",-0.01],["Ollie the postman",0,248,"idle",0.05]]}}}
+==DIFF old-old2
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+==DIFF new-new2
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+==DIFF old-new
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+==DIFF old-new2
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+==DIFF old2-new
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+==DIFF old2-new2
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+rc=1
