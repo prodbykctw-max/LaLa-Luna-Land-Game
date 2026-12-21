@@ -1900,6 +1900,9 @@ function bakeGeoC(){
               while(s <= s1){ const q = at(s); anchors.push({x: q.x + (ar() - .5) * .2, y: q.y + (ar() - .5) * .1, z: q.z + (ar() - .5) * .2, r: Math.hypot(q.x, q.z), cf: c.cf, tw: c.twig, ci, lb, off: Math.abs(s - cc) / half, tip: s1 >= Lt - .01});
                 s += (.26 + .14 * ar()) / WDENS; } });
             { let s = Lt * .08 + .2 * ar(); const se = Lt * (c.twig ? .80 : .74); while(s < se){ const q = at(s), l = Math.hypot(q.tx, q.ty, q.tz) || 1; if(c.twig ? q.ty / l < .40 : q.ty / l < .93) covers.push({x: q.x, y: q.y, z: q.z, tx: q.tx / l, ty: q.ty / l, tz: q.tz / l, r: Math.hypot(q.x, q.z), ci}); s += (.40 + .20 * ar()) / WDENS; } } });
+          /* the cap: chains hung from the dome's own top (a few in a ring, a few over the middle), so the crown is one rounded mass and not two humps with a dip between */
+          const cw = mulberry32(seedOf("willow-cap:" + sp.seed));
+          for(let k = 0; k < 26; k++){ const a = cw() * 6.2832, rr = 2.3 * Math.sqrt(cw()), ux = Math.cos(a), uz = Math.sin(a); covers.push({x: ux * rr, y: 8.5 - .10 * rr * rr + (cw() - .5) * .3, z: uz * rr, tx: ux, ty: 0, tz: uz, r: rr, ci: -1, cap: true}); }
           SK = {curves, anchors, covers};
         }
         /* the limbs as tubes, merged into the branch mesh next to the trunk */
@@ -1919,7 +1922,7 @@ function bakeGeoC(){
           const all = ni.concat(bidx.map(x => x + nb)); ng2.setIndex(new THREE.BufferAttribute(new Uint32Array(all), 1)); ng2.computeBoundingSphere(); l.branches = ng2; }
         const anchorsL = SK.anchors;
         const pos = [], nor = [], uv = [], col = [], aB = [], aW = [], aEx = [], idx = [];
-        const WTINT = QS.get('wtint') ? QS.get('wtint').split(',').map(Number) : [.85, .66, .42];
+        const WTINT = QS.get('wtint') ? QS.get('wtint').split(',').map(Number) : [.80, .66, .44];
         const V = new THREE.Vector3(), Dk = new THREE.Vector3(), O = new THREE.Vector3(), O0 = new THREE.Vector3(), P0 = new THREE.Vector3(), R = new THREE.Vector3(), P = new THREE.Vector3(), UPv = new THREE.Vector3(0, 1, 0), Nn = new THREE.Vector3();
         /* one hanging chain of willow-sprig cards from a point P0, falling to floorY. Card: WCW x WCL world units (the proportions the sprig was drawn in, so its
            leaves stay about 9:1), the sprig's base at the top of the chain, its tip hanging down. Overlap 38%. lean: sideways drift per unit of fall (outward +,
@@ -1954,7 +1957,7 @@ function bakeGeoC(){
           O0.set(an.x, 0, an.z); if(O0.lengthSq() < .01) O0.set(Math.cos(rl), 0, Math.sin(rl)); O0.normalize();
           chain(P0.set(an.x, an.y, an.z), O0, wr, fl, sz, wm, lean, null);
           if(wr() < .5){ const sx = (wr() - .5) * .5, sz2 = (wr() - .5) * .5; chain(P0.set(an.x + sx, an.y - .15, an.z + sz2), O0, wr, Math.max(.06, Math.min(an.y - 1.0, fl + (an.y - fl) * (.25 + .4 * wr()))), sz * .85, wm, lean, null); } });
-        SK.covers.forEach((cv, ci) => { if(ci % stride) return; const wr = mulberry32(seedOf('wv:' + sp.seed + ':' + ci));
+        SK.covers.forEach((cv, ci) => { if(ci % Math.min(stride, 2) && !cv.cap) return; const wr = mulberry32(seedOf('wv:' + sp.seed + ':' + ci));
           O0.set(cv.x, 0, cv.z); if(O0.lengthSq() < .01) O0.set(1, 0, 0); O0.normalize();
           chain(P0.set(cv.x, cv.y, cv.z), O0, wr, cv.y - (1.6 + 1.2 * wr()), (.80 + wr() * .35) * scl, .9 + wr() * .3, .12, {x: cv.tx, y: cv.ty, z: cv.tz}); });
         const ng = new THREE.BufferGeometry();
