@@ -1,0 +1,207 @@
+==NEW-top
+{"island":"town","cur":"town","total":{"calls":407,"tris":1136534},"shadow":{"calls":160,"tris":471919},"programs":205,"zeroMain":5,"zeroShadow":0}
+==OLD-top
+{"island":"town","cur":"town","total":{"calls":392,"tris":1124165},"shadow":{"calls":146,"tris":448809},"programs":201,"zeroMain":5,"zeroShadow":0}
+==NEW-fb
+[budget] town: spawn 1905057 tris/629 calls | The Square 1709318 tris/432 calls | The Point 1445940 tris/171 calls | The Beach 1873907 tris/536 calls | top: skinned:MeshStandardMaterial:BufferGeometry=634993, MeshStandardMaterial:BufferGeometry=482532, inst:MeshStandardMaterial-merged:BufferGeometry=250111
+{
+ "town": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1905057,
+    "calls": 629
+   },
+   {
+    "spot": "The Square",
+    "tris": 1709318,
+    "calls": 432
+   },
+   {
+    "spot": "The Point",
+    "tris": 1445940,
+    "calls": 171
+   },
+   {
+    "spot": "The Beach",
+    "tris": 1873907,
+    "calls": 536
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1927321,
+   "meshes": 1290,
+   "uniqueMaterials": 984,
+   "uniqueGeometries": 1015,
+   "lights": 9,
+   "shadowCasters": 716,
+   "skinnedTris": 796460,
+   "top": [
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 634993,
+     "meshes": 96
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 482532,
+     "meshes": 182
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 250111,
+     "meshes": 23
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 161248,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 110540,
+     "meshes": 10
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 18182,
+     "meshes": 118
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 6528,
+     "meshes": 209
+    },
+    {
+     "key": "MeshStandardMaterial-merged:SphereGeometry",
+     "tris": 5460,
+     "meshes": 7
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+==OLD-fb
+[budget] town: spawn 1880334 tris/588 calls | The Square 1733271 tris/419 calls | The Point 1438072 tris/159 calls | The Beach 1880330 tris/523 calls | top: skinned:MeshStandardMaterial:BufferGeometry=635006, MeshStandardMaterial:BufferGeometry=472143, inst:MeshStandardMaterial-merged:BufferGeometry=248424
+{
+ "town": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1880334,
+    "calls": 588
+   },
+   {
+    "spot": "The Square",
+    "tris": 1733271,
+    "calls": 419
+   },
+   {
+    "spot": "The Point",
+    "tris": 1438072,
+    "calls": 159
+   },
+   {
+    "spot": "The Beach",
+    "tris": 1880330,
+    "calls": 523
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1914214,
+   "meshes": 1275,
+   "uniqueMaterials": 972,
+   "uniqueGeometries": 1002,
+   "lights": 9,
+   "shadowCasters": 699,
+   "skinnedTris": 796473,
+   "top": [
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 635006,
+     "meshes": 96
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 472143,
+     "meshes": 171
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 248424,
+     "meshes": 20
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 161248,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 112892,
+     "meshes": 11
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 18182,
+     "meshes": 118
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 6528,
+     "meshes": 209
+    },
+    {
+     "key": "MeshStandardMaterial-merged:SphereGeometry",
+     "tris": 5460,
+     "meshes": 7
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+rc=0
