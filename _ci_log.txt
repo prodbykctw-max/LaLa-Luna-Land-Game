@@ -1,0 +1,207 @@
+==NEW-top
+{"island":"sanity","cur":"sanity","total":{"calls":448,"tris":1596026},"shadow":{"calls":88,"tris":364147},"programs":247,"zeroMain":6,"zeroShadow":0}
+==OLD-top
+{"island":"sanity","cur":"sanity","total":{"calls":401,"tris":1387290},"shadow":{"calls":65,"tris":263979},"programs":247,"zeroMain":6,"zeroShadow":0}
+==NEW-fb
+[budget] sanity: spawn 2306723 tris/538 calls | Lighthouse Rock 1445324 tris/327 calls | The Sea Stack 1007102 tris/151 calls | The Shallows 965006 tris/113 calls | top: MeshStandardMaterial:BufferGeometry=372815, inst:MeshStandardMaterial-merged:BufferGeometry=228506, skinned:MeshPhysicalMaterial:BufferGeometry=153562
+{
+ "sanity": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 2306723,
+    "calls": 538
+   },
+   {
+    "spot": "Lighthouse Rock",
+    "tris": 1445324,
+    "calls": 327
+   },
+   {
+    "spot": "The Sea Stack",
+    "tris": 1007102,
+    "calls": 151
+   },
+   {
+    "spot": "The Shallows",
+    "tris": 965006,
+    "calls": 113
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1250069,
+   "meshes": 867,
+   "uniqueMaterials": 585,
+   "uniqueGeometries": 776,
+   "lights": 12,
+   "shadowCasters": 461,
+   "skinnedTris": 244048,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 372815,
+     "meshes": 77
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 228506,
+     "meshes": 16
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 153562,
+     "meshes": 11
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 134608,
+     "meshes": 6
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 87207,
+     "meshes": 34
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 86056,
+     "meshes": 14
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 61798,
+     "meshes": 3
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 20762,
+     "meshes": 116
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 10164,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:LatheGeometry",
+     "tris": 10088,
+     "meshes": 17
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 5196,
+     "meshes": 143
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+==OLD-fb
+[budget] sanity: spawn 1984603 tris/459 calls | Lighthouse Rock 1190868 tris/278 calls | The Sea Stack 1069907 tris/104 calls | The Shallows 1063710 tris/92 calls | top: MeshStandardMaterial:BufferGeometry=371843, skinned:MeshPhysicalMaterial:BufferGeometry=153562, ShaderMaterial:BufferGeometry=134608
+{
+ "sanity": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1984603,
+    "calls": 459
+   },
+   {
+    "spot": "Lighthouse Rock",
+    "tris": 1190868,
+    "calls": 278
+   },
+   {
+    "spot": "The Sea Stack",
+    "tris": 1069907,
+    "calls": 104
+   },
+   {
+    "spot": "The Shallows",
+    "tris": 1063710,
+    "calls": 92
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1125785,
+   "meshes": 841,
+   "uniqueMaterials": 585,
+   "uniqueGeometries": 751,
+   "lights": 12,
+   "shadowCasters": 435,
+   "skinnedTris": 244048,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 371843,
+     "meshes": 77
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 153562,
+     "meshes": 11
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 134608,
+     "meshes": 6
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 127440,
+     "meshes": 2
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 125608,
+     "meshes": 5
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 87207,
+     "meshes": 34
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 20762,
+     "meshes": 116
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 10164,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:LatheGeometry",
+     "tris": 10088,
+     "meshes": 17
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 5196,
+     "meshes": 143
+    },
+    {
+     "key": "MeshBasicMaterial:SphereGeometry",
+     "tris": 4516,
+     "meshes": 32
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+rc=0
