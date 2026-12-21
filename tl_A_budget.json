@@ -1,0 +1,56 @@
+{
+ "opt": "A",
+ "island": "green",
+ "rows": [
+  {
+   "view": "desktop",
+   "mainPass": {
+    "calls": 217,
+    "tris": 1361851,
+    "samples": 2,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "withShadowPass": {
+    "calls": 272,
+    "tris": 1770420,
+    "samples": 2,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "shadowOnly": {
+    "calls": 55,
+    "tris": 408569
+   },
+   "curKey": "green",
+   "instMeshesVisible": 5,
+   "mobileFlag": false,
+   "errors": []
+  },
+  {
+   "view": "phone",
+   "mainPass": {
+    "calls": 185,
+    "tris": 1089425,
+    "samples": 5,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "withShadowPass": {
+    "calls": 240,
+    "tris": 1406196,
+    "samples": 4,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "shadowOnly": {
+    "calls": 55,
+    "tris": 316771
+   },
+   "curKey": "green",
+   "instMeshesVisible": 5,
+   "mobileFlag": true,
+   "errors": []
+  }
+ ]
+}
