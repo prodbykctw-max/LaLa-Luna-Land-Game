@@ -52,7 +52,7 @@ body.dark #grain{opacity:.16}
 #letters{display:flex;gap:6px;justify-content:flex-end}
 .glyph{width:26px;height:30px;display:grid;place-items:center;border-radius:3px;
  font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;
- border:1px solid rgba(247,241,230,.2);color:rgba(247,241,230,.22);transition:.4s}
+ border:1px solid rgba(247,241,230,.2);color:rgba(247,241,230,.22);transition:background-color .4s,color .4s,border-color .4s,box-shadow .4s}
 .glyph.on{background:var(--moon);color:var(--ink);border-color:var(--moon);box-shadow:0 0 20px rgba(255,246,214,.45)}
 .sub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;margin-top:8px;text-align:right}
 #weather{font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.42;margin-top:6px}
@@ -91,7 +91,7 @@ body.touch #prompt{display:none}
    qa/uicenter.mjs measures all of this and fails past 1.5px. */
 .rbtn{position:fixed;right:26px;border-radius:50%;z-index:7;display:none;margin:0;padding:0;
  place-items:center;font-family:"DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;
- transition:.2s;cursor:pointer}
+ transition:opacity .2s,color .2s,background-color .2s,border-color .2s,text-shadow .2s,box-shadow .2s,transform .2s;cursor:pointer}
 .rbtn > span,.rbtn > .albl{grid-area:1/1;text-indent:.16em}
 #act{bottom:150px;width:78px;height:78px;font-size:10px;position:fixed;
  border:2px solid rgba(255,246,214,.55);background:rgba(18,16,28,.42);color:var(--moon);opacity:.45}
@@ -201,14 +201,16 @@ h1 span{display:block;font-style:normal;font-size:.2em;letter-spacing:.28em;
 button{pointer-events:auto;margin-top:26px;font-family:"DM Mono",monospace;font-size:11px;
  letter-spacing:.2em;text-transform:uppercase;padding:14px 32px;min-height:44px;border-radius:999px;border:0;
  cursor:pointer;background:var(--moon);color:var(--ink);transition:transform .18s}
-button:hover{transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){button:hover{transform:translateY(-2px)}}
 button:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
 button.ghost{background:transparent;color:var(--bone);border:1px solid rgba(247,241,230,.28);margin-left:8px}
 .isles{display:grid;gap:10px;margin-top:24px;text-align:left}
 @media(min-width:620px){.isles{grid-template-columns:1fr 1fr}}
 .pick{border:1px solid rgba(247,241,230,.14);border-radius:4px;padding:17px 19px;
- cursor:pointer;transition:.3s;background:rgba(255,255,255,.015)}
-.pick:hover{border-color:var(--acc);transform:translateY(-2px)}
+ cursor:pointer;transition:border-color .3s,transform .3s,background-color .3s,opacity .3s;background:rgba(255,255,255,.015)}
+@media (hover:hover) and (pointer:fine){.pick:hover{border-color:var(--acc);transform:translateY(-2px)}}
+.pick:focus-visible,.isle[role=button]:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
+.isle[role=button]{cursor:pointer}
 .pick h3{font-family:"Instrument Serif",serif;font-style:italic;font-size:21px;color:var(--acc);font-weight:400}
 .pick .s{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-top:5px}
 .pick .st{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:11px;opacity:.55}
@@ -298,6 +300,7 @@ body.sail #khint{display:block}
 body.talking #stick,body.talking #cstick,body.talking #act,body.talking #jmp,body.talking #recenter,body.talking #khint,body.talking #prompt,
 body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
 @media(prefers-reduced-motion:reduce){#talk .tbar,#tkBox,#tkSkip{transition:none}#tkBox.pop,#tkBox.done #tkMore{animation:none}}
+@media(prefers-reduced-motion:reduce){.lbar::after{animation:none}.cbar{transition:none}#cutT,#cutS{transform:none;transition:opacity .3s}}
 #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;text-align:center;
  opacity:0;transition:opacity .6s;pointer-events:none;width:90%}
 #toast.on{opacity:1}
@@ -319,10 +322,10 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
       <div class="lbl" id="lblL">Home Island</div>
       <div class="place" id="valL"></div>
       <div id="weather"></div>
-      <div id="questLine"></div>
+      <div id="questLine" aria-live="polite"></div>
     </div>
     <div style="text-align:right">
-      <div id="letters">
+      <div id="letters" role="img" aria-label="0 of 4 letters found">
         <div class="glyph">L</div><div class="glyph">U</div><div class="glyph">N</div><div class="glyph">A</div>
       </div>
       <div class="sub" id="sub"></div>
@@ -336,7 +339,7 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 <div id="stick"><div id="nub"></div></div>
 <div id="cstick"><div id="cnub"></div></div>
 <div id="build"></div>
-<button id="recenter" class="rbtn" title="Put the camera behind Lala">⟲</button>
+<button id="recenter" class="rbtn" title="Put the camera behind Lala" aria-label="Put the camera behind Lala">⟲</button>
 <div id="khint">WASD / arrows — walk · Q/E turn camera · R/F tilt · C recenter<br>Mouse drag — look · wheel — zoom<br>Space — jump (hold to glide) · E — interact</div>
 <button id="act" class="rbtn"><span class="albl">Interact</span></button>
 <button id="jmp" class="rbtn">Jump</button>
@@ -345,18 +348,18 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 <button id="travelBtn" class="topbtn">Travel</button>
 <div id="cap"><div class="q" id="capq"></div></div>
 <div id="sailhud"><div class="route">OPEN OCEAN ROUTE</div><div class="dest" id="sailDest">Luna Land</div><div class="help">STEER WITH THE LEFT STICK · WASD / ARROWS</div></div>
-<div id="toast"><div class="t1" id="toast1"></div><div class="t2" id="toast2"></div></div>
+<div id="toast" role="status" aria-live="polite"><div class="t1" id="toast1"></div><div class="t2" id="toast2"></div></div>
 
-<div class="ov hide" id="ovTravel"><div class="card">
+<div class="ov hide" id="ovTravel" role="dialog" aria-modal="true" aria-labelledby="ovTravelH"><div class="card">
   <div class="eyebrow">Somewhere you have already been</div>
-  <h1 style="font-size:38px">Travel</h1>
+  <h1 id="ovTravelH" style="font-size:38px">Travel</h1>
   <div class="isles" id="travelList"></div>
   <button class="ghost" id="bTravel">Stay here</button>
 </div></div>
 
-<div class="ov" id="ovTitle"><div class="card">
+<div class="ov" id="ovTitle" role="dialog" aria-modal="true" aria-labelledby="ovTitleH"><div class="card">
   <div class="eyebrow">Chapter One</div>
-  <h1>Lala Luna<br>Land<span>Queen of Whimsy</span></h1>
+  <h1 id="ovTitleH">Lala Luna<br>Land<span>Queen of Whimsy</span></h1>
   <p class="body">The keep is shut. The night the songs got loud, Lala walked out of her own castle
      and scattered four letters across four islands — one for every song. Spell her name and the doors
      open. Walk the grounds first. She left notes.</p>
@@ -365,43 +368,40 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
   <button class="ghost" id="bTitleReset" style="margin-top:10px">Start over</button>
 </div></div>
 
-<div class="ov hide" id="ovNote"><div class="card">
+<div class="ov hide" id="ovNote" role="dialog" aria-modal="true" aria-labelledby="noteWho"><div class="card">
   <div class="eyebrow" id="noteWho"></div>
   <p class="note-text" id="noteBody"></p>
   <button id="bNote">Put it back</button>
 </div></div>
 
-<div class="ov hide" id="ovCastle"><div class="card">
+<div class="ov hide" id="ovCastle" role="dialog" aria-modal="true" aria-labelledby="ovCastleH"><div class="card">
   <div class="eyebrow" id="castleEye"></div>
-  <h1 style="font-size:44px">L U N A</h1>
+  <h1 id="ovCastleH" style="font-size:44px">L U N A</h1>
   <p class="body" id="castleBody"></p>
   <button id="bCastle">Turn back</button>
   <button id="bEnter" class="ghost hide">Go in</button>
 </div></div>
 
-<div class="ov hide" id="ovDock"><div class="card">
+<div class="ov hide" id="ovDock" role="dialog" aria-modal="true" aria-labelledby="ovDockH"><div class="card">
   <div class="eyebrow">The boat is ready</div>
-  <h1 style="font-size:38px">Where to?</h1>
+  <h1 id="ovDockH" style="font-size:38px">Where to?</h1>
   <div class="isles" id="isleList"></div>
   <button class="ghost" id="bDock">Stay ashore</button>
 </div></div>
 
-<div class="ov hide" id="ovIntro"><div class="card">
+<div class="ov hide" id="ovIntro" role="dialog" aria-modal="true" aria-labelledby="inTitle"><div class="card">
   <div class="eyebrow" id="inEye"></div>
   <h1 id="inTitle"></h1>
   <p class="body" id="inBody"></p>
   <button id="bIntro">Go ashore</button>
 </div></div>
 
-<div class="ov hide" id="ovSecrets"><div class="card">
+<div class="ov hide" id="ovSecrets" role="dialog" aria-modal="true" aria-labelledby="ovSecretsH"><div class="card">
   <div class="eyebrow">Secrets</div>
-  <h1 style="font-size:40px">What you've found</h1>
+  <h1 id="ovSecretsH" style="font-size:40px">What you've found</h1>
   <div id="secretsList" style="margin-top:18px"></div>
   <button id="bSecrets">Back</button>
   <button class="ghost" id="bReset" style="margin-top:10px">Start over</button>
-  <div id="ctxLost" class="hide" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(12,10,22,.88);color:#FFF6D6;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:24px">
-    <div>Rebuilding the island&hellip;<div style="opacity:.7;font-size:13px;margin-top:8px">Your phone reclaimed the graphics memory. Nothing is lost.</div></div>
-  </div>
   <div id="resetWrap" class="hide" style="margin-top:14px">
     <div style="opacity:.8;font-size:15px;line-height:1.5">This clears every letter, note, moon and outfit and puts you back at the keep. It cannot be undone.</div>
     <button id="bResetYes" style="margin-top:10px">Yes, start over</button>
@@ -409,9 +409,9 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
   </div>
 </div></div>
 
-<div class="ov hide" id="ovEnd"><div class="card">
+<div class="ov hide" id="ovEnd" role="dialog" aria-modal="true" aria-labelledby="ovEndH"><div class="card">
   <div class="eyebrow">The fifth song</div>
-  <h1>It was<br>never hidden<span>Lala Luna Land</span></h1>
+  <h1 id="ovEndH">It was<br>never hidden<span>Lala Luna Land</span></h1>
   <p class="body" id="endBody"></p>
   <button id="bEnd">Back to the island</button>
 </div></div>
@@ -427,14 +427,17 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
   <button type="button" id="tkSkip">SKIP</button>
   <div id="tkSay" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div>
 </div>
+<div id="ctxLost" class="hide" role="alert" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(12,10,22,.88);color:#FFF6D6;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:24px">
+  <div>Rebuilding the island&hellip;<div style="opacity:.7;font-size:13px;margin-top:8px">Your phone reclaimed the graphics memory. Nothing is lost.</div></div>
+</div>
 <div id="fade"><div id="loadBox"><div class="eyebrow" id="loadEye">Setting sail</div><div id="loadName"></div><div class="lbar"><i id="loadBar"></i></div></div></div>
 
 <!-- Three.js r187 (Oct 2026) and the add-ons the game uses, bundled into one script by vendor/three187-entry.js
      (rebuild only with vendor/build-three187.sh: it applies the four engine patches; a plain esbuild drops them). It sets window.THREE in the shape the old
      r128 global build had: THREE.GLTFLoader, THREE.SkeletonUtils.clone, THREE.EffectComposer, ... -->
 <script src="vendor/three187.min.js"></script>
-<script>/* ?trees=C needs ez-tree's generator (vendor/eztree.min.js, 32 KB); every other look does not load it */
-if(/[?&]trees=c(&|$)/i.test(location.search)) document.write('<script src="vendor/eztree.min.js"><\/script>');</script>
+<script>/* the default trees (C) need ez-tree's generator (vendor/eztree.min.js, 32 KB); ?trees=A and ?trees=old (today's trees) do not load it */
+if(!/[?&]trees=(a|old)(&|$)/i.test(location.search)) document.write('<script src="vendor/eztree.min.js"><\/script>');</script>
 <script>
 (() => {
 "use strict";
@@ -514,7 +517,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-11-15a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-21a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -756,10 +759,36 @@ function applyLookMix(m){
   document.body.classList.toggle("dark", m > .5);
   LOOK_MIX = m; LOOK_NOW = m > .5 ? "dark" : "day";
 }
+/* ===================  SKY LIGHT  (?skylight=old restores the old lighting; ?skylight=0..1 sets how strong)  ===================
+   (?sky=old was already taken: it is the old gradient sky dome, see A REAL SKY. This is a different thing, hence the longer name.)
+   The state every patched material reads. ONE shared set of uniforms: present() points it at whichever scene is about
+   to be drawn, so a material that two islands share can never carry the wrong island's map, and a scene with no bake
+   (the crossing, the keep, ?skylight=old) gets uSkyK = 0, which makes the patch cost one branch and change nothing.
+   The bake itself, and the reasons for it, are in the SKY LIGHT block above buildIslandSteps. */
+const SLQ = REAL && QS.get("skylight") !== "old";
+/* ?skylight=v1 is the FIRST version (the raw visibility, strength .85, indirect light only): kept so QA can photograph the old and new strengths from one build. */
+const SLV1 = QS.get("skylight") === "v1";
+const SLK = (() => { if(SLV1) return .85; const v = parseFloat(QS.get("skylight")); return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); })();
+const SL_U = {
+  uSkyMap: {value: (() => { const t = new THREE.DataTexture(new Uint8Array([255, 0, 0, 0]), 1, 1); t.needsUpdate = true; return t; })()},
+  uSkyBox: {value: new THREE.Vector4(0, 0, 1, 1)},     /* minX, minZ, 1/sizeX, 1/sizeZ */
+  uSkyH:   {value: new THREE.Vector2(0, 1)},           /* ground height = x + g*y */
+  uSkyK:   {value: 0},
+  uSkyDbg: {value: QS.get("skydbg") ? 1 : 0}            /* ?skydbg=1: every standard surface shows only the sky light it was given (white = open sky), for looking at the bake itself */
+};
+function skyPresent(scene){
+  const L = SLQ ? scene.userData.skyLight : null;
+  if(!L){ SL_U.uSkyK.value = 0; return; }
+  SL_U.uSkyMap.value = L.rt.texture; SL_U.uSkyBox.value.set(L.box[0], L.box[1], 1/L.box[2], 1/L.box[3]);
+  SL_U.uSkyH.value.set(L.yMin, L.yRange); SL_U.uSkyK.value = SLK;
+}
 function present(scene){
+  skyPresent(scene);
   const want = scene.userData.lookMix != null ? scene.userData.lookMix : (scene.userData.darkLook ? 1 : 0);
   if(LOOK_MIX < 0 || Math.abs(want - LOOK_MIX) > .004) applyLookMix(want);
   if(LIGHTQ) lightFrame(scene);   /* LIGHTQ hook */
+  if(FAR_LIST.length) farSkinUpdate();
+  if(FARCULL && MODE === "island") farCullUpdate(scene);
   renderPass.scene = scene; composer.render();
 }
 /* ===================  REAL LIGHT  (?light=old restores)  ===================
@@ -1395,8 +1424,8 @@ const PHOTO = !GROUNDQ ? null : (() => {
    Palms get the same treatment with photo fronds and palm bark. */
 const TREESQ = QS.get("trees") !== "old";   /* default since 2026-10-15 (his pick); ?trees=old restores the sphere trees */
 const LEAF_CARDS = (matchMedia("(pointer:coarse)").matches || innerWidth < 820) ? 60 : 96;
-/* ?trees=C: ez-tree procedural broadleaves (see HANDOFF "Tree realism lineup", option C). Anything else, and the default: the trees as shipped. */
-const TOPT = (QS.get("trees") || "").toUpperCase() === "C" ? "C" : "A";
+/* default (and ?trees=C): ez-tree procedural broadleaves (HANDOFF "Tree realism", option C). ?trees=A or ?trees=old: the trees as shipped before. */
+const TOPT = /^(A|OLD)$/i.test(QS.get("trees") || "") ? "A" : "C";   /* default: C (ez-tree). ?trees=A restores the shipped crowns, ?trees=old the sphere trees */
 const TREE_TEX = !TREESQ ? null : (() => {
   const L = new THREE.TextureLoader();
   const mk = (url, srgb, wrap) => { const t = L.load(url); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
@@ -4379,6 +4408,59 @@ for(const k in RIGS) Object.assign(RIGS[k], {gltf:null, waiting:[], failed:false
    and strips the skin. Beyond CROWD_FAR the rig hides and one InstancedMesh per variant draws the
    rest: twelve draw calls instead of thirty-four, at a fifteenth of the triangles. */
 const CROWD_FAR = parseFloat(QS.get("crowdfar")) || 46;
+/* ---- crowd LOD CROSS-FADE (?lodfade=0 restores the instant swaps) ----
+   The game has exactly two hard distance swaps, both on the Town crowd: rig <-> proxy at CROWD_FAR,
+   and the ink outline on/off at 26 u. Both were instant, so a fan walking through either line
+   visibly popped - a person turning into a flat-coloured mannequin, an outline blinking out.
+
+   The fade is TIMED, not a distance band. A band (fade between 40 and 46 u) would keep every member
+   inside it drawn TWICE the whole time it stands there, and a crowd member loiters at a distance for
+   as long as the player does. Here distance only TRIGGERS the swap; the fade then runs a fixed
+   LODFADE_T seconds whatever the distance, so only a member that crossed the line in the last
+   quarter second is ever drawn twice.
+
+   It is a DITHER, not alpha: both versions stay opaque (no sorting, no blended edges, depth intact)
+   and discard complementary pixels against the SAME screen-space noise value, so at every pixel
+   exactly one of the two survives and the member reads as one model dissolving into the other.
+   JS records one trigger per member and the shader derives progress itself:
+       p = clamp(p0 + dir*(uLodT - t0)/LODFADE_T, 0, 1)      vec3 (t0, p0, dir)
+   p is the PROXY's (or the outline's) coverage: the proxy keeps pixels where noise < p, the rig where
+   noise >= p. p0/dir (rather than a bare start time) let a member that turns round MID-fade reverse
+   from where it is instead of snapping, and a settled member is just t0 = -1e4 (p pinned at 0 or 1).
+   JS never touches a fade value per frame; uLodT is one shared uniform fed from the game clock. */
+const LODFADE = QS.get("lodfade") !== "0";
+const LODFADE_T = .25, LODFADE_HYST = 2;
+const LODF = {t:{value:0}};
+const LODDBG = window.__LODFADE = {on:LODFADE, twice:0, fading:[], rows:0, get now(){ return LODF.t.value; }};   /* read by qa/crowdfade.mjs */
+const lodP = (S, now) => { const p = S.p0 + S.dir*(now - S.t0)/LODFADE_T; return p < 0 ? 0 : p > 1 ? 1 : p; };
+const LODF_GLSL = `uniform float uLodT;
+float lodIgn(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }
+float lodP(vec3 f){ return clamp(f.y + f.z*(uLodT - f.x)/${LODFADE_T.toFixed(4)}, 0., 1.); }`;
+const LODU = new WeakMap(), LODWRAP = new WeakSet();
+/* Chains onto whatever the material already patches (rim, detail, see-through dissolve): wraps its
+   onBeforeCompile and extends its cache key, the way camFadeWrap does. kind: "rig" keeps noise >= p,
+   "ink" and "inst" (the proxy bank, p read from a per-instance attribute) keep noise < p. */
+function lodFadeWrap(m, kind){
+  if(!LODFADE || !m || LODWRAP.has(m)) return m; LODWRAP.add(m);
+  const prev = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null;
+  m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r);
+    sh.uniforms.uLodT = LODF.t;
+    const inst = kind === "inst";
+    if(inst) sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 iFade; flat varying vec3 vLodF;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLodF = iFade;");
+    else { const u = {value:new THREE.Vector3(-1e4, kind === "ink" ? 1 : 0, kind === "ink" ? 1 : -1)}; sh.uniforms.uLodF = u; LODU.set(this, u); }
+    const f = inst ? "vLodF" : "uLodF";
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + (inst ? "flat varying vec3 vLodF;\n" : "uniform vec3 uLodF;\n") + LODF_GLSL)
+      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n{ if(lodIgn() " + (kind === "rig" ? "<" : ">=") + " lodP(" + f + ")) discard; }"); };
+  m.customProgramCacheKey = () => (own ? own.call(m) : String(prev)) + "|lf" + kind;
+  m.needsUpdate = true; return m;
+}
+/* A uniform on a material cannot hold a per-member value if members share the material, so every member has its own copy
+   (crowd skins are tint clones already; attachRig clones the ink twin's). onBeforeRender then writes this member's
+   (t0, p0, dir) just before its draw: three uploads a built-in material's uniforms when the material changes between
+   draws, which with one material per member is every draw. (uniformsNeedUpdate would not help: only ShaderMaterial honours it.)
+   The shadow pass draws with its own depth material, which is not in LODU, so shadows never see any of this. */
+function lodBR(r, sc, cam, geo, mat){ const u = LODU.get(mat), S = this.userData.lodS; if(!u || !S) return; u.value.set(S.t0, S.p0, S.dir); }
 const PROXIES = {};
 function loadProxy(name){
   if(name in PROXIES) return; PROXIES[name] = null;
@@ -4431,7 +4513,7 @@ function loadProxy(name){
         if(n2){ avg = (Math.round(r/n2)<<16) | (Math.round(g2/n2)<<8) | Math.round(b2/n2); }
       }
     }catch(e){}
-    const m = toonRim(stdMat({color: avg, gradientMap: GRAD, side: THREE.FrontSide, roughness: .92}));
+    const m = lodFadeWrap(toonRim(stdMat({color: avg, gradientMap: GRAD, side: THREE.FrontSide, roughness: .92})), "inst");
     PROXIES[name] = {geo, mat: m};
     DBG("proxy ready", name, geo.attributes.position.count/3, "tris");
   }, undefined, e => DBG("proxy failed", name, e));
@@ -4623,6 +4705,287 @@ function preloadRigs(I){
      with the rigs, when the island is about to be played. */
   (I.npcs||[]).forEach(g => { if(g.userData.crowd) loadProxy(g.userData.crowd); });
 }
+/* A rig is drawn (and shadowed, and its bones recomputed) every frame wherever it is, because its mesh was flagged frustumCulled=false: the bounds
+   three.js would use for a skinned mesh are measured from the CURRENT pose, which is expensive and used to pop her out at the screen edge. Her
+   own mesh stays that way. Everybody else gets a fixed sphere round the mesh's rest bounds, padded generously for the swing of a walk or a run
+   (?skincull=0 restores the old always-draw), so a villager behind the camera or outside the sun's shadow box costs nothing. */
+const SKINCULL = QS.get("skincull") !== "0";
+function skinCull(o){
+  if(!SKINCULL || !o.isSkinnedMesh) return false;
+  const g = o.geometry; if(!g.boundingSphere) g.computeBoundingSphere();
+  o.boundingSphere = new THREE.Sphere(g.boundingSphere.center.clone(), g.boundingSphere.radius*1.5 + .8);
+  o.frustumCulled = true; return true;
+}
+/* ===================  HER SHADOW IS A LOWER-POLY COPY  ===================
+   Her skinned mesh is 149,752 triangles and it was drawn twice per frame: once into the camera, once into the sun's shadow map, where only
+   its silhouette matters. That second draw was ~40% of every shadow-pass triangle on every island. tools/lala_shadow_lod.mjs welds her
+   vertices by position and simplifies the index buffer with meshoptimizer to ~25k triangles WITHOUT moving or removing a vertex, so the copy
+   reuses her own position / skinIndex / skinWeight buffers and her own Skeleton: same bones, same weights, one pose per frame, zero extra vertex
+   memory (assets/lala-shadow.idx, 100 KB gzipped). The copy is visible ONLY while the shadow map renders (shadowMap.render is wrapped below),
+   so it costs no camera-pass draw call, and her full mesh stops casting only once the copy exists. ?lalashadow=0 restores the old behaviour. */
+const LALASHADOW = QS.get("lalashadow") !== "0";
+const SHADOW_PROXIES = new Set();
+let _lalaIdx = null;
+if(LALASHADOW && renderer.shadowMap){
+  const sm = renderer.shadowMap, r0 = sm.render;
+  sm.render = function(){ if(!SHADOW_PROXIES.size) return r0.apply(this, arguments);
+    SHADOW_PROXIES.forEach(m => m.visible = true);
+    try { return r0.apply(this, arguments); } finally { SHADOW_PROXIES.forEach(m => m.visible = false); } };
+}
+function lalaShadowProxy(mesh){
+  if(!LALASHADOW || !mesh.isSkinnedMesh || mesh.userData.shadowProxy) return;
+  if(!_lalaIdx) _lalaIdx = fetch("assets/lala-shadow.idx").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Uint32Array(b)).catch(() => null);
+  _lalaIdx.then(idx => {
+    if(!idx || !mesh.parent || mesh.userData.shadowProxy) return;
+    const g0 = mesh.geometry, n = g0.attributes.position.count;
+    for(let i = 0; i < idx.length; i++) if(idx[i] >= n) return;          /* an index list for a different mesh: leave everything as it was */
+    const g = new THREE.BufferGeometry();
+    for(const k in g0.attributes) g.setAttribute(k, g0.attributes[k]);
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = g0.boundingSphere; g.boundingBox = g0.boundingBox;
+    const p = new THREE.SkinnedMesh(g, mesh.material);
+    p.name = (mesh.name || "lala") + "-shadow"; p.position.copy(mesh.position); p.quaternion.copy(mesh.quaternion); p.scale.copy(mesh.scale);
+    p.bind(mesh.skeleton, mesh.bindMatrix);                                /* the SAME skeleton object: it is updated once per frame by the full mesh */
+    p.frustumCulled = false; p.castShadow = true; p.receiveShadow = false; p.visible = false; p.userData.shadowProxy = true;
+    mesh.parent.add(p); mesh.userData.shadowProxy = p; mesh.castShadow = false; SHADOW_PROXIES.add(p);
+  });
+}
+/* ===================  FAR SKINNED LOD  (?farskin=0 restores)  ===================
+   Every villager, animal and ink twin is a skinned mesh of 2-40k triangles drawn in full wherever it stands, including 200-500 u away where a
+   3 u figure is a handful of pixels (Town: 42 villagers = 511k triangles; Sanity: villagers + creatures = 358k of 1.6M). tools/skin_far_lod.mjs
+   simplifies each rig's index buffer offline with meshoptimizer (attribute-aware, no vertex moved or removed -> the same skeleton, skin weights
+   and uv buffers) into assets/lod-skin.bin. Past FARSKIN_D from the camera a mesh swaps its geometry for a copy that shares every attribute but uses
+   the shorter index list (hysteresis 15 u); nothing else about the mesh changes, so visibility, culling, tint, ink and dissolve code are untouched.
+   Looked up by (vertex count, index count): an ink twin shares its body's topology. Her own mesh is never swapped. */
+const FARSKIN = QS.get("farskin") !== "0", FARSKIN_D = parseFloat(QS.get("farskind")) || 120;
+const FAR_LIST = []; let _farIdx = null;
+function farSkinMap(){ if(!_farIdx) _farIdx = fetch("assets/lod-skin.bin").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const dv = new DataView(b), m = new Map(); let n = dv.getUint32(0, true), o = 4;
+    for(let i = 0; i < n; i++){ const v = dv.getUint32(o, true), oi = dv.getUint32(o + 4, true), ni = dv.getUint32(o + 8, true); o += 12; m.set(v + "_" + oi, new Uint16Array(b.slice(o, o + ni*2))); o += ni*2 + (ni % 2)*2; } return m; }).catch(() => null);
+  return _farIdx; }
+function farSkinRegister(mesh){
+  if(!FARSKIN || !mesh.isSkinnedMesh || mesh.userData.farLod) return;
+  mesh.userData.farLod = 1;
+  farSkinMap().then(map => { if(!map) return; const g0 = mesh.geometry, pos = g0.attributes.position; if(!pos || !g0.index) return;
+    const idx = map.get(pos.count + "_" + g0.index.count); if(!idx || idx.length > g0.index.count*.9) return;
+    for(let i = 0; i < idx.length; i++) if(idx[i] >= pos.count) return;
+    const g = new THREE.BufferGeometry(); for(const k in g0.attributes) g.setAttribute(k, g0.attributes[k]);
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = g0.boundingSphere; g.boundingBox = g0.boundingBox;
+    FAR_LIST.push({m: mesh, near: g0, far: g, isFar: false}); });
+}
+const _fp = new THREE.Vector3();
+function farSkinUpdate(){
+  if(!FAR_LIST.length) return;
+  const cp = camera.position, d1 = FARSKIN_D*FARSKIN_D, d0 = (FARSKIN_D - 15)*(FARSKIN_D - 15);
+  for(let i = 0; i < FAR_LIST.length; i++){ const e = FAR_LIST[i], m = e.m.matrixWorld.elements;
+    const dx = m[12] - cp.x, dy = m[13] - cp.y, dz = m[14] - cp.z, dd = dx*dx + dy*dy + dz*dz;
+    if(!e.isFar && dd > d1){ e.m.geometry = e.far; e.isFar = true; } else if(e.isFar && dd < d0){ e.m.geometry = e.near; e.isFar = false; } }
+}
+/* ===================  FAR PROP CULL  (?farcull=0 restores)  ===================
+   Hundreds of small props (flares, lamp posts, wader ripples, collectible moons, markers) are each their own draw call, and past a few hundred units
+   each is under two pixels. A mesh whose whole size is under 1.8 u stops being SUBMITTED beyond 450 x its diameter (never under 150 u) by swapping its
+   geometry for a stand-in that shares the same buffers with an empty draw range: three skips a draw whose count is zero, so it costs no call and no
+   triangles. visible, layers, fades and every piece of game logic that toggles them are untouched, so a collected moon stays collected and comes back
+   exactly when the camera does (hysteresis 10%). Skinned, instanced, points, sprites and the hero's own meshes are never touched. */
+const FARCULL = QS.get("farcull") !== "0";
+function farCullBuild(scene){
+  const list = scene.userData.farCull = [], sp = new THREE.Sphere(), sc = new THREE.Vector3();
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if(!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.geometry || o.userData.farCullSkip) return;
+    const g = o.geometry; if(!g.attributes.position || (g.parameters && g.parameters.__farcull)) return;
+    if(!g.boundingSphere) g.computeBoundingSphere();
+    o.matrixWorld.decompose(_fp, new THREE.Quaternion(), sc); const k = Math.max(sc.x, sc.y, sc.z);
+    const diam = g.boundingSphere.radius*2*k; if(!(diam > 0) || diam > 1.8) return;
+    list.push({m: o, near: g, far: null, d: Math.max(150, diam*450), isFar: false});
+  });
+  return list;
+}
+function farCullUpdate(scene){
+  const list = scene.userData.farCull || farCullBuild(scene); if(!list.length) return;
+  const cp = camera.position;
+  for(let i = 0; i < list.length; i++){ const e = list[i], el = e.m.matrixWorld.elements;
+    const dx = el[12] - cp.x, dy = el[13] - cp.y, dz = el[14] - cp.z, dd = dx*dx + dy*dy + dz*dz, r = e.d;
+    if(!e.isFar && dd > r*r){
+      if(!e.far){ const g = new THREE.BufferGeometry(); for(const k in e.near.attributes) g.setAttribute(k, e.near.attributes[k]); if(e.near.index) g.setIndex(e.near.index);
+        g.setDrawRange(0, 0); g.boundingSphere = FARSKIP ? FARSKIP_SPHERE : e.near.boundingSphere; g.boundingBox = e.near.boundingBox; g.parameters = e.near.parameters; g.type = e.near.type; e.far = g; }
+      e.m.geometry = e.far; e.isFar = true;
+      if(FARSKIP){ e.fc = e.m.frustumCulled; e.m.frustumCulled = true; } }
+    else if(e.isFar && dd < r*r*.81){ e.m.geometry = e.near; e.isFar = false; if(FARSKIP) e.m.frustumCulled = e.fc; } }
+}
+/* ?farskip=0 restores. The stand-in above has an EMPTY draw range, but in r187 an empty range is still a gl.drawElements(count 0) plus the whole
+   per-object state set-up, and it is counted as a draw call (qa/sanityperf_top 'zero' column: Green at the spawn, 472 of 840 main-pass calls and 74 of
+   130 shadow calls were these). The stand-in's bounding sphere now sits far outside every frustum, so three's own frustum test drops the object before
+   it is submitted at all, in the main pass and in the sun's shadow pass. Nothing was drawn by those calls, so nothing changes on screen. An object
+   whose frustumCulled the island code had switched off is switched on while it is far and put back when it returns. */
+const FARSKIP = FARCULL && QS.get("farskip") !== "0";
+const FARSKIP_SPHERE = new THREE.Sphere(new THREE.Vector3(0, 1e9, 0), 1);
+/* ===================  GATE FENCE AND CONTACT-SHADOW DECALS AS INSTANCES  (?instgate=0 / ?instdecal=0 restore)  ===================
+   Same arrangement as the moons: the original meshes stay in the scene as proxies on layer 31 (never drawn, still the thing the game moves, hides and fades), and one
+   InstancedMesh per kind copies their world matrices just before it draws.
+   GATE: Town's fence is 20 posts and 19 rails, each its own mesh and material (38 draws, 23 in the sun's shadow pass). They share a geometry and a colour, so they are two instanced
+   draws. A post that is hidden or has sunk (gateSet moves it) is the proxy's position, so it sinks the same way.
+   DECALS: every character and creature carries a soft contact-shadow plane (groundShadow): the same plane and texture, a material each, 65 draws on Town. One instanced draw per island; the
+   per-decal opacity the game sets (the lift fade, the mount fade) is read from the proxy's own material each frame and goes in as an instanced attribute that multiplies the alpha, so a
+   decal is exactly as dark as before. A decal is drawn when it and every parent of it are visible, and not when the far-prop cull has swapped its geometry. */
+const INSTGATE = QS.get("instgate") !== "0", INSTDECAL = QS.get("instdecal") !== "0";
+const _sceneOf = o => { for(; o.parent; o = o.parent); return o; };
+function effVisible(o){ for(let q = o; q; q = q.parent) if(!q.visible) return false; return true; }
+function _gateInstances(I){
+  const scene = I.scene, G = (I.gateMeshes || []).map(g => g.userData && g.userData.main).filter(m => m && m.isMesh && m.parent);
+  if(G.length < 2) return;
+  const kinds = new Map(); G.forEach(m => { const k = m.geometry.type; (kinds.get(k) || kinds.set(k, []).get(k)).push(m); });
+  I.gateInst = [];
+  for(const list of kinds.values()){
+    const n = list.length, geo = list[0].geometry, mat = list[0].material, inst = new THREE.InstancedMesh(geo, mat, n);
+    inst.name = "gateInst"; inst.userData.dyn = 1; inst.userData.noOcc = 1; inst.userData.castOK = true; inst.castShadow = list[0].castShadow; inst.receiveShadow = list[0].receiveShadow; inst.renderOrder = list[0].renderOrder; inst.frustumCulled = false;
+    let last = -1; const sync = () => { const f = renderer.info.render.frame; if(f === last) return; last = f;
+      for(let i = 0; i < n; i++){ const m = list[i], el = m.matrixWorld.elements; inst.setMatrixAt(i, effVisible(m) ? m.matrixWorld : _Z4.makeScale(0, 0, 0).setPosition(el[12], el[13], el[14])); }
+      inst.instanceMatrix.needsUpdate = true; };
+    inst.onBeforeRender = sync; scene.updateMatrixWorld(true); sync(); last = -1;
+    list.forEach(m => { m.layers.set(31); }); scene.add(inst); I.gateInst.push(inst);
+  }
+}
+function _decalInstances(I){
+  const scene = I.scene, list = [];
+  scene.traverse(o => { if(o.isMesh && !o.isInstancedMesh && o.geometry === SHADOW_GEO && o.material && o.material.map === SHADOW_TEX && o.layers.mask === 1) list.push(o); });
+  const n = list.length; if(n < 2) return;
+  const geo = SHADOW_GEO.clone(), aOp = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); aOp.setUsage(THREE.DynamicDrawUsage); geo.setAttribute("aOp", aOp);
+  const mat = new THREE.MeshBasicMaterial({map:SHADOW_TEX, transparent:true, depthWrite:false, opacity:1});
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aOp; varying float vOp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOp = aOp;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vOp;").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.a *= vOp;"); };
+  mat.customProgramCacheKey = () => "decalInst";
+  const inst = new THREE.InstancedMesh(geo, mat, n); inst.name = "decalInst"; inst.userData.dyn = 1; inst.userData.noOcc = 1; inst.renderOrder = list[0].renderOrder; inst.frustumCulled = false; inst.castShadow = false; inst.receiveShadow = false;
+  let last = -1; const sync = () => { const f = renderer.info.render.frame; if(f === last) return; last = f;
+    for(let i = 0; i < n; i++){ const m = list[i], el = m.matrixWorld.elements, on = m.geometry === SHADOW_GEO && effVisible(m);
+      inst.setMatrixAt(i, on ? m.matrixWorld : _Z4.makeScale(0, 0, 0).setPosition(el[12], el[13], el[14])); aOp.setX(i, m.material.opacity); }
+    inst.instanceMatrix.needsUpdate = true; aOp.needsUpdate = true; };
+  inst.onBeforeRender = sync; scene.updateMatrixWorld(true); sync(); last = -1;
+  list.forEach(m => { m.layers.set(31); }); scene.add(inst); I.decalInst = inst;
+}
+/* ===================  PARTS MERGED PER MATERIAL  (?partmerge=0 restores)  ===================
+   A model file arrives as dozens of small meshes that share a few materials: a Town house is 4 to 152 draws, a carrot 10, the desk 6. The parts of ONE model that
+   share a material, a shadow setting and a draw order are baked into one mesh in the model's own space: the same vertices, the same material object, so the pixels
+   are the same; only the number of draws and the size of the culling unit change. Transparent materials, skinned and instanced meshes, multi-material meshes, hidden
+   parts and anything with children are left exactly as they were. Used on the item models (once, on the loaded file) and on every Town house (once per house). */
+const PARTMERGE = QS.get("partmerge") !== "0";
+function _mergePartsByMaterial(root, frame, opts){
+  opts = opts || {};
+  root.updateMatrixWorld(true); frame.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(frame.matrixWorld).invert(), groups = new Map(), rm = [];
+  root.traverse(o => {
+    if(!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || Array.isArray(o.material) || !o.material || !o.geometry) return;
+    const g = o.geometry, m = o.material; if(!g.attributes.position || m.transparent || (g.groups && g.groups.length > 1) || (g.morphAttributes && g.morphAttributes.position)) return;
+    for(let q = o; q; q = q.parent){ if(!q.visible) return; if(q === root) break; }
+    const sig = Object.keys(g.attributes).sort().map(k => k + g.attributes[k].itemSize).join(",");
+    const key = m.uuid + "|" + (+o.castShadow) + (+o.receiveShadow) + "|" + o.renderOrder + "|" + o.layers.mask + "|" + sig + "|" + (+!!g.index);
+    let e = groups.get(key); if(!e){ e = {mat:m, parts:[], src:o, sig}; groups.set(key, e); } e.parts.push(o); });
+  let before = 0, after = 0;
+  for(const e of groups.values()){
+    before += e.parts.length;
+    if(e.parts.length < 2){ continue; }
+    const names = Object.keys(e.parts[0].geometry.attributes); let nv = 0, ni = 0;
+    for(const o of e.parts){ const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const arr = {}; for(const k of names) arr[k] = new Float32Array(nv*e.parts[0].geometry.attributes[k].itemSize);
+    const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let vo = 0, io = 0; const M = new THREE.Matrix4(), NM = new THREE.Matrix3(), v = new THREE.Vector3(), t4 = new THREE.Vector4();
+    for(const o of e.parts){
+      const g = o.geometry; M.multiplyMatrices(inv, o.matrixWorld); NM.getNormalMatrix(M); const flip = M.determinant() < 0, cnt = g.attributes.position.count;
+      for(const k of names){ const A = g.attributes[k], out = arr[k], sz = A.itemSize;
+        for(let i = 0; i < cnt; i++){
+          if(k === "position"){ v.fromBufferAttribute(A, i).applyMatrix4(M); out[(vo + i)*3] = v.x; out[(vo + i)*3 + 1] = v.y; out[(vo + i)*3 + 2] = v.z; }
+          else if(k === "normal"){ v.fromBufferAttribute(A, i).applyMatrix3(NM).normalize(); out[(vo + i)*3] = v.x; out[(vo + i)*3 + 1] = v.y; out[(vo + i)*3 + 2] = v.z; }
+          else if(k === "tangent"){ t4.fromBufferAttribute(A, i); v.set(t4.x, t4.y, t4.z).transformDirection(M); out[(vo + i)*4] = v.x; out[(vo + i)*4 + 1] = v.y; out[(vo + i)*4 + 2] = v.z; out[(vo + i)*4 + 3] = flip ? -t4.w : t4.w; }
+          else for(let c = 0; c < sz; c++) out[(vo + i)*sz + c] = A["get" + "XYZW"[c]](i); } }
+      const n3 = g.index ? g.index.count : cnt;
+      for(let k = 0; k < n3; k += 3){ const a = g.index ? g.index.getX(k) : k, b = g.index ? g.index.getX(k + 1) : k + 1, c = g.index ? g.index.getX(k + 2) : k + 2;
+        if(flip){ idx[io++] = vo + a; idx[io++] = vo + c; idx[io++] = vo + b; } else { idx[io++] = vo + a; idx[io++] = vo + b; idx[io++] = vo + c; } }
+      vo += cnt; }
+    const geo = new THREE.BufferGeometry(); for(const k of names) geo.setAttribute(k, new THREE.BufferAttribute(arr[k], e.parts[0].geometry.attributes[k].itemSize)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingSphere();
+    /* Box3.setFromObject (itemSwap sizes every pickup from it) takes each part's own box carried through that part's matrix: a LOOSE box for a rotated part. A tight box over the merged vertices would
+       read smaller and scale the pen up ~15%. So the merged geometry carries exactly the union of those loose boxes, in the frame's space (qa/instcheck: the pen's root-local box). */
+    { const lb = new THREE.Box3(), tb = new THREE.Box3(), Mb = new THREE.Matrix4();
+      for(const o of e.parts){ const g = o.geometry; if(!g.boundingBox) g.computeBoundingBox(); Mb.multiplyMatrices(inv, o.matrixWorld); tb.copy(g.boundingBox).applyMatrix4(Mb); lb.union(tb); }
+      geo.boundingBox = lb; }
+    const src = e.src, mesh = new THREE.Mesh(geo, e.mat); mesh.name = "partMerge"; mesh.castShadow = src.castShadow; mesh.receiveShadow = src.receiveShadow; mesh.renderOrder = src.renderOrder;
+    mesh.layers.mask = src.layers.mask; mesh.frustumCulled = opts.cull != null ? opts.cull : src.frustumCulled; mesh.userData.dyn = src.userData.dyn || 1;
+    frame.add(mesh); after++;
+    e.parts.forEach(o => rm.push(o)); }
+  for(const o of rm) if(o.parent) o.parent.remove(o);
+  return {before, after, merged: rm.length};
+}
+/* ===================  MOONS AS TWO INSTANCED DRAWS  (?instmoons=0 restores)  ===================
+   Every island had one mesh per moon plus a ground ring under it: 35 moons on Green were 70 meshes and (the ring being a transparent two-sided sheet) 105 draws.
+   They are now two InstancedMesh draws per island, one for the spheres and one for the rings. The 35 moon objects themselves are untouched - same Mesh with the ring as
+   its child, same position, spin, .visible, userData, same pick-up test and ghost when taken - but they sit on a layer no camera renders (31), and each frame the two
+   instance buffers copy their world matrices. A taken moon (visible = false) gets a zero-scale instance; a sphere the far-prop cull has swapped for its empty stand-in
+   (m.geometry !== the sphere) is zero-scaled too, so the distance rule is the one the plain meshes had. The ring is never far-culled, as before. */
+const INSTMOONS = QS.get("instmoons") !== "0";
+/* three's generateUUID draws from Math.random, and the island build runs on ONE seeded stream (see the fleet, above): every Mesh, Geometry or Material made
+   here would eat numbers from it and move everything placed afterwards (qa/moonpos: the moons landed somewhere else). The cuts below build on a private stream. */
+let _qrnd = null;
+const quietRandom = f => function(){ const r0 = Math.random; Math.random = _qrnd || (_qrnd = mulberry32(0x51CE7)); try{ return f.apply(this, arguments); } finally{ Math.random = r0; } };
+const gateInstances = quietRandom(_gateInstances), decalInstances = quietRandom(_decalInstances), mergePartsByMaterial = quietRandom(_mergePartsByMaterial), moonInstances = quietRandom(_moonInstances);
+/* A cut that makes a model SMALLER also makes every later clone of it draw fewer UUIDs from the seeded stream. cloneDraws counts what one clone of a tree takes from Math.random,
+   and burnRandom spends the difference at each clone, so the stream (and the layout built from it) comes out exactly as before. */
+const cloneDraws = o => { let n = 0; const r0 = Math.random; Math.random = () => { n++; return .5; }; try{ o.clone(true); } finally{ Math.random = r0; } return n; };
+const burnRandom = n => { for(let i = 0; i < n; i++) Math.random(); };
+const _Z4 = new THREE.Matrix4().makeScale(0, 0, 0);
+function _moonInstances(I, scene, geo, mat, ringG, ringM){
+  const moons = I.moons, n = moons.length; if(!n) return;
+  const sph = new THREE.InstancedMesh(geo, mat, n), rin = new THREE.InstancedMesh(ringG, ringM, n);
+  sph.name = "moonInst"; rin.name = "moonRingInst"; sph.userData.castOK = true; sph.userData.dyn = 1; rin.userData.dyn = 1; sph.userData.noOcc = rin.userData.noOcc = 1; rin.userData.flatInstances = true;
+  sph.castShadow = true; sph.receiveShadow = true; rin.renderOrder = moons[0].children[0].renderOrder;
+  let lastFrame = -1;
+  const sync = () => { for(let i = 0; i < n; i++){ const m = moons[i], ring = m.children[0], on = m.visible, el = m.matrixWorld.elements;
+      if(on && m.geometry === geo) sph.setMatrixAt(i, m.matrixWorld); else sph.setMatrixAt(i, _Z4.makeScale(0, 0, 0).setPosition(el[12], el[13], el[14]));
+      if(on) rin.setMatrixAt(i, ring.matrixWorld); else rin.setMatrixAt(i, _Z4.makeScale(0, 0, 0).setPosition(el[12], el[13], el[14])); }
+    sph.instanceMatrix.needsUpdate = true; rin.instanceMatrix.needsUpdate = true; };
+  const pre = function(){ const f = renderer.info.render.frame; if(f === lastFrame) return; lastFrame = f; sync(); };
+  sph.onBeforeRender = pre; rin.onBeforeRender = pre;
+  scene.updateMatrixWorld(true); sync(); sph.computeBoundingSphere(); rin.computeBoundingSphere(); sph.computeBoundingBox();
+  sph.frustumCulled = true; rin.frustumCulled = true;
+  moons.forEach(m => { m.layers.set(31); m.children[0].layers.set(31); });
+  scene.add(sph); scene.add(rin);
+  /* a taken moon flies off as a plain mesh pair (ghostOf): a hidden stand-in in the scene lets the warm pass build that program now, not at the first pick-up */
+  const w = new THREE.Mesh(geo, mat), wr = new THREE.Mesh(ringG, ringM); w.visible = false; w.userData.dyn = 1; w.userData.farCullSkip = 1; wr.userData.farCullSkip = 1; w.add(wr); w.position.copy(moons[0].position); wr.rotation.x = -Math.PI/2;
+  scene.add(w); I.moonInst = {sph, rin, warm:w};
+}
+/* ===================  ONE PASS FOR FLAT TRANSPARENT SHEETS  (?singlepass=0 restores)  ===================
+   three draws a transparent DoubleSide material TWICE (back faces, then front faces) so a closed shape sorts inside itself. A flat sheet - a ring, a
+   butterfly wing, a ripple, a mist plane - has only one side facing the camera at a time, so one of those two draws never puts a pixel down; it is only a
+   second call. (That is the "draws = 2 x objects" in qa/sanityperf_top: the moons' rings, every wing, the mist planes.) A material gets forceSinglePass
+   only when EVERY mesh that uses it is planar with all triangles facing one way, so the one remaining draw rasterises exactly what the pair did. */
+const SINGLEPASS = QS.get("singlepass") !== "0";
+const _flatMemo = new WeakMap();
+function flatGeometry(g){
+  let r = _flatMemo.get(g); if(r !== undefined) return r;
+  r = false;
+  const P = g.attributes && g.attributes.position;
+  if(P && P.count >= 3 && P.count <= 6000 && (!g.morphAttributes || !g.morphAttributes.position)){
+    const ix = g.index, n = ix ? ix.count : P.count, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), N = new THREE.Vector3(), t = new THREE.Vector3();
+    const at = (v, k) => v.fromBufferAttribute(P, ix ? ix.getX(k) : k);
+    let ext = 0; for(let k = 0; k < n; k += 3){ at(a, k); at(b, k + 1); at(c, k + 2); ext = Math.max(ext, a.distanceTo(b), a.distanceTo(c)); }
+    const eps = 1e-4*Math.max(1, ext); let have = false, ok = true;
+    for(let k = 0; k < n && !have; k += 3){ at(a, k); at(b, k + 1); at(c, k + 2); N.crossVectors(t.subVectors(b, a), c.clone().sub(a)); if(N.lengthSq() > 1e-14){ N.normalize(); have = true; } }
+    if(have){
+      at(a, 0); const o = a.clone();
+      for(let i = 0; i < P.count && ok; i++){ t.fromBufferAttribute(P, i).sub(o); if(Math.abs(t.dot(N)) > eps) ok = false; }
+      for(let k = 0; k < n && ok; k += 3){ at(a, k); at(b, k + 1); at(c, k + 2); t.crossVectors(b.clone().sub(a), c.clone().sub(a)); if(t.dot(N) < -1e-9) ok = false; }
+      r = ok; } }
+  _flatMemo.set(g, r); return r;
+}
+function singlePassSheets(scene){
+  if(!SINGLEPASS) return 0;
+  const use = new Map();
+  scene.traverse(o => { if(!o.isMesh && !o.isPoints && !o.isLine && !o.isSprite) return;
+    for(const m of (Array.isArray(o.material) ? o.material : [o.material])){
+      if(!m || !m.transparent || m.side !== THREE.DoubleSide || m.forceSinglePass) continue;
+      let ok = o.isMesh && !o.isSkinnedMesh && (!o.isInstancedMesh || o.userData.flatInstances) && !Array.isArray(o.material) && o.geometry && flatGeometry(o.geometry);
+      use.set(m, use.has(m) ? use.get(m) && ok : ok); } });
+  let n = 0; use.forEach((ok, m) => { if(ok){ m.forceSinglePass = true; m.needsUpdate = true; n++; } });
+  return n;
+}
 function attachRig(R, name){
   const gltf = RIGS[name].gltf; if(!gltf || R.model) return;
   const model = THREE.SkeletonUtils.clone(gltf.scene);
@@ -4643,11 +5006,29 @@ function attachRig(R, name){
      as pasted onto the picture rather than standing in it. Flag them as they attach. */
   model.traverse(o => {
     if(!o.isMesh) return;
-    if(o.material && o.material.userData && o.material.userData.isInk){ o.castShadow = false; o.receiveShadow = false; return; }
+    if(o.material && o.material.userData && o.material.userData.isInk){ o.castShadow = false; o.receiveShadow = false; if(name !== "lala" && name !== "lala-v2" && o.isSkinnedMesh) farSkinRegister(o); return; }
     o.castShadow = true; o.receiveShadow = true;
     o.frustumCulled = false;                    /* skinned bounds are the bind pose; culling pops her out */
+    if(name !== "lala" && name !== "lala-v2") skinCull(o);   /* everybody else is culled on a padded fixed sphere (see skinCull) */
+    if(name !== "lala" && name !== "lala-v2" && o.isSkinnedMesh) farSkinRegister(o);   /* ...and drawn from a shorter triangle list when far away (see farSkinRegister) */
+    if(name === "lala" && o.isSkinnedMesh) lalaShadowProxy(o);   /* her shadow is drawn from a ~25k-tri copy once it has loaded */
   });
   R.inkTwins = []; R.skins = []; model.traverse(o => { if(!o.isMesh) return; if(o.material.userData && o.material.userData.isInk) R.inkTwins.push(o); else R.skins.push(o); });
+  /* crowd LOD cross-fade: every ink twin fades its outline in and out (see CROWD LOD CROSS-FADE), and a
+     crowd member's own skin also dissolves into its proxy. Both read this member's state per draw. */
+  if(LODFADE){
+    R.lodInk = R.lodInk || {t0:-1e4, p0:1, dir:1};
+    for(const m of R.inkTwins){
+      /* the ink material is one per rig mesh, shared by every member cloned from it, and three only re-uploads a built-in
+         material's uniforms when the material CHANGES between draws - two members of a variant drawn back to back would
+         share one value. Each member gets its own copy (same program, so no extra shaders). */
+      const o = m.material, c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = o.customProgramCacheKey; c.userData.isInk = true; m.material = c;
+      lodFadeWrap(c, "ink"); m.userData.lodS = R.lodInk; m.onBeforeRender = lodBR; }
+    if(R.group && R.group.userData && R.group.userData.crowd){
+      R.lodMain = R.lodMain || {t0:-1e4, p0:0, dir:-1};
+      for(const m of R.skins){ lodFadeWrap(m.material, "rig"); m.userData.lodS = R.lodMain; m.onBeforeRender = lodBR; }
+    }
+  }
   const live = !RIG_QUIET && MODE === "island" && CUR && CUR.scene && inScene(R.group, CUR.scene);
   if(!live) (R.primitive||[]).forEach(m => m.visible = false);
   if(!live && !RIG_QUIET){ for(const key in ISL_BUILT){ const J = ISL_BUILT[key];       /* a model landing on an island that has already been drawn in advance: draw it again */
@@ -5436,8 +5817,43 @@ async function save(){
 const $ = id => document.getElementById(id);
 const glyphs = [...document.querySelectorAll(".glyph")];
 const OVS = ["ovTitle","ovNote","ovCastle","ovDock","ovIntro","ovSecrets","ovEnd","ovTravel"];
-function ov(id){ glideOv(id); OVS.forEach(k => $(k).classList.toggle("hide", k !== id)); }
-function ovNone(){ glideOv(null); OVS.forEach(k => $(k).classList.add("hide")); }
+function ov(id){ const was = ovShown(), op = document.activeElement; glideOv(id); OVS.forEach(k => $(k).classList.toggle("hide", k !== id)); ovFocus(id, was, op); }
+function ovNone(){ const was = ovShown(); glideOv(null); OVS.forEach(k => $(k).classList.add("hide")); ovFocus(null, was, null); }
+/* Keyboard and screen-reader handling for the overlay cards (no visual change): focus moves into a card when it
+   opens, goes back to what opened it when the last card closes, Tab stays inside the open card, and Escape presses
+   the card's own cancel button. The title card is not focused on load (nothing has been pressed yet). */
+const OV_CANCEL = {ovTravel:"bTravel", ovDock:"bDock", ovSecrets:"bSecrets", ovNote:"bNote", ovCastle:"bCastle"};
+let ovOpener = null;
+function ovShown(){ return OVS.find(k => !$(k).classList.contains("hide")) || null; }
+function ovFocus(id, was, op){
+  try{
+    if(id){
+      if(!was && op && op !== document.body && !$(id).contains(op)) ovOpener = op;
+      if(id === "ovTitle") return;
+      requestAnimationFrame(() => { if(ovShown() !== id) return;
+        const b = $(id).querySelector("button:not(.hide):not([disabled])"); if(b) b.focus({preventScroll:true}); });
+    } else if(was){
+      const o = ovOpener; ovOpener = null;
+      if(o && o.isConnected && !o.closest(".hide")) o.focus({preventScroll:true});
+      else if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    }
+  }catch(e){}
+}
+addEventListener("keydown", e => {
+  const id = ovShown(); if(!id) return;
+  if(e.key === "Escape" && !e.defaultPrevented && OV_CANCEL[id]){ e.preventDefault(); $(OV_CANCEL[id]).click(); return; }
+  if(e.key === "Tab"){
+    const f = [...$(id).querySelectorAll("button,[role=button]")].filter(x => !x.disabled && x.offsetParent !== null);
+    if(!f.length) return;
+    const first = f[0], last = f[f.length-1], cur = document.activeElement;
+    if(!$(id).contains(cur)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey && cur === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && cur === last){ e.preventDefault(); first.focus(); }
+  }
+});
+/* a clickable div that a keyboard can reach: Enter or Space presses it */
+function kbBtn(d){ d.setAttribute("role", "button"); d.tabIndex = 0;
+  d.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); d.click(); } }); }
 /* NOTHING JUST APPEARS. A card opened by a button (Secrets, Travel) grows out of that button, and one opened by
    interacting (a note, the castle door, the dock) grows out of the thing Lala walked up to, or the Interact button
    if that was what was tapped. Closing shrinks it back to the same spot. Motion only: the .hide class still flips
@@ -5513,6 +5929,7 @@ let hudHorseUntil = 0;
 function horseHUD(){ hudHorseUntil = performance.now() + 6000; syncHUD(); setTimeout(syncHUD, 6100); }
 function syncHUD(){
   G.letters.forEach((v,i) => glyphs[i].classList.toggle("on", !!v));
+  $("letters").setAttribute("aria-label", G.letters.filter(Boolean).length + " of 4 letters found");
   const cur = CUR ? CUR.cfg : null;
   $("sub").textContent = cur ? `Notes ${noteCount(cur.key)} / ${cur.notes.length}` : "";
   $("moonsub").textContent = `Moons ${G.moons}`;
@@ -7190,6 +7607,9 @@ const WING = (() => {
   sh.bezierCurveTo(.02, -.08, .01, -.03, 0, .02);
   const g = new THREE.ShapeGeometry(sh, 12); g.rotateX(-Math.PI/2); return g;
 })();
+const [BF_DARK, BF_ANT] = quietRandom(() => [new THREE.MeshBasicMaterial({color:0x2A2338}), new THREE.CylinderGeometry(.006,.004,.16,3)])();
+/* what the old per-butterfly body material, two feeler geometries and two feeler materials took from the seeded stream: spent per butterfly, so the layout after them is unchanged */
+const BF_DEBT = (() => { let n = 0; const r0 = Math.random; Math.random = () => { n++; return .5; }; try{ new THREE.MeshBasicMaterial({color:0x2A2338}); for(let k = 0; k < 2; k++){ new THREE.CylinderGeometry(.006,.004,.16,3); new THREE.MeshBasicMaterial({color:0x2A2338}); } } finally{ Math.random = r0; } return n; })();   /* one material and one feeler geometry for every butterfly: the colour and shape are the ones each had */
 function butterflies(scene, n, heightFn, cols){
   const list = [];
   const bodyG = new THREE.CylinderGeometry(.022,.014,.30,5); bodyG.rotateX(Math.PI/2);
@@ -7204,9 +7624,11 @@ function butterflies(scene, n, heightFn, cols){
       const edge = new THREE.Mesh(WING, em); edge.scale.set(sgn*1.06, 1, 1.06); edge.position.y = -.002;
       hinge.add(edge); hinge.add(w); hinge.userData.s = sgn; g.add(hinge);
     });
-    const body = new THREE.Mesh(bodyG, new THREE.MeshBasicMaterial({color:0x2A2338})); body.position.y = .01; g.add(body);
-    [-1,1].forEach(sgn => { const a = new THREE.Mesh(new THREE.CylinderGeometry(.006,.004,.16,3), new THREE.MeshBasicMaterial({color:0x2A2338}));
+    const body = new THREE.Mesh(bodyG, BF_DARK); body.position.y = .01; g.add(body);
+    [-1,1].forEach(sgn => { const a = new THREE.Mesh(BF_ANT, BF_DARK);
       a.position.set(sgn*.03, .03, .16); a.rotation.set(-1.1, 0, sgn*.25); g.add(a); });
+    burnRandom(BF_DEBT);
+    if(PARTMERGE){ try{ mergePartsByMaterial(g, g); }catch(e){} }   /* the body and its two feelers are one opaque mesh (one material, one geometry): 3 draws -> 1 */
     g.userData = {a:Math.random()*6.3, r:8+Math.random()*40, sp:.25+Math.random()*.3, ph:Math.random()*6.3, yb:1.6+Math.random()*2.4};
     scene.add(g); list.push(g);
   }
@@ -8110,6 +8532,95 @@ const sailPatch = width => mat => { mat.userData.patches.push(["sail", sh => {
         transformed.z += ripple * env * uWind; }`); }]);
   SAIL_MATS.push(mat); return mat; };
 
+/* ===================  CULLABLE STATIC GEOMETRY  (?chunk=0 restores the old one-mesh-per-material bake)  ===================
+   mergeStatics, the forest and the rock field each bake a whole island into ONE mesh. One mesh has one bounding sphere, and that
+   sphere always touches the camera frustum and the sun's shadow frustum, so every frame drew and shadowed the entire island
+   (Sanity at spawn: 784k triangles in the main pass and 381k more in the shadow pass) however little of it was in view.
+   This cuts such a mesh into square cells of the ground (by triangle centroid), one small mesh per cell sharing the same
+   material, so three.js frustum culling can drop what is behind her or outside the shadow box. Same vertices, same material,
+   same draw order within a cell: nothing on screen changes, the GPU just stops being handed what it cannot show.
+   `pad` widens each cell's bounds for what the vertex shader moves (wind sway, the ink outline's growth with distance). */
+const BASIC_CELL = (() => { const v = parseFloat(QS.get("basicmerge")); return isNaN(v) ? 64 : Math.max(0, v); })();   /* ?basicmerge=0 turns the MeshBasic batch off, =N sets its cell size */
+const CHUNK_CELL = (() => { const v = parseFloat(QS.get("chunk")); return isNaN(v) ? 0 : Math.max(0, v); })();   /* default OFF: measured +260 draw calls on Sanity for -15k main triangles, a bad trade on a CPU-bound laptop; ?chunk=96 turns it on */
+function chunkMesh(mesh, scene, pad, cell){
+  cell = cell == null ? CHUNK_CELL : cell;
+  if(!cell || !mesh || !mesh.isMesh || !mesh.geometry || mesh.isSkinnedMesh || mesh.isInstancedMesh || !mesh.parent) return [mesh];
+  mesh.updateMatrix();
+  if(!mesh.matrix.equals(new THREE.Matrix4())) return [mesh];                    /* only meshes whose vertices are already in world space */
+  const g = mesh.geometry, idx = g.index, P = g.attributes.position; if(!P) return [mesh];
+  const ntri = (idx ? idx.count : P.count)/3|0; if(ntri < 600) return [mesh];
+  const at = k => idx ? idx.array[k] : k;
+  const names = Object.keys(g.attributes), cells = new Map(), key = new Int32Array(ntri);
+  /* pass 1: which cell each triangle's centroid is in, and how many triangles each cell gets */
+  const pa = P.array, stride = P.itemSize;
+  for(let t=0;t<ntri;t++){
+    const a = at(t*3)*stride, b = at(t*3+1)*stride, c = at(t*3+2)*stride;
+    const cx = (pa[a] + pa[b] + pa[c])/3, cz = (pa[a+2] + pa[b+2] + pa[c+2])/3;
+    const k = (Math.floor(cx/cell) + 512)*1024 + (Math.floor(cz/cell) + 512);
+    let e = cells.get(k); if(!e){ e = {k, n:0, id:cells.size}; cells.set(k, e); }
+    e.n++; key[t] = e.id;
+  }
+  const list = [...cells.values()].sort((x, y) => x.k - y.k), byId = new Array(list.length); list.forEach(e => { byId[e.id] = e; e.tris = new Uint32Array(e.n); e.fill = 0; });
+  for(let t=0;t<ntri;t++){ const e = byId[key[t]]; e.tris[e.fill++] = t; }
+  const out = [], map = new Int32Array(P.count);
+  for(const e of list){
+    /* pass 2: gather this cell's vertices (re-indexed densely) and its index list */
+    map.fill(-1); let nv = 0; const ni = new Uint32Array(e.n*3), used = [];
+    for(let i=0;i<e.n;i++) for(let j=0;j<3;j++){ const v = at(e.tris[i]*3 + j); if(map[v] < 0){ map[v] = nv++; used.push(v); } ni[i*3 + j] = map[v]; }
+    const ng = new THREE.BufferGeometry();
+    for(const nm of names){ const A = g.attributes[nm], sz = A.itemSize, src = A.array, dst = new src.constructor(nv*sz);
+      for(let i=0;i<nv;i++){ const o = used[i]*sz, q = i*sz; for(let c=0;c<sz;c++) dst[q + c] = src[o + c]; }
+      ng.setAttribute(nm, new THREE.BufferAttribute(dst, sz, A.normalized)); }
+    if(idx) ng.setIndex(new THREE.BufferAttribute(nv > 65535 ? ni : new Uint16Array(ni), 1));
+    ng.computeBoundingSphere(); ng.boundingSphere.radius += pad;
+    const m = new THREE.Mesh(ng, mesh.material);
+    m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow; m.renderOrder = mesh.renderOrder; m.name = mesh.name;
+    if(mesh.customDepthMaterial) m.customDepthMaterial = mesh.customDepthMaterial;
+    if(mesh.customDistanceMaterial) m.customDistanceMaterial = mesh.customDistanceMaterial;
+    m.userData = Object.assign({}, mesh.userData, {chunked:1});
+    out.push(m);
+  }
+  const par = mesh.parent; par.remove(mesh); out.forEach(m => par.add(m)); g.dispose();
+  return out;
+}
+/* ===============  A FLAT SHEET DOES NOT NEED TWO PASSES  ===============
+   three r187 renders a transparent DoubleSide material TWICE — back faces, then front faces, with
+   material.needsUpdate = true between them so the program state is rebuilt each way (WebGLRenderer
+   renderObject: `transparent && side === DoubleSide && forceSinglePass === false`). That is the right
+   thing for a closed or curved shell, where the far surface must blend under the near one. It is pure
+   waste for a FLAT sheet: a ring, a ground decal, a mist panel has one layer, so back-face and
+   front-face culling each keep the half the other threw away and the two passes draw the same pixels.
+   Measured on build 2026-11-23b, main pass, spawn view: hub 64 of 308 calls, green 136 of 840,
+   gr 74 of 431, sanity 48 of 657, town 109 of 966 — 431 draw calls for nothing.
+   This decides by MEASURING the geometry, not by its class name: a geometry whose local bounding box
+   is zero-thickness on one axis is a sheet. Spheres, cylinders, tubes and shells fail that test and
+   keep both passes. A material shared between a flat mesh and a solid one is left alone.
+   ?singlepass=0 turns it off for an A/B. */
+function flatSinglePass(scene){
+  if(QS.get("singlepass") === "0") return 0;
+  const flat = new Map();                      /* material -> true while every user of it is a flat sheet */
+  const isSheet = g => {
+    if(!g || !g.attributes || !g.attributes.position) return false;
+    if(g.userData.__sheet !== undefined) return g.userData.__sheet;
+    if(!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox, e = [b.max.x-b.min.x, b.max.y-b.min.y, b.max.z-b.min.z];
+    const big = Math.max(e[0], e[1], e[2]);
+    const r = big > 1e-9 && Math.min(e[0], e[1], e[2]) <= big * 1e-4;
+    g.userData.__sheet = r; return r;
+  };
+  scene.traverse(o => {
+    if(!o.isMesh && !o.isInstancedMesh) return;
+    const sheet = isSheet(o.geometry);
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for(const m of mats){ if(!m) continue;
+      if(!(m.transparent && m.side === THREE.DoubleSide && m.forceSinglePass === false)) continue;
+      flat.set(m, (flat.has(m) ? flat.get(m) : true) && sheet); }
+  });
+  const hit = [];
+  flat.forEach((ok, m) => { if(ok){ m.forceSinglePass = true; m.needsUpdate = true; hit.push(m); } });
+  scene.userData.singlePassMats = hit;   /* qa/spsame.mjs flips these back in the SAME frame to prove the picture is identical */
+  return hit.length;
+}
 function mergeStatics(I, scene){
   const skip = new Set([I.pickup, I.letterMesh, I.boat, I.door, I.W && I.W.group, I.sea, I.moon, I.rain, I.bow, I.beam && I.beam.target,
                         I.quest && I.quest.horse].filter(Boolean));
@@ -8135,6 +8646,13 @@ function mergeStatics(I, scene){
   /* This gate used to test isMeshToonMaterial, so in real mode nothing matched and the whole static
      batch quietly stopped merging — every prop stayed its own draw call. Test for either family. */
   const plainToon = m => m && (m.isMeshToonMaterial || m.isMeshStandardMaterial) && !m.map && !m.transparent && m.opacity === 1 && m.side === THREE.FrontSide && !m.emissiveMap;
+  /* Everything the island's own code keeps a handle on (lamps whose colour changes, doors, stones...) stays a separate object: a
+     deep-ish scan of what I points at, two levels down, and everything hanging under it. */
+  const refd = new Set(); { const mark = v => { if(v && v.isObject3D) v.traverse(k => refd.add(k)); };
+    const scan = (v, d) => { if(!v || d > 2) return; if(v.isObject3D){ mark(v); return; } if(Array.isArray(v)){ v.forEach(x => scan(x, d + 1)); return; } if(typeof v === "object" && !v.isMaterial && !v.isTexture && !v.isBufferGeometry){ for(const k in v){ try{ scan(v[k], d + 1); }catch(e){} } } };
+    for(const k of Object.keys(I)){ if(k === "scene" || k === "cfg" || k === "W") continue; try{ scan(I[k], 0); }catch(e){} } }
+  const plainBasic = o => { const m = o.material; return o.geometry && o.geometry.attributes.position && !Array.isArray(m) && m.isMeshBasicMaterial && !m.transparent && !m.map && !m.alphaMap && !m.vertexColors && m.opacity === 1 && !o.children.length && !o.userData.dyn && !o.userData.ground && o.visible && !o.userData.noBatch; };
+  const basics = new Map();
   const mains = [], inks = []; let tris = 0;
   const stock = m => m.material.userData.patches && m.material.userData.patches.length === 1;   /* rim only — no wind/grass patch */
   const visit = o => {
@@ -8145,30 +8663,54 @@ function mergeStatics(I, scene){
       o.children.slice().forEach(visit);            /* things hung on it (a canopy on a trunk, a half-sphere on a ball) */
       if(!o.children.length) o.parent.remove(o); return;
     }
-    if(o.isMesh){ if(!o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.normal && plainToon(o.material) && stock(o) && !o.children.length){ mains.push(o); o.parent.remove(o); } return; }
+    if(o.isMesh){ if(!o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.normal && plainToon(o.material) && stock(o) && !o.children.length){ mains.push(o); o.parent.remove(o); }
+      else if(BASIC_CELL && plainBasic(o) && !refd.has(o)){ const k = o.material.uuid + "|" + (+o.castShadow) + (+o.receiveShadow) + "|" + o.renderOrder; (basics.get(k) || basics.set(k, []).get(k)).push(o); o.parent.remove(o); }
+      return; }
     if(o.isGroup || o.isObject3D) o.children.slice().forEach(visit);
   };
   scene.children.slice().forEach(visit);
+  /* one shared MeshBasicMaterial on a hundred separate meshes is a hundred draw calls for one look: bake each (material, flags) group into a few meshes per
+     ground cell (cells so frustum culling still works). Same material object, same vertices, so the pixels are the same. ?basicmerge=0 restores. */
+  if(basics.size){ scene.updateMatrixWorld(true); const v = new THREE.Vector3(); let nb = 0, nm = 0;
+    for(const list of basics.values()){
+      const cells = new Map();
+      for(const m of list){ const g = m.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); v.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld);
+        const ck = Math.floor(v.x/BASIC_CELL) + "," + Math.floor(v.z/BASIC_CELL); (cells.get(ck) || cells.set(ck, []).get(ck)).push(m); }
+      for(const part of cells.values()){
+        let n = 0; for(const m of part){ const g = m.geometry; n += g.index ? g.index.count : g.attributes.position.count; }
+        const pos = new Float32Array(n*3); let o = 0;
+        for(const m of part){ const g = m.geometry, P = g.attributes.position, ix = g.index, cnt = ix ? ix.count : P.count;
+          for(let k=0;k<cnt;k++){ v.fromBufferAttribute(P, ix ? ix.array[k] : k).applyMatrix4(m.matrixWorld); pos[o*3] = v.x; pos[o*3+1] = v.y; pos[o*3+2] = v.z; o++; } }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.computeBoundingSphere();
+        const src = part[0], mesh = new THREE.Mesh(geo, src.material); mesh.castShadow = src.castShadow; mesh.receiveShadow = src.receiveShadow; mesh.renderOrder = src.renderOrder; mesh.name = "basicBatch";
+        scene.add(mesh); (I.basicBatches || (I.basicBatches = [])).push(mesh); nm++; }
+      nb += list.length; list.forEach(m => { if(m.geometry && !m.geometry.userData.shared) m.geometry.dispose(); }); }
+    DBG("basic batch", I.cfg.key, nb, "meshes ->", nm); }
   if(!mains.length) return;
   /* where each baked piece sat, for qa/worldcheck.mjs: a piece of anything takeable showing up in here is the floating-quill bug */
   I.bakedAt = mains.map(m => { const g = m.geometry; if(!g.boundingSphere) g.computeBoundingSphere();
     const c = g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)]; });
   const bake = (list, withTh) => {
-    const pos = [], nor = [], col = [], th = [], sw = []; const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+    /* typed arrays sized up front: this used to push ~10 million numbers one at a time into plain arrays (and expand every
+       indexed piece with toNonIndexed first), a multi-second block of garbage on the island's build */
+    let n = 0; for(const m of list){ const g = m.geometry; n += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(n*3), nor = new Float32Array(n*3), col = new Float32Array(n*3), th = withTh ? new Float32Array(n) : null, sw = new Float32Array(n);
+    let hasCol = false, o = 0; const v = new THREE.Vector3(), nm = new THREE.Matrix3();
     for(const m of list){
-      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; const P = g.attributes.position, N = g.attributes.normal;
+      const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, ix = g.index, cnt = ix ? ix.count : P.count;
       nm.getNormalMatrix(m.matrixWorld); const c = m.material.color || null, t = withTh ? m.material.uniforms.thickness.value : 0, swv = m.userData.sway || (m.parent && m.parent.userData.sway) || 0;
-      for(let i=0;i<P.count;i++){
-        v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); pos.push(v.x, v.y, v.z);
-        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
-        if(c) col.push(c.r, c.g, c.b); if(withTh) th.push(t); sw.push(swv);
+      if(c) hasCol = true;
+      for(let k=0;k<cnt;k++){
+        const i = ix ? ix.array[k] : k;
+        v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); pos[o*3] = v.x; pos[o*3+1] = v.y; pos[o*3+2] = v.z;
+        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor[o*3] = v.x; nor[o*3+1] = v.y; nor[o*3+2] = v.z;
+        if(c){ col[o*3] = c.r; col[o*3+1] = c.g; col[o*3+2] = c.b; } if(withTh) th[o] = t; sw[o] = swv; o++;
       }
-      if(g !== m.geometry) g.dispose();
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-    if(col.length) geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); if(withTh) geo.setAttribute("th", new THREE.Float32BufferAttribute(th, 1)); geo.setAttribute("sway", new THREE.Float32BufferAttribute(sw, 1));
-    tris += pos.length/9; return geo;
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    if(hasCol) geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); if(withTh) geo.setAttribute("th", new THREE.BufferAttribute(th, 1)); geo.setAttribute("sway", new THREE.BufferAttribute(sw, 1));
+    tris += n/3; return geo;
   };
   const mainMesh = new THREE.Mesh(bake(mains, false), swayPatch(toonRim(stdMat({color:0xffffff, vertexColors:true, gradientMap:GRAD}))));
   mainMesh.castShadow = true; mainMesh.receiveShadow = true; scene.add(mainMesh); I.staticMesh = mainMesh; I.windMats = [mainMesh.material];
@@ -8450,8 +8992,88 @@ function guideJelly(){
   g.renderOrder = 3;
   return g;
 }
+/* The outline half of the cross-fade: distance only decides on/off (on past 26 u -> off, back on inside 24, so a
+   fan standing on the line does not flap); the fade itself is timed, as for the rig. The twins stay visible
+   until the fade has run out, then drop out of the draw list. */
+function lodInkStep(R, dc){
+  const S = R.lodInk, now = LODF.t.value;
+  const want = S.on == null ? dc < 26 : S.on ? dc <= 26 : dc < 26 - LODFADE_HYST;
+  if(S.on !== want){
+    if(S.on == null){ S.t0 = -1e4; S.p0 = want ? 1 : 0; S.dir = want ? 1 : -1; }
+    else { S.p0 = lodP(S, now); S.t0 = now; S.dir = want ? 1 : -1; }
+    S.on = want;
+  }
+  const p = lodP(S, now); S.p = p;
+  for(const m of R.inkTwins) m.visible = p > 0;
+}
 const _lodM = new THREE.Matrix4(), _lodQ = new THREE.Quaternion(), _lodE = new THREE.Euler(), _lodS = new THREE.Vector3();
+/* The fading version (default). Same cadence as the old one while nothing is mid-fade, every frame while
+   anything is, so the outgoing version is dropped the frame its fade ends instead of up to .12 s late.
+   Rig and proxy are both drawn only while 0 < p < 1. */
 function crowdLOD(I, dt){
+  if(!LODFADE) return crowdLODSwap(I, dt);
+  const members = I.crowdMembers || (I.crowdMembers = (I.npcs||[]).filter(g => g.userData.crowd));
+  if(!members.length) return;
+  I.lodT = (I.lodT || 0) + dt;
+  if(I.lodT < (I.lodBusy ? 0 : 0.12)) return;
+  I.lodT = 0;
+  const now = LODF.t.value;
+  const snap = now - (I.lodLast == null ? -1e9 : I.lodLast) > 1;      /* first look, or back from another island: settle, do not fade */
+  I.lodLast = now;
+  const banks = I.crowdBanks || (I.crowdBanks = {});
+  const far = {}; let busy = false, twice = 0; const fading = [];
+  for(let mi=0; mi<members.length; mi++){
+    const g = members[mi], R = g.userData.R, name = g.userData.crowd, P = PROXIES[name];
+    const S = R.lodMain || (R.lodMain = {t0:-1e4, p0:0, dir:-1});
+    const d = camera.position.distanceTo(g.position);
+    const want = !!P && (S.far ? d > CROWD_FAR - LODFADE_HYST : d > CROWD_FAR);
+    if(S.far !== want){
+      if(S.far === undefined || snap){ S.t0 = -1e4; S.p0 = want ? 1 : 0; S.dir = want ? 1 : -1; }
+      else { S.p0 = lodP(S, now); S.t0 = now; S.dir = want ? 1 : -1; }
+      S.far = want;
+    }
+    const p = lodP(S, now);
+    /* "moving" includes the trigger frame itself (p is still exactly 0 or 1 then): without it the next look waited .12 s,
+       the rig stayed hidden / the proxy row missing for ~7 frames and the fade began with a jump */
+    if(S.dir > 0 ? p < 1 : p > 0) busy = true;
+    if(p > 0 && p < 1){ twice++; fading.push({i:mi, dir:S.dir, p:+p.toFixed(3)}); }
+    const rigOn = p < 1;
+    if(g.visible !== rigOn) g.visible = rigOn;
+    /* her contact shadow is a blended decal (it cannot dither) and the proxy has none, so it thins out with the rig */
+    { const dec = g.userData.shadowDecal; if(dec){ const o = p > 0 ? .85*(1-p) : .85; if(dec.material.opacity !== o) dec.material.opacity = o; } }
+    if(p > 0) (far[name] = far[name] || []).push({S, g});
+  }
+  I.lodBusy = busy; LODDBG.twice = twice; LODDBG.fading = fading;
+  let rows = 0;
+  for(const name in PROXIES){
+    const P = PROXIES[name]; if(!P) continue;
+    const list = far[name] || [];
+    let bank = banks[name];
+    if(!bank && list.length){
+      if(!P.geo.attributes.iFade){ const fa = new THREE.InstancedBufferAttribute(new Float32Array(40*3), 3); fa.setUsage(THREE.DynamicDrawUsage); P.geo.setAttribute("iFade", fa); }
+      bank = banks[name] = new THREE.InstancedMesh(P.geo, P.mat, 40);
+      bank.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      bank.frustumCulled = false; bank.castShadow = false; bank.receiveShadow = false;
+      bank.userData.dyn = 1; I.scene.add(bank);
+    }
+    if(!bank) continue;
+    const fa = P.geo.attributes.iFade, n = Math.min(list.length, 40);
+    /* the bank is rebuilt from the list every tick, so the rows carry each member's own fade state with them */
+    for(let i=0;i<n;i++){
+      const S = list[i].S, g = list[i].g;
+      _lodQ.setFromEuler(_lodE.set(0, g.rotation.y, 0));
+      _lodS.copy(g.scale);
+      _lodM.compose(g.position, _lodQ, _lodS);
+      bank.setMatrixAt(i, _lodM);
+      fa.setXYZ(i, S.t0, S.p0, S.dir);
+    }
+    bank.count = n; rows += n;
+    bank.instanceMatrix.needsUpdate = true; fa.needsUpdate = true;
+    bank.visible = n > 0;
+  }
+  LODDBG.rows = rows;
+}
+function crowdLODSwap(I, dt){
   const members = I.crowdMembers || (I.crowdMembers = (I.npcs||[]).filter(g => g.userData.crowd));
   if(!members.length) return;
   I.lodT = (I.lodT || 0) + dt;
@@ -9969,6 +10591,340 @@ function buildIsland(cfg){
   finally { Math.random = real; }     /* finally, so a throw mid-build cannot leave the game deterministic */
 }
 function buildIslandBody(cfg){ const g = buildIslandSteps(cfg); let r; while(!(r = g.next()).done){} return r.value; }
+/* ===================  SKY LIGHT: BAKED OPEN-SKY SHADE  (?skylight=old restores, ?skylight=0..1 sets the strength)  ===================
+   WHY. The sun is live (it moves with Sanity's weather) and the shadow map handles it, so direct light stays exactly as it
+   was. What was missing is the OTHER light: the hemisphere and the sky environment reach every surface equally, so the
+   ground under a canopy, at the foot of a wall, a trunk or a rock, or in the gap between two houses, was lit exactly like an
+   open meadow. Real ground there sees a sliver of sky and is dim - and that dimness is most of what makes a thing look like
+   it stands IN a place rather than on it.
+   WHAT. Once per island, after it is built, ask every spot of the ground how much open sky it can see. The island's solid
+   things are drawn as depth from N sky directions (cosine-weighted, so overhead counts most); every cell of a top-down map
+   checks its own point against each depth picture and the answers are averaged. The result is ONE small texture: R is the
+   visibility (0 shut in .. 1 open), G is the ground's own height, so a wall can tell how far above that ground it is.
+   Every standard material then multiplies ONLY its indirect light (hemisphere + environment) by it - the sun, the key light
+   and the shadow map are untouched.
+   RULES it keeps, each learned somewhere else in this file:
+   - Judge the MESH, never the material class (HANDOFF 4.29): occluders are found by what they are (opaque, drawn, static),
+     and the pass says out loud what it matched, and shouts when it matched nothing.
+   - Nothing visible changes while it runs. Each step swaps materials, draws into its own targets and puts everything back
+     before it yields, so a frame drawn between two steps (another island on screen) never sees the swap. Layers 6 and 7
+     pick what the bake cameras draw; no object's visibility is ever toggled.
+   - It runs at the END of the island's build, as steps, behind the loading card, and BEFORE the warm pass, so the patched
+     shaders are the ones that get compiled once.
+   - A model that lands after the build (the town's house models) marks the island dirty; it is baked again once, when
+     they have all arrived. (?skylight=old: none of this runs.) */
+const SL_OCC = 7, SL_GND = 6;
+const SLN = Math.max(4, Math.min(256, parseInt(QS.get("skyn")) || 64));
+const SLG = {dm:new Map()};
+const SL_DONE = new WeakSet();
+function skyGL(){
+  if(SLG.ok) return SLG;
+  const RES = Math.max(256, Math.min(4096, parseInt(QS.get("skyres")) || 1024)); SLG.res = RES;
+  const nearest = {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, generateMipmaps:false};
+  SLG.depthRT = new THREE.WebGLRenderTarget(RES, RES, Object.assign({type:THREE.UnsignedByteType, format:THREE.RGBAFormat, depthBuffer:true}, nearest));
+  SLG.half = QS.get("skyacc") !== "8" && (renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float"));
+  SLG.nearest = nearest;
+  SLG.fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); SLG.fsScene = new THREE.Scene();
+  SLG.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); SLG.quad.frustumCulled = false; SLG.fsScene.add(SLG.quad);
+  const VS = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+  const GROUND = `
+    uniform sampler2D tGround; uniform vec3 uGnd;
+    float gY(vec2 uv, out float ok){ float d = unpackRGBAToDepth(texture2D(tGround, vec2(uv.x, 1.0 - uv.y))); ok = d < .9995 ? 1.0 : 0.0; return uGnd.x - d*uGnd.y; }`;
+  /* 8-bit accumulator: each sum is a 16-bit number split over two channels (hi, lo) */
+  const PACK = `
+    vec2 skyEnc(float v){ float s = floor(clamp(v, 0.0, 1.0)*65535.0 + .5), hi = floor(s/256.0); return vec2(hi, s - hi*256.0)/255.0; }
+    float skyDec(vec2 c){ return (floor(c.x*255.0 + .5)*256.0 + floor(c.y*255.0 + .5))/65535.0; }`;
+  const defs = SLG.half ? {} : {ACC8:1};
+  SLG.gather = new THREE.ShaderMaterial({vertexShader:VS, defines:defs, depthTest:false, depthWrite:false, uniforms:{
+    tPrev:{value:null}, tGround:{value:null}, tDepth:{value:null}, uGnd:{value:new THREE.Vector3()}, uBox:{value:new THREE.Vector4()}, uMap:{value:new THREE.Vector2()},
+    uVP:{value:new THREE.Matrix4()}, uDir:{value:new THREE.Vector3()}, uInvRange:{value:1}, uTexel:{value:1}, uNorm:{value:1}},
+    fragmentShader:`#include <packing>\n${GROUND}\n${PACK}
+    uniform sampler2D tPrev, tDepth; uniform vec4 uBox; uniform vec2 uMap; uniform mat4 uVP; uniform vec3 uDir; uniform float uInvRange, uTexel, uNorm;
+    varying vec2 vUv;
+    void main(){
+      vec4 pv = texture2D(tPrev, vUv); float sv, sw;
+      #ifdef ACC8
+        sv = skyDec(pv.rg); sw = skyDec(pv.ba);
+      #else
+        sv = pv.r; sw = pv.g;
+      #endif
+      float ok0; float h0 = gY(vUv, ok0);
+      if(ok0 > .5){
+        vec2 px = 1.0/uMap; float o1, o2, o3, o4;
+        float hl = gY(vUv - vec2(px.x, 0.0), o1), hr = gY(vUv + vec2(px.x, 0.0), o2), hd = gY(vUv - vec2(0.0, px.y), o3), hu = gY(vUv + vec2(0.0, px.y), o4);
+        if(o1 < .5) hl = h0; if(o2 < .5) hr = h0; if(o3 < .5) hd = h0; if(o4 < .5) hu = h0;
+        float tx = uBox.z/uMap.x, tz = uBox.w/uMap.y;
+        vec3 n = normalize(vec3((hl - hr)/(2.0*tx), 1.0, (hd - hu)/(2.0*tz)));
+        float nd = dot(n, uDir), w = clamp(max(nd, 0.0)/max(uDir.y, .05), 0.0, 4.0);
+        if(w > 0.0){
+          vec3 P = vec3(uBox.x + vUv.x*uBox.z, h0, uBox.y + vUv.y*uBox.w) + n*.25;
+          vec4 c = uVP*vec4(P, 1.0); vec3 q = c.xyz/c.w; float V = 1.0;
+          if(abs(q.x) < 1.0 && abs(q.y) < 1.0){
+            /* the depth picture is one texel per uTexel metres: a surface tilted away from the view differs by tan(angle) texels
+               across one texel, so the allowed slop grows with the tilt or the open ground shades itself in stripes */
+            float cs = clamp(nd, .05, 1.0), tn = sqrt(1.0 - cs*cs)/cs;
+            float bias = uTexel*(1.5 + min(tn, 6.0))*uInvRange;
+            float sd = unpackRGBAToDepth(texture2D(tDepth, q.xy*.5 + .5));
+            V = (sd < q.z*.5 + .5 - bias) ? 0.0 : 1.0;
+          }
+          sv += V*w*uNorm; sw += w*uNorm;
+        }
+      }
+      #ifdef ACC8
+        gl_FragColor = vec4(skyEnc(sv), skyEnc(sw));
+      #else
+        gl_FragColor = vec4(sv, sw, 0.0, 1.0);
+      #endif
+    }`});
+  SLG.resolve = new THREE.ShaderMaterial({vertexShader:VS, defines:defs, depthTest:false, depthWrite:false, uniforms:{
+    tAcc:{value:null}, tGround:{value:null}, uGnd:{value:new THREE.Vector3()}, uMap:{value:new THREE.Vector2()}, uH:{value:new THREE.Vector2()}},
+    fragmentShader:`#include <packing>\n${GROUND}\n${PACK}
+    uniform sampler2D tAcc; uniform vec2 uMap, uH; varying vec2 vUv;
+    float vis(vec2 uv){ vec4 a = texture2D(tAcc, uv); float sv, sw;
+      #ifdef ACC8
+        sv = skyDec(a.rg); sw = skyDec(a.ba);
+      #else
+        sv = a.r; sw = a.g;
+      #endif
+      return sw > 1e-5 ? clamp(sv/sw, 0.0, 1.0) : 1.0; }
+    void main(){
+      float ok0; float h0 = gY(vUv, ok0);
+      if(ok0 < .5){ gl_FragColor = vec4(1.0, 0.0, 0.0, 0.0); return; }
+      /* 3x3 tent over the cells that have ground: 64 directions leave a little per-cell grain, this takes it out without smearing the shade */
+      vec2 px = 1.0/uMap; float s = 0.0, ws = 0.0;
+      for(int j = -1; j <= 1; j++) for(int i = -1; i <= 1; i++){
+        vec2 uv = vUv + vec2(float(i), float(j))*px; float o; gY(uv, o);
+        float k = (i == 0 ? 2.0 : 1.0)*(j == 0 ? 2.0 : 1.0)*o; s += vis(uv)*k; ws += k; }
+      gl_FragColor = vec4(s/max(ws, 1e-4), clamp((h0 - uH.x)/uH.y, 0.0, 1.0), 0.0, 1.0);
+    }`});
+  SLG.ok = true; return SLG;
+}
+/* a depth-only stand-in for a mesh's own material; leaf cards keep their cut-out so a tree is not a solid lollipop */
+function skyDepthMat(m){
+  const at = m.alphaTest > 0 ? m.alphaTest : 0, key = (at && m.map ? m.map.uuid : "") + "|" + (at && m.alphaMap ? m.alphaMap.uuid : "") + "|" + at + "|" + m.side;
+  let d = SLG.dm.get(key);
+  if(!d){ d = new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking, side:m.side}); if(at){ d.map = m.map || null; d.alphaMap = m.alphaMap || null; d.alphaTest = at; } SLG.dm.set(key, d); }
+  return d;
+}
+/* Run fn with the renderer and the scene exactly as the game left them, and put them back after - fn is one synchronous
+   step, never spans a yield, so whatever is on screen between two steps is drawn from untouched state. */
+function skyRS(scene, fn){
+  const r = renderer, rt = r.getRenderTarget(), ac = r.autoClear, au = r.shadowMap.autoUpdate, ca = r.getClearAlpha(), cc = r.getClearColor(new THREE.Color()),
+        bg = scene.background, ov = scene.overrideMaterial, mw = scene.matrixWorldAutoUpdate;
+  r.shadowMap.autoUpdate = false; r.autoClear = true; scene.background = null; scene.overrideMaterial = null; scene.matrixWorldAutoUpdate = false;
+  try{ fn(); }
+  finally{ r.setRenderTarget(rt); r.autoClear = ac; r.shadowMap.autoUpdate = au; r.setClearColor(cc, ca); scene.background = bg; scene.overrideMaterial = ov; scene.matrixWorldAutoUpdate = mw; }
+}
+/* draw the layer `layer` of the scene as packed depth into rt; `list` are the meshes on that layer (their materials are
+   swapped for depth ones for the length of the draw and restored in the finally) */
+function skyDepthDraw(scene, cam, layer, list, rt){
+  const saved = new Array(list.length);
+  for(let i = 0; i < list.length; i++){ const o = list[i], m = o.material; saved[i] = m;
+    o.material = Array.isArray(m) ? m.map(skyDepthMat) : skyDepthMat(m); }
+  cam.layers.set(layer);
+  skyRS(scene, () => { renderer.setRenderTarget(rt); renderer.setClearColor(0xffffff, 1); renderer.render(scene, cam); });
+  for(let i = 0; i < list.length; i++) list[i].material = saved[i];
+}
+/* who occludes and who is ground. Mirrors mergeStatics' list of things that move or are taken: those are not scenery. */
+function skyCollect(I){
+  const scene = I.scene; scene.updateMatrixWorld(true);
+  (I._skyOcc || []).forEach(o => { o.layers.disable(SL_OCC); o.layers.disable(SL_GND); });
+  const skip = new Set([I.pickup, I.letterMesh, I.letterBeam, I.boat, I.door, I.W && I.W.group, I.sea, I.seaBed, I.moon, I.rain, I.bow, I.beam && I.beam.target, I.sky && I.sky.mesh,
+                        I.quest && I.quest.horse].filter(Boolean));
+  if(I.quest) for(const v of Object.values(I.quest)) (Array.isArray(v) ? v : [v]).forEach(o => { if(o && o.isObject3D) skip.add(o); });
+  [I.litter, I.fleet, I.gateMeshes, I.moons, I.creatures, I.npcs, I.props, I.notes, I.mist].forEach(a => (a || []).forEach(o => o && o.isObject3D && skip.add(o)));
+  (I.stones || []).forEach(s => s && s.mesh && skip.add(s.mesh));
+  for(const [k, v] of Object.entries(I.fx || {})){ if(k === "canopies" || k === "bushes") continue;   /* trees stand still: they are scenery */
+    const arr = Array.isArray(v) ? v : (v && Array.isArray(v.list) ? v.list : null); if(arr) arr.forEach(o => { if(o && o.isObject3D) skip.add(o); }); else if(v && v.isObject3D) skip.add(v); }
+  const occ = [], gnd = [], why = {skinned:0, fx:0, unlit:0, small:0, hidden:0}; const gbox = new THREE.Box3(), obox = new THREE.Box3(), b = new THREE.Box3();
+  const walk = (o, skipped) => {
+    if(!o.visible){ why.hidden++; return; }
+    if(skip.has(o) || o.userData.noOcc) skipped = true;
+    if(o.isMesh && o.geometry){
+      if(o.isSkinnedMesh) why.skinned++;
+      else if(skipped) why.fx++;
+      else{
+        const ms = Array.isArray(o.material) ? o.material : [o.material], m = ms[0];
+        const solid = m && (m.isMeshStandardMaterial || m.isMeshToonMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial);
+        if(!solid || ms.some(x => (x.transparent && !(x.alphaTest > 0)) || x.depthWrite === false || x.colorWrite === false)) why.unlit++;
+        else if(o.isInstancedMesh && (o.geometry.boundingSphere || o.geometry.computeBoundingSphere() || o.geometry.boundingSphere).radius < .6) why.small++;
+        else{
+          o.layers.enable(SL_OCC); occ.push(o); b.setFromObject(o); if(!b.isEmpty()) obox.union(b);
+          if(o === I.terrainMesh || (o.userData.ground && m.isMeshStandardMaterial)){ o.layers.enable(SL_GND); gnd.push(o); if(!b.isEmpty()) gbox.union(b); }
+        }
+      }
+    }
+    for(let i = 0; i < o.children.length; i++) walk(o.children[i], skipped);
+  };
+  walk(scene, false);
+  I._skyOcc = occ;
+  return {occ, gnd, gbox, obox, why};
+}
+/* every MeshStandardMaterial in the island, characters' skins excepted, learns to dim its indirect light by the map */
+function skyPatchAll(scene){
+  const seen = new Set(); let fresh = 0, had = 0;
+  scene.traverse(o => { if(!o.isMesh || o.isSkinnedMesh) return;
+    for(const m of (Array.isArray(o.material) ? o.material : [o.material])){
+      if(!m || !m.isMeshStandardMaterial || seen.has(m)) continue; seen.add(m);
+      if(skyPatch(m)) fresh++; else had++; } });
+  return {total:seen.size, fresh, had};
+}
+const SL_VTX = `{ vec4 skw = vec4(transformed, 1.0); mat3 skn = mat3(modelMatrix);
+#ifdef USE_INSTANCING
+  skw = instanceMatrix*skw; skn = skn*mat3(instanceMatrix);
+#endif
+  vSkyW = (modelMatrix*skw).xyz; vSkyN = skn*objectNormal; }`;
+const SL_FRAG_PARS = `varying vec3 vSkyW; varying vec3 vSkyN; uniform sampler2D uSkyMap; uniform vec4 uSkyBox; uniform vec2 uSkyH; uniform float uSkyK, uSkyDbg;
+float skyOcc(){
+  float nl = length(vSkyN); vec3 n = nl > 1e-4 ? vSkyN/nl : vec3(0.0, 1.0, 0.0);
+  /* sample the ground just OUTSIDE a wall, not the cell the wall stands in */
+  vec2 uv = (vSkyW.xz + n.xz*.6 - uSkyBox.xy)*uSkyBox.zw;
+  if(uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;
+  vec4 t = texture2D(uSkyMap, uv);
+  if(t.a < .5) return 1.0;
+  float h = vSkyW.y - (uSkyH.x + t.g*uSkyH.y);
+  return mix(t.r, 1.0, smoothstep(.4, 3.0, h));      /* the shade lies on the ground; a roof ten metres up sees the sky */
+}`;
+/* THE SHADE FACTOR, once per fragment, before the lights run (it is declared ahead of lights_fragment_begin so the fill lights can use it too).
+   The baked visibility is mild (an open meadow reads .98-1, the deepest pool under a crown .7-.9), so it is REMAPPED: anything at or above .97 is open
+   sky and stays exactly 1.0, and the rest is stretched over the .47 below it, to at most 85% darker. v1 keeps the first version's plain mix(1, vis, K). */
+const SL_SO_DECL = SLV1 ? `float skySo = 1.0; if(uSkyK > 0.0) skySo = mix(1.0, skyOcc(), uSkyK);`
+  : `float skySo = 1.0; if(uSkyK > 0.0) skySo = 1.0 - clamp((0.97 - skyOcc())/0.50, 0.0, 1.0)*0.85*uSkyK;`;
+const SL_FRAG = `if(uSkyK > 0.0){ reflectedLight.indirectDiffuse *= skySo; reflectedLight.indirectSpecular *= skySo;
+  if(uSkyDbg > .5){ reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0); reflectedLight.indirectSpecular = vec3(0.0); reflectedLight.indirectDiffuse = vec3(skySo*.3); totalEmissiveRadiance = vec3(0.0); } }`;
+/* THE FILL LIGHTS.  The bounce and the rim are shadowless directional lights, so under a crown they lit the ground at full strength and the shade read weak.
+   Three sorts the shadow-casting lights FIRST (the key always has castShadow, so it is always index 0 of NUM_DIR_LIGHT_SHADOWS); every directional light past
+   that count is a fill, and only those are multiplied. Gated on the count alone, not on USE_SHADOWMAP: with the shadow map off (low quality) the key is
+   still counted as a caster and still never darkened. The chunk text is edited here, once, and checked for the shape we rely on; if a three update
+   changes it, SL_LIGHTS stays null and the fills are simply left alone (indirect only), and the bake says so in the console. */
+const SL_LIGHTS = (() => {
+  if(SLV1) return null;
+  const c = THREE.ShaderChunk.lights_fragment_begin || "", a = c.indexOf("getDirectionalLightInfo( directionalLight, directLight );");
+  const b = a < 0 ? -1 : c.indexOf("RE_Direct( directLight,", a), e = a < 0 ? -1 : c.indexOf("#pragma unroll_loop_end", a);
+  if(a < 0 || b < 0 || e < 0 || b > e){ console.warn("SKYLIGHT: lights_fragment_begin has a new shape, the fill lights are not dimmed"); return null; }
+  return c.slice(0, b) + "#if ( UNROLLED_LOOP_INDEX >= NUM_DIR_LIGHT_SHADOWS )\n\t\tdirectLight.color *= skySo;\n\t\t#endif\n\t\t" + c.slice(b);
+})();
+function skyPatch(m){
+  if(SL_DONE.has(m)) return false; SL_DONE.add(m);
+  /* wrap, never replace: the material keeps every patch it already has (wind, detail, camera fade, relief...) */
+  const prev = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, prevText = String(prev);
+  m.onBeforeCompile = function(sh, r){
+    if(prev) prev.call(this, sh, r);
+    /* a patch that rewrote the chunks we hang on would leave our varyings unwritten: then do nothing at all */
+    if(!sh.vertexShader.includes("#include <project_vertex>") || !sh.fragmentShader.includes("#include <aomap_fragment>")) return;
+    for(const k in SL_U) sh.uniforms[k] = SL_U[k];
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkyW; varying vec3 vSkyN;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\n" + SL_VTX);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + SL_FRAG_PARS);
+    /* skySo is declared right before the lights so the fills can use it; a material that lost that chunk gets it declared at the indirect step instead */
+    const hasLights = sh.fragmentShader.includes("#include <lights_fragment_begin>");
+    if(hasLights) sh.fragmentShader = sh.fragmentShader.replace("#include <lights_fragment_begin>", SL_SO_DECL + "\n" + (SL_LIGHTS || "#include <lights_fragment_begin>"));
+    sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", (hasLights ? "" : SL_SO_DECL + "\n") + SL_FRAG + "\n#include <aomap_fragment>");
+  };
+  /* the default key is the TEXT of onBeforeCompile, which is now the same wrapper for everybody: keep the old text as the key */
+  m.customProgramCacheKey = () => (own ? own.call(m) : prevText) + "_sky";
+  if(renderer.properties.has(m)) m.needsUpdate = true;     /* already compiled somewhere: build the new variant on its next use */
+  return true;
+}
+function skyPct(px, n){
+  const v = []; for(let i = 0; i < n; i++) if(px[i*4 + 3] > 127) v.push(px[i*4]);
+  if(!v.length) return null; v.sort((a, b) => a - b);
+  const q = f => +(v[Math.min(v.length - 1, Math.floor(f*v.length))]/255).toFixed(2); return {p5:q(.05), p50:q(.5), p95:q(.95), cells:v.length};
+}
+function* skyBakeSteps(I){
+  if(I.skyBusy) return;
+  const key = I.cfg.key, scene = I.scene, N = SLN;
+  let ms = 0, s0 = performance.now(); const lap = () => { ms += performance.now() - s0; };
+  let groundRT = null, accA = null, accB = null, finalRT = null;
+  I.skyBusy = true;
+  try{
+    /* the town's houses arrive a moment after the build; baking without them would bake an empty street, then bake again */
+    if(I.bldPending > 0){ I.skyDirty = true; DBG("SKYBAKE", key, "deferred: " + I.bldPending + " house model(s) still arriving, baked once they are here"); return; }
+    I.skyDirty = false;
+    const G = skyGL(), C = skyCollect(I), P = skyPatchAll(scene);
+    if(!C.occ.length || !C.gnd.length || C.gbox.isEmpty() || C.gbox.max.x - C.gbox.min.x > 6000 || C.gbox.max.z - C.gbox.min.z > 6000){
+      DBG("SKYBAKE NOTHING TO BAKE", key, "occluders", C.occ.length, "ground meshes", C.gnd.length, "ground box", C.gbox.isEmpty() ? "empty" : C.gbox.min.toArray().map(Math.round) + " .. " + C.gbox.max.toArray().map(Math.round), "left out", JSON.stringify(C.why)); return; }
+    /* the map: ~0.35 u per cell, never more than 1024 on the long side */
+    const gb = C.gbox, sx0 = gb.max.x - gb.min.x, sz0 = gb.max.z - gb.min.z, texel = Math.max(.35, Math.max(sx0, sz0)/1024);
+    const W = Math.max(8, Math.ceil(sx0/texel)), H = Math.max(8, Math.ceil(sz0/texel)), sx = W*texel, sz = H*texel, minX = gb.min.x, minZ = gb.min.z;
+    const top = gb.max.y + 1, bottom = Math.max(gb.min.y, SEA_Y - 3), yRange = Math.max(1, top - bottom);
+    const rtOpt = (type, filt) => ({type, format:THREE.RGBAFormat, minFilter:filt, magFilter:filt, generateMipmaps:false, depthBuffer:false});
+    groundRT = new THREE.WebGLRenderTarget(W, H, Object.assign({type:THREE.UnsignedByteType, format:THREE.RGBAFormat, depthBuffer:true}, G.nearest));
+    const accT = G.half ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    accA = new THREE.WebGLRenderTarget(W, H, rtOpt(accT, THREE.NearestFilter)); accB = new THREE.WebGLRenderTarget(W, H, rtOpt(accT, THREE.NearestFilter));
+    lap(); yield; s0 = performance.now();
+
+    /* 1. the ground, straight down: its height in every cell (and where there is none) */
+    const gc = new THREE.OrthographicCamera(-sx/2, sx/2, sz/2, -sz/2, 0, yRange);
+    gc.position.set(minX + sx/2, top, minZ + sz/2); gc.up.set(0, 0, -1); gc.lookAt(minX + sx/2, top - 1, minZ + sz/2); gc.updateMatrixWorld();
+    skyDepthDraw(scene, gc, SL_GND, C.gnd, groundRT);
+    G.quad.material = G.gather; const gu = G.gather.uniforms;
+    gu.tGround.value = groundRT.texture; gu.tDepth.value = G.depthRT.texture; gu.uGnd.value.set(top, yRange, 0); gu.uBox.value.set(minX, minZ, sx, sz); gu.uMap.value.set(W, H); gu.uNorm.value = 1/(4*N);
+    skyRS(scene, () => { for(const t of [accA, accB]){ renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 0); renderer.clear(); } });
+    lap(); yield; s0 = performance.now();
+
+    /* 2. N directions. The box the depth camera must cover is the occluders' own, cut to a little beyond the ground (no stray far mesh may spend the resolution) */
+    const ob = C.obox.clone(); ob.min.x = Math.max(ob.min.x, gb.min.x - 40); ob.max.x = Math.min(ob.max.x, gb.max.x + 40); ob.min.z = Math.max(ob.min.z, gb.min.z - 40); ob.max.z = Math.min(ob.max.z, gb.max.z + 40);
+    ob.max.y = Math.min(ob.max.y, gb.max.y + 60); ob.min.y = Math.min(ob.min.y, bottom); ob.expandByScalar(1);
+    const ctr = ob.getCenter(new THREE.Vector3()), rad = ob.getSize(new THREE.Vector3()).length(), dc = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100);
+    const corner = new THREE.Vector3(), d = new THREE.Vector3(), GA = Math.PI*(3 - Math.sqrt(5));
+    let rd = accA, wr = accB;
+    for(let i = 0; i < N; i++){
+      const cy = Math.sqrt(1 - (i + .5)/N), sy = Math.sqrt(1 - cy*cy), ph = i*GA;
+      d.set(sy*Math.cos(ph), cy, sy*Math.sin(ph));
+      dc.position.copy(ctr).addScaledVector(d, rad); dc.up.set(0, 1, 0); dc.lookAt(ctr); dc.updateMatrixWorld(); dc.matrixWorldInverse.copy(dc.matrixWorld).invert();
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for(let c = 0; c < 8; c++){ corner.set(c & 1 ? ob.max.x : ob.min.x, c & 2 ? ob.max.y : ob.min.y, c & 4 ? ob.max.z : ob.min.z).applyMatrix4(dc.matrixWorldInverse);
+        x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y); z0 = Math.min(z0, corner.z); z1 = Math.max(z1, corner.z); }
+      dc.left = x0; dc.right = x1; dc.bottom = y0; dc.top = y1; dc.near = Math.max(.01, -z1 - 1); dc.far = -z0 + 1; dc.updateProjectionMatrix();
+      skyDepthDraw(scene, dc, SL_OCC, C.occ, G.depthRT);
+      gu.uVP.value.multiplyMatrices(dc.projectionMatrix, dc.matrixWorldInverse); gu.uDir.value.copy(d);
+      gu.uInvRange.value = 1/(dc.far - dc.near); gu.uTexel.value = Math.max((x1 - x0)/G.res, (y1 - y0)/G.res); gu.tPrev.value = rd.texture;
+      skyRS(scene, () => { renderer.setRenderTarget(wr); renderer.render(G.fsScene, G.fsCam); });
+      const t = rd; rd = wr; wr = t;
+      lap(); yield; s0 = performance.now();
+    }
+
+    /* 3. resolve: visibility, ground height, ground-exists - into the map the materials read */
+    finalRT = new THREE.WebGLRenderTarget(W, H, {type:THREE.UnsignedByteType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, generateMipmaps:false, depthBuffer:false});
+    G.quad.material = G.resolve; const ru = G.resolve.uniforms;
+    ru.tAcc.value = rd.texture; ru.tGround.value = groundRT.texture; ru.uGnd.value.set(top, yRange, 0); ru.uMap.value.set(W, H); ru.uH.value.set(bottom, yRange);
+    skyRS(scene, () => { renderer.setRenderTarget(finalRT); renderer.render(G.fsScene, G.fsCam); });
+    const px = new Uint8Array(W*H*4); renderer.readRenderTargetPixels(finalRT, 0, 0, W, H, px);     /* also the point the GPU has finished all of it */
+    const pc = skyPct(px, W*H);
+    const old = I.skyLight; I.skyLight = {rt:finalRT, box:[minX, minZ, sx, sz], yMin:bottom, yRange, n:N, w:W, h:H}; scene.userData.skyLight = I.skyLight; finalRT = null;
+    if(old) old.rt.dispose();
+    renderer.shadowMap.needsUpdate = true;
+    lap();
+    I.skyMs = (I.skyMs || 0) + ms;
+    DBG("SKYBAKE", key, "N", N, "map", W + "x" + H, "@" + texel.toFixed(2) + " u/cell", G.half ? "half-float" : "rgba8", "occluders", C.occ.length, "ground", C.gnd.length,
+        "left out", JSON.stringify(C.why), "materials", P.total, "(" + P.fresh + " patched now)", Math.round(ms) + " ms", pc ? "visibility p5/p50/p95 " + pc.p5 + "/" + pc.p50 + "/" + pc.p95 + " over " + pc.cells + " cells" : "NO GROUND CELLS IN THE MAP");
+  }catch(e){ DBG("SKYBAKE failed", key, e && e.message, e && e.stack && e.stack.split("\n")[1]); }
+  finally{
+    [groundRT, accA, accB, finalRT].forEach(t => t && t.dispose());
+    I.skyBusy = false;
+  }
+}
+/* Drive a bake from the frame loop for an island that is already built (late models, the debounce below). Resolves when done. */
+function skyRun(I){
+  return new Promise(res => { const g = skyBakeSteps(I);
+    const tick = () => { const t = performance.now();
+      try{ for(;;){ if(g.next().done){ res(); return; } if(performance.now() - t > (LOADING ? 30 : 8)) break; } }
+      catch(e){ DBG("SKYBAKE failed", e && e.message); res(); return; }
+      requestAnimationFrame(tick); };
+    tick(); });
+}
+/* A model that joined the island after the build (the town's houses): bake once, a moment after the last one has landed. */
+function skyLate(I){
+  if(!SLQ || !I) return; I.skyDirty = true; clearTimeout(I.skyT);
+  I.skyT = setTimeout(() => skyRefresh(I), 900);
+}
+function skyRefresh(I){
+  clearTimeout(I.skyT);
+  if(!SLQ || !I.skyDirty || I.skyBusy || I.bldPending > 0) return;
+  if(ASSET_PENDING > 0 || LOADING){ I.skyT = setTimeout(() => skyRefresh(I), 800); return; }   /* readyIsland does it itself, behind its card */
+  skyRun(I);
+}
 function* buildIslandSteps(cfg){   /* the island build, one top-level step per yield: run straight through it is the old build exactly, stepped it can happen while the boat is at sea */
   scaleCfg(cfg); VCOUNT = {};
   /* The quest anchors are derived, not authored, so they can never be hand-placed into the sea and
@@ -11214,7 +12170,8 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
         placed.push({x, z, rot, B, key});
         (I.buildings = I.buildings || []).push(g);
         const paint = PASTELQ && B.paint ? PASTELS[(_pastelI++) % PASTELS.length] : null;   /* chosen in placement order, so every load paints the same house the same colour */
-        bldProto(key).then(p => { if(!p) return; const c = p.clone(); if(paint != null) paintHouse(c, paint); g.add(c); });
+        I.bldPending = (I.bldPending || 0) + 1;      /* SKY LIGHT waits for the houses: they are most of what shades a street */
+        bldProto(key).then(p => { if(p){ const c = p.clone(); if(paint != null) paintHouse(c, paint); g.add(c); if(PARTMERGE){ try{ g.updateMatrixWorld(true); const r = mergePartsByMaterial(c, g); DBG("house merge", key, r.merged, "parts ->", r.after); }catch(e){ console.warn("house merge failed", key, e); } } } I.bldPending--; skyLate(I); });
       };
       /* 1. THE WATERFRONT: the gable houses stand in one row along the harbour shore, fronts to the water, a quay's
          width back from it - Willemstad's Handelskade, the first thing she sees from the boat. The row runs both ways
@@ -11547,7 +12504,8 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
       if(dy < 2.2){ const q = clearOf(x, z); if(!cfg.landify || inside(q[0], q[1])){ x = q[0]; z = q[1]; } }   /* the glide trail's moons hang in the air: leave those */
       const m = new THREE.Mesh(geo, mat); m.position.set(x, height(x,z)+dy, z);
       const ring = new THREE.Mesh(ringG, ringM); ring.rotation.x = -Math.PI/2; ring.position.y = -dy + .08; m.add(ring);
-      m.userData = {id:cfg.key+":"+i}; if(G.moonsTaken[m.userData.id]) m.visible = false; scene.add(m); I.moons.push(m); }); }
+      m.userData = {id:cfg.key+":"+i}; if(G.moonsTaken[m.userData.id]) m.visible = false; scene.add(m); I.moons.push(m); });
+    if(INSTMOONS) moonInstances(I, scene, geo, mat, ringG, ringM); }
 
   /* people — wanderers with idle/walk states; each has a line for the player */
   yield;
@@ -11762,9 +12720,9 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
   /* bake every static inked prop into two big meshes (toon + ink) so hundreds of draw calls become two —
      shadow pass, ink pass and main pass all shrink. Anything that moves or changes stays a separate object. */
   yield;
-  if(DROCKS) DROCKS.finish(scene);
+  const rockMesh = DROCKS ? DROCKS.finish(scene) : null;
   yield;
-  if(DFOREST) DFOREST.finish(scene, I);
+  const forestMeshes = DFOREST ? DFOREST.finish(scene, I) : [];
   yield;
   mergeStatics(I, scene);
   yield;
@@ -11807,6 +12765,7 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
       const solid = mats.some(m => m && !m.transparent && (m.opacity === undefined || m.opacity >= 1) && m.depthWrite !== false);
       if(!solid) return;                                   /* glass, glow, foam, cloud: never a caster */
       o.receiveShadow = true; recv++;
+      if(o.isSkinnedMesh && o.userData.shadowProxy && o.userData.shadowProxy !== true){ o.castShadow = false; return; }   /* her shadow is cast by the lower-poly copy (lalaShadowProxy) */
       if(skip.has(o) || air.has(o)) return;                /* sea, seabed, sky, moon, rain, bow, fx */
       if(o.userData.ground) return;                        /* the ground receives; it does not cast onto itself */
       if(o.isInstancedMesh){                               /* scatter: cast only if the blades are big enough to read */
@@ -11870,6 +12829,8 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
   guideInit(I); yield; cueInit(I);
   yield;
   if(RLF) RLF.finish(scene, I);                      /* TERRAINQ: outcrops and talus, last, against the finished colliders */
+  yield;
+  I.singlePassMats = flatSinglePass(scene);   /* flat transparent sheets stop being drawn twice (see flatSinglePass) */
   /* ===============  NOTHING STANDS UNDER ITS OWN GROUND  ===============
      Luna's Keep sat 30 u inside its own hill for weeks: the island's namesake landmark, invisible,
      with its door still firing an interact prompt at a player who could see nothing. It was one
@@ -11922,16 +12883,30 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
   yield;
   SHORE_FIELD = null;
   yield;
+  /* cut each island-sized bake into ground cells so the camera and the sun's shadow box can cull it (see chunkMesh); last, so every
+     flag the build set on the whole (castShadow, receiveShadow, userData, customDepthMaterial) is copied to its cells */
+  if(CHUNK_CELL){
+    if(rockMesh){ chunkMesh(rockMesh, scene, .3); yield; }
+    for(const fm of forestMeshes){ chunkMesh(fm, scene, .8); yield; }
+    if(I.staticMesh){ I.staticMeshes = chunkMesh(I.staticMesh, scene, .6); I.staticMesh = I.staticMeshes[0]; yield; }
+    if(I.staticInk){ I.staticInks = chunkMesh(I.staticInk, scene, 2.0); I.staticInk = I.staticInks[0]; yield; }
+    if(I.terrainMesh && I.terrainMesh.isMesh){ I.terrainMeshes = chunkMesh(I.terrainMesh, scene, .5); I.terrainMesh = I.terrainMeshes[0]; yield; }
+    { const br = I.foam.find(f => f && f.isMesh && f.material && f.material.uniforms && f.material.uniforms.uAmp);
+      if(br){ const parts = chunkMesh(br, scene, 4.5); parts.forEach(m => { m.frustumCulled = true; }); I.foam[I.foam.indexOf(br)] = parts[0]; yield; } }   /* the breakers' ring: only the surf in view */
+  }
+  if(SLQ) yield* skyBakeSteps(I);   /* SKY LIGHT: last, after everything solid is in the scene and before the warm pass compiles the shaders */
+  yield;
   return I;
 }
 
 /* ============================================================
    WALKER PHYSICS
    ============================================================ */
-/* jump apex = JUMPV^2/(2*GRAV) = 3.35 u = 1.90 m — clears a stall counter, the dock deck, the storefront step */
+/* jump apex = JUMPV^2/(2*GRAV) = 3.24 u = 1.87 m (JUMPV retuned 13.2 -> 12.9833 with the exact vertical step so the 60 fps arc the client knows is unchanged and low frame rates now match it) — clears a stall counter, the dock deck, the storefront step */
 /* GLIDE_VY: the fans have to carry her from the Green cap to the paper. At -2.0 she fell short on every approach
    (closest ~36 u, measured with the real walker); -1.2 reaches it from the whole width of the cap (qa/questpath.mjs). */
-const GRAV = -26, JUMPV = 13.2, GLIDE_VY = -1.2, STRIDE_WALK = 3.0, STRIDE_JOG = 5.2;
+const JUMP_OLD = QS.get("jump") === "old";   /* ?jump=old restores the per-frame Euler jump (JUMPV 13.2) for A/B */
+const GRAV = -26, JUMPV = JUMP_OLD ? 13.2 : 12.9833, GLIDE_VY = -1.2, STRIDE_WALK = 3.0, STRIDE_JOG = 5.2;
 /* on foot: 12.4 u/s = 7.1 m/s. 1 game unit = 0.576 m (Lala 3.00 u = 1.727 m = 5 ft 8). ?speed= overrides. */
 const SPEED = parseFloat(QS.get("speed")) || 12.4;
 /* riding: the horses are the reason a 4x island is walkable. ?ride= and ?saddle= tune it. */
@@ -12634,6 +13609,7 @@ function itemLoad(key){ if(!ITEMSQ || ITEM_G[key] || ITEM_WAIT[key] || !THREE.GL
          phone read that alpha as low, the whole item was cut away. Nothing she picks up needs to be see-through, so an
          item's alpha is never read at all - and the two models now carry plain JPEG colour with no alpha in them. */
       const m = o.material; if(m){ m.envMapIntensity = .55; m.transparent = false; m.alphaTest = 0; m.opacity = 1; m.depthWrite = true; m.alphaMap = null; m.needsUpdate = true; } });
+    if(PARTMERGE){ try{ const d0 = cloneDraws(g.scene); const r = mergePartsByMaterial(g.scene, g.scene, {cull:true}); g.scene.userData.cloneDebt = Math.max(0, d0 - cloneDraws(g.scene)); DBG("item merge", key, r.merged, "parts ->", r.after); }catch(e){ console.warn("item merge failed", key, e); } }
     ITEM_G[key] = g.scene; const w = ITEM_WAIT[key]; ITEM_WAIT[key] = null; w.forEach(fn => fn()); },
     undefined, e => { console.warn("Item " + key + " not loaded - keeping the old piece", e); ITEM_WAIT[key] = null; }); }
 /* A GLINT ON WHAT SHE CAN TAKE. The real pen is an ink bottle and a brown quill: true to life, and dark on dark grass and
@@ -12655,9 +13631,9 @@ function itemSwap(group, src, opts){
     olds.push(c); c.traverse(o => { if(!o.isMesh || !o.geometry) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(inv); B.union(bb); }); });
   if(B.isEmpty()) return;
-  let m = src.clone(true); const oS = B.getSize(new THREE.Vector3()), oC = B.getCenter(new THREE.Vector3());
+  let m = src.clone(true); burnRandom(src.userData.cloneDebt); const oS = B.getSize(new THREE.Vector3()), oC = B.getCenter(new THREE.Vector3());
   if(opts.pair){ /* boots and fans come as a pair: a mirrored twin beside the first (as in the pick sheet) */
-    const b0 = new THREE.Box3().setFromObject(m), d = Math.max(...b0.getSize(new THREE.Vector3()).toArray())*.32, tw = src.clone(true), pg = new THREE.Group();
+    const b0 = new THREE.Box3().setFromObject(m), d = Math.max(...b0.getSize(new THREE.Vector3()).toArray())*.32, tw = (burnRandom(src.userData.cloneDebt), src.clone(true)), pg = new THREE.Group();
     m.position.x -= d; tw.position.x += d; tw.scale.x *= -1; pg.add(m, tw); m = pg; }
   m.updateMatrixWorld(true); const nb = new THREE.Box3().setFromObject(m), nS = nb.getSize(new THREE.Vector3());
   const k = Math.max(oS.x, oS.y, oS.z) / Math.max(nS.x, nS.y, nS.z, 1e-4) * (opts.scale || 1);
@@ -12957,11 +13933,12 @@ function walkerUpdate(I, dt, t){
     }
   }
   let ground = I.height(W.x,W.z); const wasGrounded = W.grounded;
+  const vy0 = W.vy;   /* exact constant-g step (trapezoid): apex/airtime no longer shrink as dt grows - qa/sanityperf README */
   W.vy += GRAV*dt;
   if(!W.grounded && jumpHeld && ab.glide && W.vy < GLIDE_VY){ W.vy = GLIDE_VY; W.gliding = true; }
   else if(W.grounded || !jumpHeld) W.gliding = false;
   if(!Number.isFinite(W.vy)) W.vy = 0;
-  W.y += W.vy*dt;
+  W.y += (!JUMP_OLD && Number.isFinite(vy0) ? .5*(vy0+W.vy) : W.vy)*dt;
   if(!Number.isFinite(W.y)) W.y = ground;
   /* ===================  WALKING DOWNHILL  ===================
      She "jumped" down every slope and jerked all the way. Order of operations: her x,z move first,
@@ -13449,7 +14426,8 @@ function islandUpdate(I, dt, t){
          leg drags part of the other boot (measured: 8 cm) and planting soles on those models fights their own skin */   /* Ollie rides: his seat pass owns his legs */
     /* crowd LOD: ink outline only when close to the camera, shadow only at mid range — halves the skinned triangle load */
     if(R.inkTwins){ const dc = camera.position.distanceTo(g.position), nearInk = dc < 26, midShadow = dc < 42;
-      for(const m of R.inkTwins) m.visible = nearInk; for(const m of R.skins) m.castShadow = midShadow; } });
+      if(LODFADE && R.lodInk) lodInkStep(R, dc); else for(const m of R.inkTwins) m.visible = nearInk;
+      for(const m of R.skins) m.castShadow = midShadow; } });
   /* crowd LOD: anything past CROWD_FAR hides its rig and is drawn by its variant's InstancedMesh */
   crowdLOD(I, dt);
   /* Ollie sits his horse: the horse takes his ground position and heading, he rides at saddle height,
@@ -14296,7 +15274,7 @@ function islandStepper(cfg){
       if(S.done) return true;
       const t0 = performance.now(), real = Math.random, theirs = [SHORE_FIELD, MEADOW_KEEP, MEADOW_BLOOM];
       [SHORE_FIELD, MEADOW_KEEP, MEADOW_BLOOM] = own; if(rng) Math.random = rng;
-      try { do { const s0 = performance.now(), r = gen.next(), sd = performance.now() - s0; S.steps++; if(sd > S.longest){ S.longest = sd; S.longestAt = S.steps; } if(sd > 40) (S.slow || (S.slow = [])).push([S.steps, Math.round(sd), S.at, r.value]); S.at = r.value;
+      try { do { const s0 = performance.now(), r = gen.next(), sd = performance.now() - s0; S.steps++; if(window.__STEPLOG) window.__STEPLOG.push([cfg.key, "step", String(r.value), +sd.toFixed(1), +s0.toFixed(0)]); if(sd > S.longest){ S.longest = sd; S.longestAt = S.steps; } if(sd > 40) (S.slow || (S.slow = [])).push([S.steps, Math.round(sd), S.at, r.value]); S.at = r.value;
           if(r.done){ S.done = true; ISL_BUILT[cfg.key] = r.value; break; } } while(performance.now() - t0 < budget); }
       finally { own = [SHORE_FIELD, MEADOW_KEEP, MEADOW_BLOOM]; [SHORE_FIELD, MEADOW_KEEP, MEADOW_BLOOM] = theirs; Math.random = real; S.ms += performance.now() - t0; }
       if(S.done) DBG("stepped " + cfg.key + ": " + Math.round(S.ms) + " ms in " + S.steps + " steps, longest " + Math.round(S.longest) + " ms (step " + S.longestAt + ")");
@@ -14332,16 +15310,41 @@ function warmRange(I, a, b){
   kids.forEach((o, i) => { if(o.isLight) return;
     if(i >= a && i < b) o.traverse(k => { if(k.isLight) return; if(!k.visible && !P.lit.has(k)){ flips.push(k); k.visible = true; } if(k.frustumCulled){ fc.push(k); k.frustumCulled = false; } });
     else o.traverse(k => { if(drawn(k) && k.visible && !P.lit.has(k)){ flips.push(k); k.visible = false; } }); });
-  if(!WARM_RT){ const src = composer.renderTarget1.texture; WARM_RT = new THREE.WebGLRenderTarget(8, 8, {type: src.type, format: src.format}); WARM_RT.texture.colorSpace = src.colorSpace; }
+  warmRT();
   const prev = renderer.getRenderTarget();
   try { renderer.setRenderTarget(WARM_RT); renderer.render(I.scene, camera); }
   finally { renderer.setRenderTarget(prev); flips.forEach(k => { k.visible = !k.visible; }); fc.forEach(k => { k.frustumCulled = true; }); }
+}
+/* ===================  PARALLEL SHADER COMPILE BEFORE THE WARM DRAW  ===================
+   The warm pass below draws the island ten top-level pieces at a time and each draw that meets a new shader waits for the driver to compile and
+   link it ON THE MAIN THREAD: on a phone that is a block of hundreds of milliseconds per step, the freeze on the Sanity load card. three's
+   compileAsync() builds every material's program for the scene and, where the browser has KHR_parallel_shader_compile, lets the driver link them on
+   its own threads. It is called per top-level piece, a few at a time per frame, against the same render-target format the real passes use
+   (WARM_RT), so the programs it makes are the ones the frame will ask for; the warm draw then only uploads. The draw loop itself is unchanged.
+   ?warm=old skips this and restores the old warm loop. Where the extension is missing compileAsync resolves at once and nothing is lost. */
+const WARM_OLD = QS.get("warm") === "old", WARM_FORCE = QS.get("warm") === "force";   /* ?warm=force runs the compile pre-pass even without KHR_parallel_shader_compile (QA on SwiftShader only) */
+function warmRT(){ if(!WARM_RT){ const src = composer.renderTarget1.texture; WARM_RT = new THREE.WebGLRenderTarget(8, 8, {type: src.type, format: src.format}); WARM_RT.texture.colorSpace = src.colorSpace; } return WARM_RT; }
+async function warmCompile(I, prog){
+  let par = false; try { par = !!(renderer.extensions && renderer.extensions.has("KHR_parallel_shader_compile")); } catch(e){}
+  if(WARM_OLD || !renderer.compileAsync || (!par && !WARM_FORCE)) return;     /* without the extension compileAsync would link on this thread anyway (and three logs a warning): the warm draw below does it, as before */
+  const t0 = performance.now(), kids = I.scene.children.slice(), pend = [], prev = renderer.getRenderTarget(), p0 = renderer.info.programs ? renderer.info.programs.length : 0;
+  let slice = performance.now();
+  try{
+    for(let i = 0; i < kids.length; i++){
+      const o = kids[i]; if(o.isLight) continue;
+      renderer.setRenderTarget(warmRT());
+      try { pend.push(renderer.compileAsync(o, camera, I.scene).catch(() => {})); } finally { renderer.setRenderTarget(prev); }
+      if(performance.now() - slice > 12){ if(prog) prog(i/kids.length); await nextFrame(); slice = performance.now(); }
+    }
+    await Promise.race([Promise.all(pend), new Promise(r => setTimeout(r, 20000))]);
+  } catch(e){ DBG("warmCompile failed", String(e)); }
+  if(window.__STEPLOG) window.__STEPLOG.push([I.cfg.key, "compile", "pieces=" + kids.length + " programs " + p0 + "->" + (renderer.info.programs ? renderer.info.programs.length : 0), performance.now() - t0, t0]);
 }
 function warmStep(I, budget){
   const P = PREP[I.cfg.key] || (PREP[I.cfg.key] = {i:0, done:false, ms:0});
   if(P.done) return true;
   const kids = I.scene.children, t0 = performance.now();
-  while(P.i < kids.length && performance.now() - t0 < budget){ const end = Math.min(kids.length, P.i + 10); warmRange(I, P.i, end); P.i = end; }
+  while(P.i < kids.length && performance.now() - t0 < budget){ const end = Math.min(kids.length, P.i + 10), w0 = performance.now(); warmRange(I, P.i, end); if(window.__STEPLOG) window.__STEPLOG.push([I.cfg.key, "warm", P.i + "-" + end, +(performance.now() - w0).toFixed(1), +w0.toFixed(0)]); P.i = end; }
   P.ms += performance.now() - t0;
   if(P.i >= kids.length){ P.done = true; DBG("warmed " + I.cfg.key + " in " + Math.round(P.ms) + " ms"); }
   return P.done;
@@ -14365,7 +15368,11 @@ async function readyIsland(key, prog){
     while(ASSET_PENDING > 0){
       if(performance.now() - t0 > 75000){ rigNames(I).forEach(rigGiveUp); if(performance.now() - t0 > 90000) break; }
       n0 = Math.max(n0, ASSET_PENDING); prog(.5 + .3*(1 - ASSET_PENDING/n0)); await nextFrame(); preloadRigs(I); }
+    if(SLQ && I.skyDirty && !I.skyBusy && !(I.bldPending > 0)){ prog(.8); await skyRun(I); }     /* SKY LIGHT: the late models are in; bake (once) before the shaders are compiled */
+    try{ if(INSTGATE) gateInstances(I); if(INSTDECAL) decalInstances(I); }catch(e){ DBG("instancing failed", String(e)); }
+    try{ const nsp = singlePassSheets(I.scene); DBG("singlepass", key, nsp, "materials"); }catch(e){ DBG("singlepass failed", String(e)); }
     PREP[key] = {i:0, done:false, ms:0};         /* everything that arrived is in the scene now: draw it all once */
+    await warmCompile(I);
     while(!warmStep(I, 40)){ prog(.8 + .2*PREP[key].i/Math.max(1, I.scene.children.length)); await nextFrame(); }
     I.__readyQ = true; prog(1);
     DBG("ready " + key + " in " + Math.round(performance.now() - t0) + " ms");
@@ -14481,7 +15488,7 @@ function renderDock(){
     const got = G.letters.filter(Boolean).length;
     const st = c.hub ? `${got} of 4 letters · the keep` : (G.letters[c.idx] ? `Letter ${c.glyph} recovered` : (G.abilities[c.ability.key] ? `${c.ability.name} found — letter still out there` : "Unexplored"));
     d.innerHTML = `<h3>${c.hub ? "Home Island" : c.name}</h3><div class="s">${c.hub ? "Luna's Keep" : c.song}</div><div class="st">${st}</div>`;
-    d.onclick = () => { SAIL_TARGET = c.key; SAIL_LINES = c.hub ? ["Home, then.", `${got} of four.`, "The keep is waiting."] : [`${c.name}. ${c.song}.`, "Find what she left. Wear it.", "Then find the letter."]; goSail(() => goIsland(ISL[c.key])); };
+    kbBtn(d); d.onclick = () => { SAIL_TARGET = c.key; SAIL_LINES = c.hub ? ["Home, then.", `${got} of four.`, "The keep is waiting."] : [`${c.name}. ${c.song}.`, "Find what she left. Wear it.", "Then find the letter."]; goSail(() => goIsland(ISL[c.key])); };
     list.appendChild(d);
   });
 }
@@ -14537,7 +15544,7 @@ function renderTravel(){
     list.appendChild(d); return;
   }
   here.forEach(q => {
-    const d = document.createElement("div"); d.className = "isle";
+    const d = document.createElement("div"); d.className = "isle"; kbBtn(d);
     const away = Math.round(Math.hypot(I.W.x-q.x, I.W.z-q.z) * 0.576);
     d.innerHTML = `<b>${q.name}</b><span>${away} m away</span>`;
     d.onclick = async () => {
@@ -14609,7 +15616,7 @@ const FPS_EL = new URLSearchParams(location.search).get("fps") ? (() => { const 
 if(FPS_EL) renderer.info.autoReset = false;
 function tick(){
   requestAnimationFrame(tick);
-  const dt = Math.min(clock.getDelta(), .05); T += dt;
+  const dt = Math.min(clock.getDelta(), .05); T += dt; LODF.t.value = T;   /* the crowd cross-fade reads the game clock, so a fade pauses with the game */
   { const wnd = (CUR && CUR.fx && CUR.fx.windMul) || 1;
     SAIL_MATS.forEach(m => { const u = m.userData.uniforms; if(u){ u.uTime.value = T; u.uWind.value = wnd; } }); }
   FRAMES++; if(FRAMES < 4 || FRAMES % 300 === 0) DBG("frame", FRAMES, "dt", dt.toFixed(3));

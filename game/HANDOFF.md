@@ -327,10 +327,33 @@ NPCs, beach, grotto, stones, **and now places**.
   the button centres, a note card's origin lands on the note's screen point, no copy left behind,
   rapid open/close ends in a clean state. Not yet looked at on a phone.
 
+- **Sky light (branch `skylight`; `?skylight=old` restores - `?sky=old` is the older gradient sky dome).** A baked open-sky map per island. At the end of
+  `buildIslandSteps` (`skyBakeSteps`, in the SKY LIGHT block above it) the island's solid, static things are drawn as depth
+  from N=64 cosine-weighted sky directions (layer 7; the ground alone on layer 6, straight down), and every cell of a
+  top-down map (~0.35 u, at most 1024 on the long side) tests its own point against each one. Result: one RGBA8 texture,
+  R = how much sky that spot sees, G = the ground's height there. Every standard material (stdMat and GLB, grass included,
+  skins excepted) is wrapped with the `sky` patch (`skyPatch`) and multiplies ONLY its indirect diffuse/specular (hemisphere +
+  environment) by it, fading to 1 above ~3 u of ground. The sun, the key light and the shadow map are untouched. The uniforms
+  are one shared object (`SL_U`) that `present()` points at the scene being drawn (`scene.userData.skyLight`); a scene with no
+  bake gets `uSkyK = 0`. The island's own record is `I.skyLight` (NOT `I.sky`: that is the sky dome). `?skylight=0..1` sets the
+  strength (default 1; `?skylight=v1` is the FIRST version, kept for QA: raw visibility, .85, indirect light only), `?skyn=` the direction count, `?skyres=` the depth picture size, `?skyacc=8` forces the 8-bit
+  accumulator (the half-float one is used where the GPU can render to it). The town's house models arrive after the build:
+  the bake waits for them (`I.bldPending`), `readyIsland` runs it once they are in (`I.skyDirty`), and a debounced
+  `skyLate` does the same for an island that is already being played. Log line: `SKYBAKE` (a bake that matches nothing says
+  `NOTHING TO BAKE`). Suite: `qa/skylightab.mjs`.
+  **Stronger shade (second pass).** The factor is remapped so open ground stays EXACTLY 1.0: `s = clamp((0.97 - occ)/0.50, 0, 1)`,
+  `skySo = 1 - s*0.85*uSkyK` (visibility .98 -> 1.0, .89 -> ~.86, .75 -> ~.63), computed once per fragment ahead of
+  `lights_fragment_begin`. It also multiplies the SHADOWLESS directional fills (bounce, rim): the shader chunk text is edited once
+  (`SL_LIGHTS`) so every directional light past `NUM_DIR_LIGHT_SHADOWS` gets `directLight.color *= skySo`. Three sorts shadow
+  casters first and the key always has `castShadow`, so the key/sun is never touched, with the shadow map on or off. If a three
+  update changes the chunk, `SL_LIGHTS` is null (console warning) and only the indirect light is dimmed. Suite: `qa/sky3ab.mjs`
+  (OLD | FIRST | STRONGER, same spots) + `qa/sky3metrics.py`.
+
 ## 2.7 URL flags
 
 `?world=` `?grass=` `?ride=` `?saddle=` `?hs=` `?hy=` `?reset=1` `?old=1` `?v3=1` (removed)
-`?fps=1` `?noink` `?noshadow` `?nobloom` `?dpr=`
+`?fps=1` `?noink` `?noshadow` `?nobloom` `?dpr=` `?skylight=old|v1|0..1` `?skyn=` `?skyres=` `?skyacc=8`
+Draw-call cuts (branch `instancing`, each default ON, `=0` restores the old way, see "Draw-call pass"): `?farskip=0` `?singlepass=0` `?instmoons=0` `?instgate=0` `?instdecal=0` `?partmerge=0`
 
 ## 2.8 Commit history this session (newest first)
 
@@ -2244,3 +2267,319 @@ lineup_hub_{close,follow,wide,crop,backlit}.jpg, lineup_green_{follow,wide,grove
 
 ## Licences
 See `CREDITS.md`. No Sketchfab model; no token stored anywhere.
+
+## Performance pass (build `2026-11-23b`, 2026-11-23; branch sanity-perf)
+
+Why: the client said the whole game lagged and Sanity loaded slowly. Rule for every change here: the picture must not change. Everything below is SwiftShader on the QA farm: draw-call/triangle counts, pixel diffs and traversal/regression results transfer to a real GPU; absolute ms do not.
+
+### What ships default-ON (each has an off switch)
+| Change | Switch off | What it does |
+|---|---|---|
+| Skinned NPC/creature cull | `?skincull=0` | non-Lala skinned meshes get a fixed padded boundingSphere (1.5 r + 0.8 u) and frustum culling; Lala's own mesh is never culled |
+| Lala shadow copy | `?lalashadow=0` | her shadow is cast by a ~25k-triangle copy of her skinned mesh (assets/lala-shadow.idx, tools/lala_shadow_lod.mjs); shares her buffers and Skeleton; visible only while shadowMap.render runs. Rebuild the .idx if assets/lala.glb changes |
+| Far skinned LOD | `?farskin=0` (`?farskind=N`, default 120 u) | NPC/creature rigs beyond 120 u draw a simplified index list (assets/lod-skin.bin, `MESHOPT_DIR=<meshoptimizer> node tools/skin_far_lod.mjs 0.28`); only `mesh.geometry` is swapped. Rebuild if any rig GLB changes |
+| Far prop cull | `?farcull=0` | small static props beyond the fog-hidden range are hidden. Nearly inert, kept because it is free |
+| MeshBasic merge | `?basicmerge=0` | opaque, map-less MeshBasic meshes the island code holds no handle on are merged per material and 64 u cell (`basicBatch`) |
+| Typed-array bake | (none) | `mergeStatics.bake()` uses pre-sized typed arrays |
+| Frame-rate-independent jump | `?jump=old` | `walkerUpdate` integrates vertical motion exactly (trapezoid) and JUMPV is 12.9833 (was 13.2): the 60 fps apex is still 3.24 u, and low frame rates no longer jump lower. qa/sanityperf_jump.mjs: OLD apex 3.025 / 3.133 / 3.242 / 3.133 at 20 / 30 / 60 fps / mixed, NEW 3.2416 at all four |
+| Warm-path compile | `?warm=old` | before the warm draw, `renderer.compileAsync` runs per top-level piece against the same render-target format the real passes use. **Only where the browser has KHR_parallel_shader_compile** (a real GPU in Chrome/Edge/Firefox); without it nothing changes, because compileAsync would link on the main thread anyway and three logs a console warning. `?warm=force` runs it anyway (QA on SwiftShader only) |
+
+Default-OFF: `?chunk=N` (island-sized bakes split into ground cells): measured worse on Sanity (762 -> 1022 calls).
+
+New cost: +0.94 MB download per island (the two index files; qa/assets: hub 24.41 -> 25.35 MB, +2 requests).
+
+### Before / after (qa/framebudget at the spawn camera, renderer.info per frame = main + shadow pass; farm, base main 6be454a vs this head)
+| island | tris old -> new | calls old -> new |
+|---|---|---|
+| hub | 1,407,667 -> 1,197,069 (-15%) | 368 -> 353 |
+| green | 2,168,204 -> 1,763,184 (-19%) | 985 -> 970 |
+| gr | 2,075,410 -> 1,527,668 (-26%) | 523 -> 500 |
+| sanity | 2,393,617 -> 1,918,717 (-20%) | 738 -> 695 |
+| town | 2,563,982 -> 2,151,736 (-16%) | 1414 -> 1375 |
+
+Main-pass only, measured before the 23a merge (qa/sanityperf_census / _top): hub 781k -> 751k, green 1.213M -> 1.114M, gr 1.148M -> 1.000M, sanity 1.587M -> 1.368M, town 1.484M -> 1.409M; shadow pass roughly halved (Lala 149,752 tris was drawn twice, now ~25k in the shadow pass). Draw calls barely move: the remaining cost on Sanity is calls (about 700) and the always-drawn skinned characters, not JS (2-6 ms per frame everywhere, no frame over 50 ms in a 20 s walk). Largest call contributors (qa/sanityperf_top): Town `I.buildings` 284 separate meshes (+40), moons 42-70 per island, ShapeGeometry decals 64-160, `I.creatures` 138 on Green, quest carrots 70 on Green. Not cut: buildings, moons and flares fade or animate individually, and merging them would change the look or break their fades. That is the open work for calls.
+
+Load (Sanity): the island BUILD is not the freeze (461 steps, max 79 ms). The blocks are the WARM pass that draws everything once to compile shaders: 42 steps, 19 over 100 ms, worst 1.26 s under SwiftShader. The compileAsync pre-pass is the fix for that; it can only be judged on a real GPU (below).
+
+### Pixel proof, and the Town/Sanity "unexplained diff" explained
+The old A/B harness (qa/sanityperf_ab.mjs) was not deterministic, and that, not a code change, was the 3.57 on Town and the 0.94-1.16 on Sanity:
+1. Wall clock: `page.clock.install()` started the fake clock at the real time, and the Sanity weather is `Date.now()/540 s` (clear vs "a squall coming in" vs storm), so two runs minutes apart show different skies. Main against main on Sanity measured 9.07 mean abs. Fixed: `install({time: 1700000000000})`.
+2. Sim phase: the postman's horse and rider and the town's wandering crowd start simulating at `goIsland`, and the harness only looked every 10 frames, so a run began 0-9 frames earlier or later, and a slower load path (the warm pass) shifted it more. NEW with `?warm=old` against NEW (same code, only the load path differs) measured Town 3.52 and Sanity 4.75 in the old harness, the same signature as the 3.57. Fixed: stand every run on exactly 120 frames after goIsland (a rAF counter), then reset the game clock and re-seed. Residual noise is that the crowd's build-time placement still differs run to run.
+Bisect (farm bis-3, Town / Sanity mean abs diff vs main run A; main run B = noise floor): main B 1.84 / 0.32 (floor); main `?lodfade=0` 1.13 / 0.47; NEW 1.30 / 0.63, NEW B 1.81 / 0.52; NEW `?lodfade=0` 1.59 / 0.61; `?warm=old` 1.33 / 0.57; `?jump=old` 1.17 / 0.44; `skincull=0&farskin=0&farcull=0` 1.51 / 0.54; `lalashadow=0&basicmerge=0` 1.42 / 0.48. Every flag is inside the main-vs-main floor on Town; Sanity sits 0.1-0.3 above its floor (jump-arc sub-frame differences and sparkle/firefly placement; `?jump=old` is the lowest).
+Final head vs main 6be454a (farm ab-6, mean abs / worst frame, all five islands, new-vs-new and old-vs-old are the noise floors):
+| island | main A vs B | new A vs B | main vs new (4 pairs) |
+|---|---|---|---|
+| hub | 0.58 / 0.90 | 0.38 / 0.87 | 0.49-0.68 / 0.9-1.2 |
+| green | 0.56 / 0.85 | 0.48 / 0.85 | 0.50-0.62 / 1.2 |
+| gr | 0.57 / 0.77 | 0.63 / 1.14 | 0.56-0.78 / 1.1 |
+| sanity | 0.44 / 0.76 | 0.36 / 0.74 | 0.43-0.64 / 1.3 |
+| town | 2.76 / 4.26 | 1.76 / 2.95 | 1.82-3.02 / 2.8-5.4 |
+Do not compare captures from before the harness fix, before the island title card was dismissed, or before the game clock was reset; and do not A/B against a main that has moved (ab-5 compared against 23a while the branch was still on 22a and measured the new sky light, 1.1-1.5 on hub/green/gr).
+
+### NPC edge pop (skinCull), proof
+qa/sanityperf_edge.mjs: Lala stands still and the camera pans 150 frames (camYaw += .03/frame, 8.6 rad of arc), so every skinned NPC and creature sweeps the screen edge. Every frame, for every skinned mesh near the frustum, it skins the real posed vertices (`SkinnedMesh.getVertexPosition`) and asks three's own test (the padded boundingSphere) whether the mesh would be culled. Pop = culled while any posed vertex is on screen.
+Result (farm edge-6, head d1ebcc8, 100 pan frames per island at 640x360, 172 degrees of arc; plus edge-1/edge-2 at 150 frames, 960x540):
+| island | skinned meshes seen | frames where NEW culled at least one | probe "pops" | pixels differing by > 32 between cull ON and OFF, 100 frames |
+|---|---|---|---|---|
+| town | 57 | 68 | 1 (one frame, 13 of ~1400 sampled vertices = a 3 x 1 px sliver on the very edge) | 0 |
+| green | 35 | 7 | 0 | 0 |
+| gr | 36 | 93 | 0 | 0 |
+| sanity | 46 | 62 | 0 | 0 |
+| hub | 23 | 95 | 64 events, all on two meshes (`Object_6/Object_105`, `/107`) whose 81 sampled vertices all project to one pixel: degenerate geometry that draws nothing | 0 |
+The pixel check is same-frame, no sim drift: after each pan step the frame is rendered with skinCull ON (what the game drew), again ON (the noise floor: a re-render of identical state differs by 0.0-0.8 mean, dithered AO/god-ray jitter), and again with every skinCull'd mesh forced to `frustumCulled = false` (OLD). Over 500 frames no pixel differs by more than 32 between OFF and ON (sum of `n32` 0, edge band 0; the ON/ON re-render noise itself has 1-11 such pixels per island), and the per-frame (OFF vs ON) minus (ON vs ON) mean difference averages -0.07 to +0.09 on a 0-255 scale. Crops: qa/proof/skincull_edge_gr.png (a creature leaving the right edge, frames 31-35, top row OLD all-drawn, bottom row NEW, max pixel difference 3-5) and qa/proof/skincull_edge_town.png. That creature's body mesh (id 8642 on gr), posed vertices on screen by frame: 28: 3956, 29: 2633, 30: 2146, 31: 1409, 32: 478, 33-36: 0, and three's cull test says drawn through frame 36 and culled from frame 37. The padded sphere is the margin: it is larger than the posed mesh by design, so culling lags the exit rather than leading it.
+Harness: `node qa/sanityperf_edge.mjs --same=1 --islands=<island> --frames=100 --w=640 --h=360`. Without `--same` it logs the per-frame probe only and keeps +-3 frame JPEG windows around every crossing (`--query=skincull=0` for the OLD run, but two runs do not share a sim, so crops from separate runs differ in NPC phase: use `--same`).
+
+Pitfall: `?go=<island>` stays on the hub for islands not built at startup; the QA helpers use `__prep.readyIsland` + `goIsland` (qa/_harness.mjs `enterIsland`).
+
+### What remains for a real GPU (Melvin's laptop), UNMEASURED
+- Warm-path timing: does the compileAsync pre-pass remove the freeze on the Sanity load card? Compare `?warm=old` against default: time to first interactive frame, longest main-thread block during load (qa/sanityperf_load.mjs logs `window.__STEPLOG`; on a real browser, DevTools Performance long tasks). SwiftShader compiles on the CPU, so it only ever showed step counts.
+- Real frame times (ms per frame) and GPU time on Sanity and Town with and without the flags (`?skincull=0&farskin=0&farcull=0&lalashadow=0&basicmerge=0&jump=old&warm=old` is the all-old URL). Triangle and call counts are measured; whether they buy milliseconds on his GPU is not.
+- Far-skin and skin-cull on a phone-class GPU, and on Safari (KHR_parallel_shader_compile missing there: the warm path then behaves as before by design).
+- Download size +0.94 MB per island on a slow connection.
+
+### Full regression on the final head (farm; reg-new3 = this head d1ebcc8, reg-old3 = main 6be454a, every `qa/run_all.sh` suite, one farm line each, traversal split per island)
+| suite | NEW | OLD (main) |
+|---|---|---|
+| syntax | ok | ok |
+| determinism (3 repeats on the head with the QA fix, det-2) | hub / green / gr MATCH 3 of 3; sanity MATCH 2 of 3; town DIFFER (crowd) | hub MATCH 3 of 4 runs, green and gr 4 of 4 (det-1 plus reg-old3); sanity and town DIFFER every time |
+| codehealth | ran | ran |
+| console_load | 0 errors, 2 warnings, 0 failed, 0 http >= 400 on all five | same |
+| assets | 104 / 114 / 132 / 146 / 268 requests, 25.35 / 31.58 / 41.06 / 35.95 / 63.42 MB | 102 / 112 / 130 / 144 / 266, 24.41 / 30.64 / 40.12 / 35.01 / 62.48 MB (+0.94 MB, +2 requests) |
+| reach | 58 OK, Dee OK_OTHER_NPC_CLOSER (town) | identical |
+| traversal hub / green / gr / sanity / town | traps 0, pockets 0, stalls 0, buried 0 on all five; camHits 47008 / 36204 / 40344 / 27084 / 31076 | identical, including camHits |
+| camera | pops hub 2, gr 1, others 0 | identical |
+| framebudget | table above | table above |
+| mobile | 0 overlaps / 0 off-screen / 0 small, both orientations, all islands | identical |
+| float, scale | same characters floating (1 each on green, gr, sanity, town) | identical |
+| overhead | ok | exit 1 (a Playwright TimeoutError waiting for fonts, twice in a row: main's flake, not ours) |
+| vgeo | floating 0 on all islands, buried hub 1 / gr 2 / town 1 | sanity floating 1 (pre-existing), same buried |
+| vcheck, vmat, vaudit | errors 0, identical counts | identical |
+Two things the regression found and this branch fixed: (1) vgeo read each merged `basicBatch` (a union of many small meshes the audit used to skip one by one) as a floating object: it now skips `basicBatch`; (2) determinism read Lala's shadow copy, which attaches when assets/lala-shadow.idx arrives, as a layout difference between loads (hub and gr DIFFERed 2 of 3): it now skips `shadowProxy`. Neither is a game change. The warm pre-pass also logged "KHR_parallel_shader_compile extension not supported" on SwiftShader (3 console warnings instead of 2): it now only runs where the extension exists.
+
+## Draw-call pass (branch `instancing`, merged with main build `2026-11-25a`; BUILD not bumped)
+
+Why: Melvin reported the whole game lagging and approved cutting draw calls by drawing identical copies together, with NO visible change. Everything below is SwiftShader on the QA farm (farm jobs `proof1` and `flags1`, head a56eadd, base = main at 2026-11-25a via `QA_ROOT=$BASE`): call, triangle, pixel and regression results transfer to a real GPU, milliseconds do not. A real-GPU frame-time check on Melvin's laptop is still UNMEASURED.
+
+### The cuts (each default ON, `=0` restores the old way)
+| Cut | Switch | What it does |
+|---|---|---|
+| Far stand-in skip | `?farskip=0` | the far-prop cull swaps a prop's geometry for an EMPTY stand-in, but r187 still submits it (a count-0 drawElements plus state set-up, counted as a draw call). The stand-in's bounding sphere now sits outside every frustum, so three drops the object before submitting, in the main pass and the sun's shadow pass. Needs `?farcull` on (default) |
+| Flat sheets drawn once | `?singlepass=0` | transparent DoubleSide flat sheets get `forceSinglePass`. NOTE main's PR #15 `flatSinglePass` (build end, measures bounding box) ships the same idea under the SAME flag; this branch's `singlePassSheets` (planar + one-facing check, runs after the instancing stand-ins exist, ~line 14940) skips anything already flagged, so the two compose and one `?singlepass=0` turns both off |
+| Moons instanced | `?instmoons=0` | two InstancedMesh draws per island (spheres, ground rings). The moon Mesh objects stay in the scene on layer 31 (never rendered) and remain what the game moves, hides, picks up and ghosts; each frame the instance buffers copy their world matrices. Taken or far-swapped moons are zero-scaled |
+| Gate fence instanced | `?instgate=0` | Town's 20 posts + 19 rails: 2 instanced draws (proxy meshes on layer 31, matrices copied per frame; sunk or hidden posts follow) |
+| Contact-shadow decals instanced | `?instdecal=0` | every character/creature ground-shadow plane is one InstancedMesh per island; per-decal opacity (lift fade, mount fade) goes in as an instanced attribute `aOp` |
+| Model parts merged per material | `?partmerge=0` | parts of one model sharing material/shadow flags/draw order are baked into one mesh in the model's own space (item models once, every Town house once). Merged geometry keeps the union of the parts' loose boxes so `Box3.setFromObject` sizes a pickup as before (the pen read ~15% larger without it). Transparent, skinned, instanced, multi-material, hidden and parented meshes are left alone. Butterfly bodies are merged too |
+| Seeded stream kept | (none) | the cuts build on a private random stream and burn the UUID draws a smaller clone no longer takes, so the seeded island stream (positions of everything placed afterwards) is unchanged (qa/moonpos) |
+
+All-old URL for these six: `?farskip=0&singlepass=0&instmoons=0&instgate=0&instdecal=0&partmerge=0`.
+
+### Before / after (qa/sanityperf_top at the settled spawn view, farm `proof1` lines 1-5; OLD = main 2026-11-25a)
+| island | main calls | main tris | shadow calls | shadow tris |
+|---|---|---|---|---|
+| hub | 242 -> 129 | 748,979 -> 749,287 | 46 -> 46 | 202,426 -> 202,426 |
+| green | 678 -> 231 | 1,109,199 -> 1,121,271 | 130 -> 55 | 316,787 -> 316,771 |
+| gr | 331 -> 189 | 995,600 -> 987,358 | 76 -> 74 | 309,541 -> 336,668 |
+| sanity | 593 -> 397 | 1,368,004 -> 1,388,950 | 70 -> 65 | 265,143 -> 263,979 |
+| town | 857 -> 394 | 1,130,628 -> 1,135,880 | 201 -> 146 | 439,670 -> 448,809 |
+
+qa/framebudget spawn (renderer.info, main + shadow): hub 289 -> 170 calls, green 838 -> 316, gr 431 -> 292, sanity 653 -> 458, town 1290 -> 610. Triangles at spawn: hub 1,195,717 both; green 1,761,366 -> 1,773,422; gr 1,525,952 -> 1,560,818; sanity 1,917,053 -> 1,934,679; town 2,152,188 -> 2,162,069. Programs (qa top): hub 134 -> 137, green 151 -> 154, gr 213 -> 220, sanity 240 -> 247, town 200 -> 202.
+
+Per cut, main-pass calls with ONLY that cut switched off (full NEW in the first row; `flags1`):
+| | hub | green | gr | sanity | town |
+|---|---|---|---|---|---|
+| all cuts ON | 129 | 231 | 189 | 397 | 394 |
+| `farskip=0` | 182 | 526 | 246 | 475 | 500 |
+| `singlepass=0` | 145 | 243 | 198 | 402 | 456 |
+| `instmoons=0` | 172 | 264 | 241 | 435 | 432 |
+| `instgate=0` | 129 | 231 | 190 | 399 | 427 |
+| `instdecal=0` | 145 | 255 | 219 | 411 | 433 |
+| `partmerge=0` | 129 | 231 | 192 | 398 | 624 |
+Largest: farskip on Green (295 calls: the empty stand-ins), partmerge on Town (230), singlepass on Town (62, on top of main's own).
+
+### Caveats (read before trusting the triangle column)
+- Triangles go UP 0.1-1.9% on main pass (shadow +9% on gr). That is the counter, not extra work on screen: an InstancedMesh counts every instance, including zero-scale ones (taken or far moons, hidden decals), whereas the old far-swapped moon drew an empty range. Zero-scale triangles are degenerate and cost vertex work only; on gr/town the moon spheres cast into the sun's shadow pass, which is where the +27k / +9k shadow triangles come from (`instmoons=0` gives gr shadow 308,390). If a real GPU says it matters, compact the instance count to the near moons.
+- +3 to +7 shader programs per island (instanced variants): a little more warm-pass compile work.
+- qa/vmat `basicBig` reads +2 (+3 sanity) per island; the likely cause is the instanced moon-ring and decal MeshBasic meshes. Not verified.
+- qa/itemcheck `size` x/z differ slightly from main on spinning pickups (y identical); that is spin phase. The pose-independent check is qa/instcheck (root-local box and centroid: equal).
+- `qa/sanityperf_diff.mjs` needs `sharp`, which the farm runner does not have: farm lines that ended with the diff show rc=1 but the captures are all there. Diff them on the session box (`AB_DIR=<farm line dir> node qa/sanityperf_diff.mjs old new <island>`).
+
+### Pixel proof (qa/sanityperf_ab, controlled clock, 15 frames per island; tags old = main A, old2 = main B, new, new2; mean abs diff 0-255; farm `proof1` lines 6-10)
+| island | main A-B (floor) | new A-B | old-new | old-new2 | old2-new | old2-new2 |
+|---|---|---|---|---|---|---|
+| hub | 0.427 | 0.555 | 0.530 | 0.411 | 0.571 | 0.386 |
+| green | 0.566 | 0.581 | 0.486 | 0.511 | 0.600 | 0.497 |
+| gr | 0.671 | 0.571 | 0.691 | 0.691 | 0.534 | 0.488 |
+| sanity | 0.371 | 0.424 | 0.443 | 0.379 | 0.315 | 0.444 |
+| town | 2.369 | 1.560 | 1.740 | 1.959 | 2.027 | 2.283 |
+Every NEW-vs-main pair sits inside the spread of the floors (main-main and new-new) on all five; gr's old-new pairs (0.691) are 0.02 above main-main (0.671) but old2-new is 0.534, so main run A is the noisy one. Town's floor is the wandering crowd, as before. Pose A/B on the touched objects (qa/instab: moons near/far, carrots, houses from four sides, butterflies, pickups; old, old2, new): hub floor 0.752 / new 0.568, green 0.909 / 0.877, gr 0.707 / 0.682, sanity 0.213 / 0.227, town 0.922 / 1.019 (worst frame 2.335 vs floor worst 2.374). On town the frames above the floor are the postman's horse and flamingos drifting (checked on house0_1: the difference image is the moving actors only); house3_1 differs by 0.5 mean with 7 pixels over 8, house poses 0.3-0.75 with 0.15-0.29% of pixels over 8. Not a proven zero on Town houses: no new-new floor was run for that sequence.
+
+### Behaviour proof
+- qa/instcheck (farm lines 11-15, NEW and OLD): 0 findings, 0 errors on all five; `state` (moon taken: delta 1, invisible, ghost appears and is gone, instance zeroed, restored) EQUAL between NEW and main; decals mismatch 0 (hub 17, green 35, gr 31, sanity 17, town 77 proxies; green 9 far-swapped all zeroed), hidden parent not drawn; Town gate 121 instances: sunk, hidden-zero, restored all true.
+- qa/questpath (NEW vs main): hub/green/sanity/town/moon identical; gr identical except the ability pickup's y (8 vs 8.1, the pickup bobs); every target found and every replay ok, all moons reachable (hub 23, green 35 incl. 5 by glide, gr 28, sanity 33, town 28, moon 23), pageErrors 0.
+- qa/itemcheck: all items present (27 each side). qa/worldcheck: identical (town 1 finding both sides: flamingos play a clip but not a walk, 6 vs 7 listed). qa/gatepath: same four papers need the item both sides. qa/keepwalk OK both (78 s vs 84 s). qa/reach: identical (58 OK, one OK_OTHER_NPC_CLOSER on town on both).
+
+### Full regression (farm `proof1`, one suite per line, NEW then main; traversal one island per line)
+| suite | NEW | main |
+|---|---|---|
+| syntax | ok | ok |
+| determinism | hub, green, gr MATCH; sanity, town DIFFER | hub, green MATCH; gr, sanity, town DIFFER (the seeded-run flake documented above) |
+| codehealth | ran | ran |
+| console_load | 0 errors, 2 warnings, 0 failed, 0 http>=400, all five | same |
+| assets | 104 / 114 / 132 / 146 / 268 requests; 25.37 / 31.60 / 41.08 / 35.97 / 63.44 MB | same requests; 25.35 / 31.58 / 41.06 / 35.96 / 63.42 MB (+0.02 MB: index.html) |
+| reach, camera | identical (camera pops hub 2, gr 1 on NEW vs hub 2, gr 0 on main: A-from-rest, run noise) | |
+| mobile | 0 overlaps / 0 off-screen / 0 small, both orientations, all islands | same |
+| float, scale | the same single floating character per island (Ollie the postman) | same |
+| overhead | ran, map identical | ran |
+| vgeo | floating 0 everywhere, buried hub 1 / gr 2 / town 1 | same |
+| vcheck, vaudit | errors 0 on all five | same |
+| vmat | counts equal except basicBig +2/+2/+2/+3/+2 (caveat above) | |
+| traversal hub / green / gr / sanity / town | traps 0, pockets 0, stalls 0, buried 0; camHits 47008 / 36204 / 40344 / 27084 / 31076 | identical, including camHits |
+
+### 4.57 — Town crowd: far LOD swaps fade over 0.25 s instead of popping (build `2026-11-22a`)
+**Shipped 2026-11-22, approved by Melvin after the NOW|NEW clip ("Use NEW (blend)", then "Proceed with crowd fade").**
+- What: when a fan crosses the rig <-> proxy distance (far out > 46 u, back near < 44 u) or the ink-outline
+  distance (off > 26 u, on < 24 u; ink exists only under `?art=toon`), the two versions cross-fade over a fixed
+  0.25 s with complementary screen-space dither (same interleaved-gradient noise as CF_GLSL). No alpha blending.
+- Where: the "crowd LOD CROSS-FADE" block next to `CROWD_FAR` in index.html. Progress comes from one game-clock
+  uniform `uLodT` set once per tick; per-fan state is (t0, p0, dir), so a mid-fade reversal continues from p.
+  Proxy side: per-instance `iFade`; rig side: per-member cloned ink twin materials + patched `onBeforeRender`,
+  wired through `lodFadeWrap` (chained like `camFadeWrap`). Old swap kept as `crowdLODSwap`.
+- Flags: `?lodfade=0` = the exact old one-frame swap. Debug counter: `window.__LODFADE`.
+- Cost (Town walk, 150 frames): draw calls 1015.7 -> 1021.8 (+0.6%), triangles +10.9% but only during the 0.25 s
+  window; fans drawn twice max 18 / mean 5.53.
+- Proof: qa/crowdfade.mjs + crowdfade_report.py (strips + mp4). No holes at p=.5 (silhouette ratio .99-1.01),
+  outgoing version never drawn after the fade, opposite fades at once correct, nothing stuck half-faded.
+- Regression (QA farm job crowdreg-1, every suite on this branch AND on main): syntax, determinism, codehealth,
+  console_load (0 errors), assets, reach, camera, framebudget, mobile, float, overhead, scale, vgeo, vcheck, vmat
+  all match main within run-to-run noise. traversal and vaudit then reported on farm job crowdreg-1: the crowd build and main both had traversal 0 traps / 0 stalls / 0 buried on all 5 islands, and vaudit 0 errors on all 5 islands, identical between them (both finish on the farm, they just take long: give them their own lines).
+  Pre-existing on main too: seeded runs differ (determinism), Ollie the postman floats while walking (float).
+- Not yet done: the real-GPU check on Melvin's laptop (it was not linked to the session). Do it next time it is.
+- Harness: `_harness.mjs` now enters non-hub islands itself (`enterIsland`). Before this, `?go=<island>` stayed on
+  the hub, so older non-hub QA numbers may have measured the hub.
+- The QA farm (GitHub runners, branch-triggered, never deploys) is how heavy runs are done now: push a
+  `qa-job/<name>` branch with `.github/workflows/qa-farm.yml` + `ci/jobs.txt`; results come back on
+  `qa-out/<name>/<line>`. The helper lives outside the repo (session box: /home/claude/scripts/qafarm.sh).
+
+### 4.58 — Sky light, STRONGER: shade pools under trees and at wall bases (build `2026-11-23a`)
+**Melvin's pick 2026-11-23 from the NOW | FIRST | STRONGER sheets (Home, Green, Town): "STRONGER".**
+- Per island, a baked open-sky visibility map (see the Sky light flag notes in section 2) now darkens both the indirect
+  light and the two shadowless fill lights (bounce .38, rim .42), never the shadow-casting key:
+  `skySo = 1 - clamp((0.97 - occ)/0.50, 0, 1) * 0.85 * uSkyK`, computed once per fragment before `lights_fragment_begin`.
+  The fill-light dimming edits the r187 lights chunk (`#if (UNROLLED_LOOP_INDEX >= NUM_DIR_LIGHT_SHADOWS)`); if a future
+  three.js changes that chunk's shape it logs a console warning and falls back to indirect-only.
+- Measured (qa/sky3ab.mjs + qa/sky3metrics.py, mean luma in the pool region vs OLD): under trees hub -26.6%, green -23.0%,
+  gr -22.3%, sanity (night) -11.9%, town -17.4%; open meadow within +-0.34% (noise). Lala is a skinned mesh and is excluded.
+- Flags: `?skylight=old` = off, `?skylight=v1` = FIRST version, `?skylight=0..1` = strength.
+- Known QA gap: the close shot of Lala inside a shade pool was not usable (leaves cover her), so "does she look muddy in
+  shade" is unproven; Lala's own shading is unchanged by the patch.
+
+### 4.59 — A flat sheet was being drawn twice, on every island (build `2026-11-25a`)
+
+He sent a reel (gilad3d, "Same street: 1,147 draw calls, or 105") about draw calls and instancing in
+UE5. Its second rule — *every material on a mesh is another draw call* — sent me to count ours. The
+count found something the reel never mentions and we had never looked for.
+
+three r187's `renderObject` has this branch (read in our own `vendor/three187.min.js`, 2026-11-25):
+
+```js
+material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false
+  ? (side = BackSide,  needsUpdate = true, renderBufferDirect(...),
+     side = FrontSide, needsUpdate = true, renderBufferDirect(...), side = DoubleSide)
+  : renderBufferDirect(...)
+```
+
+Two draw calls and two program-state flips per object per frame. For a closed or curved transparent
+shell that is correct — the far surface has to blend under the near one. For a FLAT sheet it is pure
+waste: a sheet has one layer, so back-face culling and front-face culling each throw away exactly what
+the other keeps, and the two passes paint the same pixels.
+
+Measured on `2026-11-23b` at the spawn view, MAIN pass only (`qa/twopass.mjs`):
+
+| island | main calls | objects drawn twice | wasted calls |
+|---|---|---|---|
+| hub    | 308 | 64  | 64 (21%) |
+| green  | 840 | 136 | 136 (16%) |
+| gr     | 431 | 74  | 74 (17%) |
+| sanity | 657 | 48  | 48 (7%) |
+| town   | 966 | 109 | 109 (11%) |
+
+431 draw calls across five islands, for nothing. The biggest groups: butterfly wings (`ShapeGeometry`,
+80 objects on Green — a butterfly is 2 wings + 2 ink edges, each drawn twice), the moons' ground rings
+(`RingGeometry`, one shared material, 21-35 per island), the note rings, the guide rings, Green's mist
+panels.
+
+**The fix measures the geometry, it does not match a class name.** `flatSinglePass(scene)` runs once at
+the end of the island build (after `guideInit`, so nothing is missed), computes each geometry's local
+bounding box, and calls it a sheet when the smallest extent is under 1e-4 of the largest. Spheres,
+cylinders, tubes and shells fail that test and keep both passes — on Town, `I.buildings` (20 curved
+transparent pieces), 8 `TubeGeometry` and the 2 guide spheres are still two-pass afterwards, which is
+the check working. A material shared between a sheet and a solid is left alone: the sweep collects
+first and sets second. `?singlepass=0` turns it off.
+
+A class-name whitelist would have been shorter and wrong twice: it would have missed any flat
+`BufferGeometry`, and it would have caught a `PlaneGeometry` that something had bent.
+
+### Before / after (`qa/framebudget` at the spawn camera, main + shadow pass, farm; base = git HEAD 171412f measured with `QA_ROOT`, not quoted from an earlier table)
+
+| island | calls base -> new | tris base -> new |
+|---|---|---|
+| hub    | 353 -> 289 (-64, -18%) | 1,197,069 -> 1,195,717 |
+| green  | 970 -> 838 (-132, -14%) | 1,763,184 -> 1,761,366 |
+| gr     | 501 -> 432 (-69, -14%) | 1,528,932 -> 1,527,216 |
+| sanity | 697 -> 654 (-43, -6%) | 1,918,837 -> 1,917,113 |
+| town   | 1319 -> 1237 (-82, -6%) | 1,869,933 -> 1,865,975 |
+
+390 draw calls. No triangle is added or removed from the world — the small triangle drop is the second
+pass no longer being counted.
+
+### Pixel proof
+
+The scripted A/B (`qa/sanityperf_ab` + `_diff`, 15 frames per island, flag ON vs `?singlepass=0` on the
+same build) sits inside the same-build noise floor on hub, green, gr and sanity, and on several frames
+is lower than it:
+
+| island | floor (ON vs ON) mean / worst | flag (ON vs OFF) mean / worst |
+|---|---|---|
+| hub    | 0.589 / 0.913 | 0.654 / 0.882 |
+| green  | 0.590 / 0.885 | 0.559 / 0.907 |
+| gr     | 0.704 / 0.981 | 0.527 / 0.994 |
+| sanity | 0.369 / 0.752 | 0.476 / 0.730 |
+| town   | 1.997 / 3.040 (ON vs ON), 2.270 / 3.580 (OFF vs OFF) | 2.419 / 4.944 |
+
+Town's ON-vs-OFF sat above both of its own same-build floors, so that number settles nothing: Town's
+floor is the wandering crowd's build-time placement, which differs run to run (Performance pass,
+"Pixel proof"). The proof that does settle it is **same-frame, no sim drift** (`qa/spsame.mjs`): the
+camera pans, and at every step the identical game state is rendered three times — ON, ON again (the
+re-render noise floor: dithered AO and god-ray jitter), and OFF with `forceSinglePass` flipped back off
+on every material the sweep touched.
+
+| island | materials | re-render noise mean / max / px>32 | singlePass OFF vs ON mean / max / px>32 |
+|---|---|---|---|
+| town  | 38 | 0.0023 / 0.0064 / 134 | 0.0019 / 0.0046 / 119 |
+| green | 61 | 0.0004 / 0.0013 / 21  | 0.0004 / 0.0013 / 20 |
+| hub   | 33 | 0.0032 / 0.0337 / 267 | 0.0036 / 0.0286 / 293 |
+
+24 frames each, 230,400 px per frame. The flag's difference is at or below the floor of rendering the
+same frame twice, on all three. The picture does not change.
+
+### Why the first version of `qa/twopass.mjs` reported 0 on every island
+
+It asked, inside `renderBufferDirect`, whether `material.side === DoubleSide`. It never is: three sets
+`side` to BackSide and then FrontSide *around* the two calls and restores DoubleSide afterwards, so the
+suite was reading a value the renderer had already changed. It now detects the pair — same object, same
+material, twice in one frame, one BackSide call and one FrontSide call. Same class as 4.22 and 4.27:
+the probe measured what it could see rather than what it was asked, and a clean 0 is the most
+convincing wrong answer there is.
+
+### Still open for calls (the reel's actual lesson, not yet applied)
+
+The reel's point is that pieces which must DIFFER do not have to be merged — keep them instanced and
+push the per-piece difference through per-instance data (Custom Primitive Data in UE; `InstancedMesh`
++ `instanceColor` / a custom `InstancedBufferAttribute` here). That is the answer to the Performance
+pass's "not cut: buildings, moons and flares fade or animate individually". Measured candidates, main
+pass, after this change:
+- 20 butterflies on Green are still ~100 calls: `WING` is ONE shared geometry, the body is one shared
+  geometry, only colour and transform differ per butterfly.
+- `I.moons`: one geometry, one material, 21-35 per island, plus the same again for their rings.
+- `-:ShapeGeometry` on hub/green/gr/town: one geometry, N materials that differ only in colour.
+- Town `I.buildings`: 284 separate meshes.
