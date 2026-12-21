@@ -1,0 +1,1 @@
+echo ==NEW vaudit; node qa/vaudit.mjs; echo rc=$?; echo ==OLD vaudit; QA_ROOT=$BASE node qa/vaudit.mjs; echo rc=$?; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
