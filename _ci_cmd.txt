@@ -1,0 +1,1 @@
+echo ==NEW fb; node qa/framebudget.mjs; echo ==OLD fb; QA_ROOT=$BASE node qa/framebudget.mjs; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
