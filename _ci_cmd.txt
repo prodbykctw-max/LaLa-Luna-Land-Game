@@ -1,0 +1,1 @@
+echo ==NEW assets; node qa/assets.mjs; echo rc=$?; echo ==OLD assets; QA_ROOT=$BASE node qa/assets.mjs; echo rc=$?; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
