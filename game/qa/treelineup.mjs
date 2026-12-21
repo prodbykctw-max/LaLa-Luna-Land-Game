@@ -158,7 +158,7 @@ if (mode === 'wind') {
         const sc2 = Math.min(clr, 4) - .12 * Math.abs(k); if (sc2 > pc) { pc = sc2; pick = { a, clr }; } }
       return { x: c.x, z: c.z, g: I.height(c.x, c.z), sc, a: pick.a, clr: pick.clr }; });
     p = { x: wc.x, z: wc.z, g: wc.g, sc: wc.sc, spawn: [0, 0] }; const wux = Math.cos(wc.a), wuz = Math.sin(wc.a);
-    pose = { at: [wc.x + wux * 4.2 - wuz * 1.4, wc.z + wuz * 4.2 + wux * 1.4], e: [wc.x + wux * 19, wc.g + 4.0, wc.z + wuz * 19], t: [wc.x, wc.g + 4.5 * Math.max(1, wc.sc * .9), wc.z] };
+    pose = { at: [wc.x + wux * 4.2 - wuz * 1.4, wc.z + wuz * 4.2 + wux * 1.4], e: [wc.x + wux * 13, wc.g + 3.2, wc.z + wuz * 13], t: [wc.x, wc.g + 4.5 * Math.max(1, wc.sc * .9), wc.z] };
     console.error('[willow wind]', JSON.stringify(wc));
   } else {
   p = await H.page.evaluate(PICK); const P = poses(p);

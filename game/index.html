@@ -1868,9 +1868,10 @@ function bakeGeoC(){
               pts.push([P0[0] + hx * s + px * w, y, P0[2] + hz * s + pz * w]); }
             let ymax = -1e9; for(const q of pts) ymax = Math.max(ymax, q[1]);
             const c = {pts, rad0, rad1, twig, cf, ymax}; curves.push(c); return c; };
-          const nL = 9, phi = wr0() * 6.28, WDENS = +QS.get("wdens") || 1;
-          for(let j = 0; j < nL; j++){
-            const u = (j + .5 + (wr0() - .5) * .8) / nL, th = u * 6.2832 + .30 * Math.sin(3 * u * 6.2832 + phi), rank = ((j * 4 + 1) % nL) / (nL - 1), rE = K.HALFW * (.80 + .32 * rank) * (.94 + .10 * wr0());
+          const nL = 9, phi = wr0() * 6.28, WDENS = +QS.get("wdens") || .72;
+          for(let j = 0; j < nL + 2; j++){     /* nine long limbs, then two short ones that crown the middle (the apex of the dome) */
+            const crown = j >= nL, u = (j + .5 + (wr0() - .5) * .8) / nL, th = crown ? wr0() * 6.2832 : u * 6.2832 + .30 * Math.sin(3 * u * 6.2832 + phi), rank = crown ? 0 : ((j * 4 + 1) % nL) / (nL - 1),
+              rE = crown ? K.HALFW * (.40 + .14 * wr0()) : K.HALFW * (.80 + .32 * rank) * (.94 + .10 * wr0());
             /* the limb ends on a dome (the farther out, the lower), so the arches nest: a rounded outline, widest low down */
             const yE = 1.3 + 7.0 * Math.sqrt(Math.max(0, 1 - Math.pow(rE / (K.HALFW * 1.06), 2))) + (wr0() - .5) * .4;
             const y0 = 4.4 + 1.5 * wr0(), ax = axis(y0), hx = Math.cos(th), hz = Math.sin(th), yA = Math.min(8.3, Math.max(y0 + 1.3, yE + 1.0 + .26 * rE + (wr0() - .5) * .4));
@@ -1898,7 +1899,7 @@ function bakeGeoC(){
             wins.forEach(([s0, s1, lb]) => { const cc = (s0 + s1) / 2, half = Math.max(.4, (s1 - s0) / 2); let s = s0 + .2 * ar();
               while(s <= s1){ const q = at(s); anchors.push({x: q.x + (ar() - .5) * .2, y: q.y + (ar() - .5) * .1, z: q.z + (ar() - .5) * .2, r: Math.hypot(q.x, q.z), cf: c.cf, tw: c.twig, ci, lb, off: Math.abs(s - cc) / half, tip: s1 >= Lt - .01});
                 s += (.26 + .14 * ar()) / WDENS; } });
-            { let s = Lt * .08 + .2 * ar(); const se = Lt * (c.twig ? .80 : .74); while(s < se){ const q = at(s), l = Math.hypot(q.tx, q.ty, q.tz) || 1; if(q.ty / l < .40) covers.push({x: q.x, y: q.y, z: q.z, tx: q.tx / l, ty: q.ty / l, tz: q.tz / l, r: Math.hypot(q.x, q.z), ci}); s += (.40 + .20 * ar()) / WDENS; } } });
+            { let s = Lt * .08 + .2 * ar(); const se = Lt * (c.twig ? .80 : .74); while(s < se){ const q = at(s), l = Math.hypot(q.tx, q.ty, q.tz) || 1; if(c.twig ? q.ty / l < .40 : q.ty / l < .93) covers.push({x: q.x, y: q.y, z: q.z, tx: q.tx / l, ty: q.ty / l, tz: q.tz / l, r: Math.hypot(q.x, q.z), ci}); s += (.40 + .20 * ar()) / WDENS; } } });
           SK = {curves, anchors, covers};
         }
         /* the limbs as tubes, merged into the branch mesh next to the trunk */
@@ -1928,7 +1929,7 @@ function bakeGeoC(){
           const ph = wr() * 6.28; O.copy(O0); P.copy(P0); const total = Math.max(.1, P0.y - floorY); let k = 0, travelled = 0;
           while(P.y > floorY && k < 12){
             const t0 = Math.min(1, travelled / total), lat = Math.sin(k * 1.3 + ph) * .13;
-            if(tan && k === 0) Dk.set(tan.x * .8, Math.min(tan.y, .1) * .8 - .5, tan.z * .8).normalize();        /* a cover chain's first card lies along its limb and drops: the leaves cover the arch */
+            if(tan && k === 0) Dk.set(tan.x * .8, Math.min(tan.y, .1) * .8 - .30, tan.z * .8).normalize();        /* a cover chain's first card lies along its limb and drops: the leaves cover the arch */
             else if(tan && k === 1) Dk.set(tan.x * .35, tan.y * .35 - .85, tan.z * .35).normalize();
             else Dk.set(O.x * lean + (-O.z) * lat, -1, O.z * lean + O.x * lat).normalize();
             const Lc = WCL * sz, w = WCW * sz * wm, step = Lc * .62;
