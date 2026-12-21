@@ -1,0 +1,7 @@
+node qa/collcmp.mjs hub green
+node qa/collcmp.mjs gr sanity town
+node qa/questpath.mjs green
+node qa/questpath.mjs green
+echo ==OLD; QA_ROOT=$BASE node qa/questpath.mjs green
+echo ==OLD; QA_ROOT=$BASE node qa/questpath.mjs green
+node qa/overhead.mjs
