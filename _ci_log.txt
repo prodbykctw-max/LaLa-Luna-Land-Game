@@ -1,0 +1,197 @@
+==NEW-top
+{"island":"hub","cur":"hub","total":{"calls":147,"tris":804421},"shadow":{"calls":74,"tris":262326},"programs":135,"zeroMain":2,"zeroShadow":0}
+==OLD-top
+{"island":"hub","cur":"hub","total":{"calls":129,"tris":749287},"shadow":{"calls":46,"tris":202426},"programs":137,"zeroMain":2,"zeroShadow":0}
+==NEW-fb
+[budget] hub: spawn 1321678 tris/214 calls | Luna's Keep 1353834 tris/214 calls | South Dock 1326812 tris/203 calls | top: inst:MeshStandardMaterial-merged:BufferGeometry=335815, MeshStandardMaterial:BufferGeometry=272250, skinned:MeshPhysicalMaterial:BufferGeometry=149752
+{
+ "hub": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1321678,
+    "calls": 214
+   },
+   {
+    "spot": "Luna's Keep",
+    "tris": 1353834,
+    "calls": 214
+   },
+   {
+    "spot": "South Dock",
+    "tris": 1326812,
+    "calls": 203
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1199410,
+   "meshes": 580,
+   "uniqueMaterials": 405,
+   "uniqueGeometries": 483,
+   "lights": 9,
+   "shadowCasters": 228,
+   "skinnedTris": 244151,
+   "top": [
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 335815,
+     "meshes": 33
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 272250,
+     "meshes": 56
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 103330,
+     "meshes": 14
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 97066,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 94399,
+     "meshes": 24
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 56200,
+     "meshes": 2
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 11394,
+     "meshes": 54
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 7084,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 3564,
+     "meshes": 79
+    },
+    {
+     "key": "MeshStandardMaterial:ExtrudeGeometry",
+     "tris": 3076,
+     "meshes": 3
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+==OLD-fb
+[budget] hub: spawn 1195717 tris/170 calls | Luna's Keep 1210187 tris/161 calls | South Dock 1174798 tris/144 calls | top: inst:MeshStandardMaterial-merged:BufferGeometry=272616, MeshStandardMaterial:BufferGeometry=270030, skinned:MeshPhysicalMaterial:BufferGeometry=149752
+{
+ "hub": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1195717,
+    "calls": 170
+   },
+   {
+    "spot": "Luna's Keep",
+    "tris": 1210187,
+    "calls": 161
+   },
+   {
+    "spot": "South Dock",
+    "tris": 1174798,
+    "calls": 144
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1138695,
+   "meshes": 556,
+   "uniqueMaterials": 403,
+   "uniqueGeometries": 456,
+   "lights": 9,
+   "shadowCasters": 204,
+   "skinnedTris": 244151,
+   "top": [
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 272616,
+     "meshes": 20
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 270030,
+     "meshes": 56
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 141826,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 97066,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 94399,
+     "meshes": 24
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 22408,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 11394,
+     "meshes": 54
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 7084,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 3564,
+     "meshes": 79
+    },
+    {
+     "key": "MeshStandardMaterial:ExtrudeGeometry",
+     "tris": 3076,
+     "meshes": 3
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+rc=0
