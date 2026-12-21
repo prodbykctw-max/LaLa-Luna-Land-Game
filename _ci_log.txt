@@ -1,0 +1,64 @@
+==NEW float
+   in motion: 0 of 4 states off the ground
+
+== hub: 9 characters, 0 not touching the ground
+   in motion: 2 of 14 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.02u  Ollie the postman [idle]
+
+== green: 14 characters, 1 not touching the ground
+   FLOAT    1.99u   ground   2.53  foot   4.52   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== gr: 12 characters, 1 not touching the ground
+   FLOAT    2.01u   ground   0.47  foot   2.48   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.02u  Ollie the postman [idle]
+
+== sanity: 12 characters, 1 not touching the ground
+   FLOAT    1.94u   ground   0.44  foot   2.37   Ollie the postman
+   in motion: 4 of 41 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+     SUNK    -0.14u  Marisol [walking]
+     SUNK    -0.13u  Neri [idle]
+
+== town: 50 characters, 1 not touching the ground
+   FLOAT    2.01u   ground  -0.03  foot   1.98   Ollie the postman
+rc=0
+==OLD float
+   in motion: 0 of 4 states off the ground
+
+== hub: 9 characters, 0 not touching the ground
+   in motion: 2 of 14 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== green: 14 characters, 1 not touching the ground
+   FLOAT    1.94u   ground   3.52  foot   5.46   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== gr: 12 characters, 1 not touching the ground
+   FLOAT    1.94u   ground   0.32  foot   2.25   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== sanity: 12 characters, 1 not touching the ground
+   FLOAT    2.01u   ground   0.41  foot   2.42   Ollie the postman
+   in motion: 5 of 41 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+     SUNK    -0.14u  Marisol [walking]
+     SUNK    -0.14u  Marisol [idle]
+     SUNK    -0.13u  Neri [idle]
+
+== town: 50 characters, 1 not touching the ground
+   FLOAT    2.02u   ground   1.99  foot   4.01   Ollie the postman
+rc=0
+rc=0
