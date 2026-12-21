@@ -1,0 +1,240 @@
+{
+ "island": "hub",
+ "state": {
+  "moons": [
+   {
+    "taken": true,
+    "delta": 1,
+    "visibleAfter": false,
+    "ghost": true,
+    "ghostGone": true
+   },
+   {
+    "taken": true,
+    "delta": 1,
+    "visibleAfter": false,
+    "ghost": true,
+    "ghostGone": true
+   },
+   {
+    "taken": true,
+    "delta": 1,
+    "visibleAfter": false,
+    "ghost": true,
+    "ghostGone": true
+   }
+  ],
+  "parts": {
+   "bfly0": {
+    "tris": 276,
+    "materials": 3,
+    "box": null,
+    "centroid": null
+   },
+   "bfly1": {
+    "tris": 276,
+    "materials": 3,
+    "box": null,
+    "centroid": null
+   },
+   "bfly2": {
+    "tris": 276,
+    "materials": 3,
+    "box": null,
+    "centroid": null
+   },
+   "bfly3": {
+    "tris": 276,
+    "materials": 3,
+    "box": null,
+    "centroid": null
+   }
+  }
+ },
+ "struct": {
+  "moons": {
+   "n": 23,
+   "instanced": true,
+   "detail": [
+    {
+     "k": 0,
+     "takenFlag": true,
+     "moonsDelta": 1,
+     "visible": false,
+     "ghostAdded": 1,
+     "sphZero": true,
+     "ringZero": true,
+     "ghostGone": true,
+     "far": false,
+     "restoredSph": true,
+     "restoredRing": true,
+     "dbg": {
+      "s": [
+       -0.971,
+       0,
+       -0.238,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0.238,
+       0,
+       -0.971,
+       0,
+       51.066,
+       25.394,
+       43.753,
+       1
+      ],
+      "e": [
+       -0.971,
+       0,
+       -0.238,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0.238,
+       0,
+       -0.971,
+       0,
+       51.066,
+       25.394,
+       43.753,
+       1
+      ],
+      "vis": true,
+      "frame": 3259
+     }
+    },
+    {
+     "k": 5,
+     "takenFlag": true,
+     "moonsDelta": 1,
+     "visible": false,
+     "ghostAdded": 1,
+     "sphZero": true,
+     "ringZero": true,
+     "ghostGone": true,
+     "far": false,
+     "restoredSph": true,
+     "restoredRing": true,
+     "dbg": {
+      "s": [
+       0.884,
+       0,
+       0.467,
+       0,
+       0,
+       1,
+       0,
+       0,
+       -0.467,
+       0,
+       0.884,
+       0,
+       87.394,
+       16.852,
+       -25.168,
+       1
+      ],
+      "e": [
+       0.884,
+       0,
+       0.467,
+       0,
+       0,
+       1,
+       0,
+       0,
+       -0.467,
+       0,
+       0.884,
+       0,
+       87.394,
+       16.852,
+       -25.168,
+       1
+      ],
+      "vis": true,
+      "frame": 4789
+     }
+    },
+    {
+     "k": 22,
+     "takenFlag": true,
+     "moonsDelta": 1,
+     "visible": false,
+     "ghostAdded": 1,
+     "sphZero": true,
+     "ringZero": true,
+     "ghostGone": true,
+     "far": false,
+     "restoredSph": true,
+     "restoredRing": true,
+     "dbg": {
+      "s": [
+       -0.745,
+       0,
+       -0.667,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0.667,
+       0,
+       -0.745,
+       0,
+       10.568,
+       42.112,
+       -32.526,
+       1
+      ],
+      "e": [
+       -0.745,
+       0,
+       -0.667,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0.667,
+       0,
+       -0.745,
+       0,
+       10.568,
+       42.112,
+       -32.526,
+       1
+      ],
+      "vis": true,
+      "frame": 6319
+     }
+    }
+   ]
+  },
+  "decals": {
+   "proxies": 17,
+   "instanced": true,
+   "count": 17,
+   "bad": [],
+   "farSwapped": 0,
+   "farSwappedZero": 0,
+   "checked": 17,
+   "mismatch": 0,
+   "hiddenParentStillDrawn": false
+  },
+  "partMeshes": {
+   "bfly0": 7,
+   "bfly1": 7,
+   "bfly2": 7,
+   "bfly3": 7
+  }
+ },
+ "findings": [],
+ "errors": []
+}
