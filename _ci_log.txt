@@ -1,0 +1,53 @@
+{"video":false,"tag":"defc","clockSteps":{"hub":[17,17,16,17,17,16],"green":[16,17,17,16,17,17]},"errors":{"hub":[],"green":[]},"shots":{"hub":["spawn","moon0","moon1","moon2","moonwide0","moonwide1","bfly0","bfly1"],"green":["spawn","moon0","moon1","moon2","moonwide0","moonwide1","carrot0","carrot1","carrot2","bfly0","bfly1","pen","desk","pickup"]},"seedState":{"hub":{"fc":147,"npcs":[["Moss",21.88,191.35,"walk",-0.01],["Pip",-63.16,-30.5,"walk",-0.01]]},"green":{"fc":235,"npcs":[["Wren",-35.8,140,"walk",-0.01],["Juno",59.86,78.52,"walk",0],["Marisol",-7,256,"idle",0.24],["Dee",-110.43,-64.81,"walk",-0.01],["Theo",81.06,-143.92,"walk",-0.01],["Nan",40.86,19.53,"walk",-0.01],["Ollie the postman",0,248,"idle",0.29]]}},"poses":{"hub":["spawn@","moon0@48,35","moon1@10,-63","moon2@-77,-31","moonwide0@79,-45","moonwide1@-34,-28","bfly0@2,13","bfly1@-16,23"],"green":["spawn@","moon0@-66,-156","moon1@-28,25","moon2@-99,41","moonwide0@109,-127","moonwide1@-2,56","carrot0@24,25","carrot1@2,53","carrot2@37,49","bfly0@2,13","bfly1@-16,23","pen@-78,120","desk@-17,723","pickup@22,28"]},"simFrames":{"green":120}}
+{"video":false,"tag":"c","clockSteps":{"hub":[17,17,16,17,17,16],"green":[16,17,17,16,17,17]},"errors":{"hub":[],"green":[]},"shots":{"hub":["spawn","moon0","moon1","moon2","moonwide0","moonwide1","bfly0","bfly1"],"green":["spawn","moon0","moon1","moon2","moonwide0","moonwide1","carrot0","carrot1","carrot2","bfly0","bfly1","pen","desk","pickup"]},"seedState":{"hub":{"fc":148,"npcs":[["Moss",25.73,190.67,"walk",-0.01],["Pip",-62.63,-31.02,"walk",-0.01]]},"green":{"fc":233,"npcs":[["Wren",-35.81,139.96,"walk",-0.01],["Juno",59.83,78.53,"walk",0],["Marisol",-7,256,"idle",0.25],["Dee",-110.4,-64.81,"walk",-0.01],["Theo",81.03,-143.94,"walk",-0.01],["Nan",40.84,19.56,"walk",-0.01],["Ollie the postman",0,248,"idle",0.31]]}},"poses":{"hub":["spawn@","moon0@48,35","moon1@10,-63","moon2@-77,-31","moonwide0@79,-45","moonwide1@-34,-28","bfly0@2,13","bfly1@-16,23"],"green":["spawn@","moon0@-66,-156","moon1@-28,25","moon2@-99,41","moonwide0@109,-127","moonwide1@-2,56","carrot0@24,25","carrot1@2,53","carrot2@37,49","bfly0@2,13","bfly1@-16,23","pen@-78,120","desk@-17,723","pickup@22,28"]},"simFrames":{"green":120}}
+==DIFF default-vs-C hub
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+==DIFF green
+node:internal/modules/cjs/loader:1430
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '/home/claude/.npm-global/lib/node_modules/sharp'
+Require stack:
+- /home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at file:///home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs:6:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/runner/work/LaLa-Luna-Land-Game/LaLa-Luna-Land-Game/game/qa/sanityperf_diff.mjs'
+  ]
+}
+
+Node.js v22.24.0
+rc=1
