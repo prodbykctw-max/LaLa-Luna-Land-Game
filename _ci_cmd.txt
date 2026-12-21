@@ -1,0 +1,1 @@
+for i in hub green gr sanity town; do echo ==NO-instdecal $i; node qa/sanityperf_top.mjs $i --tag=no_instdecal --flags=instdecal=0; done
