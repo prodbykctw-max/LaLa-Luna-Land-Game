@@ -1,0 +1,207 @@
+==NEW-top
+{"island":"gr","cur":"gr","total":{"calls":199,"tris":1002134},"shadow":{"calls":79,"tris":312410},"programs":222,"zeroMain":6,"zeroShadow":0}
+==OLD-top
+{"island":"gr","cur":"gr","total":{"calls":190,"tris":996526},"shadow":{"calls":74,"tris":336668},"programs":220,"zeroMain":6,"zeroShadow":0}
+==NEW-fb
+[budget] gr: spawn 1532420 tris/304 calls | The Caldera 1513959 tris/219 calls | Bone Ledge 1236846 tris/157 calls | The Bone Yard 1375448 tris/223 calls | top: MeshStandardMaterial:BufferGeometry=361299, inst:MeshStandardMaterial-merged:BufferGeometry=276984, skinned:MeshPhysicalMaterial:BufferGeometry=200907
+{
+ "gr": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1532420,
+    "calls": 304
+   },
+   {
+    "spot": "The Caldera",
+    "tris": 1513959,
+    "calls": 219
+   },
+   {
+    "spot": "Bone Ledge",
+    "tris": 1236846,
+    "calls": 157
+   },
+   {
+    "spot": "The Bone Yard",
+    "tris": 1375448,
+    "calls": 223
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1412422,
+   "meshes": 798,
+   "uniqueMaterials": 607,
+   "uniqueGeometries": 655,
+   "lights": 10,
+   "shadowCasters": 429,
+   "skinnedTris": 381653,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 361299,
+     "meshes": 78
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 276984,
+     "meshes": 25
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 200907,
+     "meshes": 16
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 169031,
+     "meshes": 23
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 157408,
+     "meshes": 6
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 122224,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 23082,
+     "meshes": 119
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 4272,
+     "meshes": 5
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 4240,
+     "meshes": 161
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+==OLD-fb
+[budget] gr: spawn 1535826 tris/291 calls | The Caldera 1464688 tris/211 calls | Bone Ledge 1336441 tris/142 calls | The Bone Yard 1410249 tris/223 calls | top: MeshStandardMaterial:BufferGeometry=361011, inst:MeshStandardMaterial-merged:BufferGeometry=276315, skinned:MeshPhysicalMaterial:BufferGeometry=200907
+{
+ "gr": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1535826,
+    "calls": 291
+   },
+   {
+    "spot": "The Caldera",
+    "tris": 1464688,
+    "calls": 211
+   },
+   {
+    "spot": "Bone Ledge",
+    "tris": 1336441,
+    "calls": 142
+   },
+   {
+    "spot": "The Bone Yard",
+    "tris": 1410249,
+    "calls": 223
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1410525,
+   "meshes": 790,
+   "uniqueMaterials": 607,
+   "uniqueGeometries": 651,
+   "lights": 10,
+   "shadowCasters": 421,
+   "skinnedTris": 381653,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 361011,
+     "meshes": 78
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 276315,
+     "meshes": 20
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 200907,
+     "meshes": 16
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 169031,
+     "meshes": 23
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 160740,
+     "meshes": 8
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 122224,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 23082,
+     "meshes": 119
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 4240,
+     "meshes": 161
+    },
+    {
+     "key": "MeshStandardMaterial:ExtrudeGeometry",
+     "tris": 3644,
+     "meshes": 3
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+rc=0
