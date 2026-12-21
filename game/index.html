@@ -1526,8 +1526,9 @@ function forestBuilder(P, night){
      so every later placement is unmoved) and its geometry is cut back out. One field per kind. */
   const FIELDS = {};
   const fieldOf = (kind, x, z) => FIELDS[kind] || (FIELDS[kind] = treeField(bakeTreesC(night)[kind], TOPT + ":" + kind + ":" + x.toFixed(2) + ":" + z.toFixed(2)));
+  const GHOST = {TR: false, LF: false};      /* which of the shipped meshes the island would have built had the crowns been kept */
   const cutBack = fn => { const keep = [TR, LF].map(B => ({B, n: Object.fromEntries(Object.keys(B).map(k => [k, B[k].length]))}));
-    const r = fn(); for(const {B, n} of keep) for(const k in n) B[k].length = n[k]; return r; };
+    const r = fn(); for(const {B, n} of keep){ if(B.pos.length > n.pos) GHOST[B === TR ? "TR" : "LF"] = true; for(const k in n) B[k].length = n[k]; } return r; };
   const tree = (sc, kind, x, y, z, rotY) => {
     if(TOPT !== "C") return treeA(sc, kind, x, y, z, rotY);
     const F = fieldOf(kind === "willow" ? "willow" : "tree", x, z);
@@ -1626,9 +1627,13 @@ function forestBuilder(P, night){
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking, alphaMap, alphaTest:.42});
       scene.add(mesh); out.push(mesh);
     };
-    if(TR.pos.length) barkMesh(TR, TREE_TEX.bark, TREE_TEX.barkN);
+    /* C: the shipped bark and leaf meshes are not built (their buffers were cut back), but building them spends seeded draws (a uuid is a draw) that every
+       later placement (rocks, creatures) has always counted on. Build them empty, spend the draws, and throw them away, so nothing after the trees moves. */
+    const ghost = (build, B) => { const g = {pos: [0, 0, 0], nor: [0, 1, 0], uv: [0, 0], col: [1, 1, 1], sw: [0], idx: [0, 0, 0]}; const n = out.length; build(g);
+      while(out.length > n){ const m = out.pop(); scene.remove(m); m.geometry.dispose(); m.material.dispose(); if(m.customDepthMaterial) m.customDepthMaterial.dispose(); } };
+    if(TR.pos.length) barkMesh(TR, TREE_TEX.bark, TREE_TEX.barkN); else if(GHOST.TR) ghost(g => barkMesh(g, TREE_TEX.bark, TREE_TEX.barkN));
     if(PT.pos.length) barkMesh(PT, TREE_TEX.palm, TREE_TEX.palmN);
-    if(LF.pos.length) leafMesh(LF, TREE_TEX.leaf, TREE_TEX.leafA, "realleaf");
+    if(LF.pos.length) leafMesh(LF, TREE_TEX.leaf, TREE_TEX.leafA, "realleaf"); else if(GHOST.LF) ghost(g => leafMesh(g, TREE_TEX.leaf, TREE_TEX.leafA, "realleaf"));
     if(FR.pos.length) leafMesh(FR, TREE_TEX.frond, TREE_TEX.frondA, "realfrond");
     if(out.length) (I.treeWinds || (I.treeWinds = [])).push(uni);
     DBG("real trees", TR.pos.length/3, "trunk verts", LF.pos.length/12, "leaf cards", FR.idx.length/6, "frond quads");
