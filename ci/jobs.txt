@@ -1,0 +1,7 @@
+node qa/treelineup.mjs stills C hub
+node qa/treelineup.mjs stills C green
+node qa/treelineup.mjs wind C green
+node qa/treelineup.mjs budget C hub
+node qa/treelineup.mjs budget C green
+node qa/treelineup.mjs console C all
+QX='qabush=1' node qa/treelineup.mjs stills C green
