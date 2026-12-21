@@ -1951,7 +1951,7 @@ function bakeGeoC(){
           const all = ni.concat(bidx.map(x => x + nb)); ng2.setIndex(new THREE.BufferAttribute(new Uint32Array(all), 1)); ng2.computeBoundingSphere(); l.branches = ng2; }
         const anchorsL = SK.anchors;
         const pos = [], nor = [], uv = [], col = [], aB = [], aW = [], aEx = [], idx = [];
-        const WTINT = QS.get('wtint') ? QS.get('wtint').split(',').map(Number) : [.80, .66, .44];
+        const WTINT = QS.get('wtint') ? QS.get('wtint').split(',').map(Number) : [.63, .58, .44];
         const V = new THREE.Vector3(), Dk = new THREE.Vector3(), O = new THREE.Vector3(), O0 = new THREE.Vector3(), P0 = new THREE.Vector3(), R = new THREE.Vector3(), P = new THREE.Vector3(), UPv = new THREE.Vector3(0, 1, 0), Nn = new THREE.Vector3();
         /* one hanging chain of willow-sprig cards from a point P0, falling to floorY. Card: WCW x WCL world units (the proportions the sprig was drawn in, so its
            leaves stay about 9:1), the sprig's base at the top of the chain, its tip hanging down. Overlap 38%. lean: sideways drift per unit of fall (outward +,
