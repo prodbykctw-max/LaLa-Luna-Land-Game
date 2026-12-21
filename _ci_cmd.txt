@@ -1,0 +1,1 @@
+echo ==NEW; node qa/instcheck.mjs green; echo ==OLD; QA_ROOT=$BASE node qa/instcheck.mjs green; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
