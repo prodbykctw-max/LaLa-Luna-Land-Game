@@ -1,0 +1,1 @@
+for i in hub green gr sanity town; do echo ==NO-instmoons $i; node qa/sanityperf_top.mjs $i --tag=no_instmoons --flags=instmoons=0; done
