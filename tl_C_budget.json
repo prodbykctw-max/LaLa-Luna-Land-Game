@@ -1,0 +1,56 @@
+{
+ "opt": "C",
+ "island": "town",
+ "rows": [
+  {
+   "view": "desktop",
+   "mainPass": {
+    "calls": 403,
+    "tris": 1333205,
+    "samples": 1,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "withShadowPass": {
+    "calls": 584,
+    "tris": 1902073,
+    "samples": 1,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "shadowOnly": {
+    "calls": 181,
+    "tris": 568868
+   },
+   "curKey": "town",
+   "instMeshesVisible": 24,
+   "mobileFlag": false,
+   "errors": []
+  },
+  {
+   "view": "phone",
+   "mainPass": {
+    "calls": 257,
+    "tris": 1022178,
+    "samples": 4,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "withShadowPass": {
+    "calls": 417,
+    "tris": 1491825,
+    "samples": 4,
+    "otherSceneRenders": 0,
+    "otherTris": 0
+   },
+   "shadowOnly": {
+    "calls": 160,
+    "tris": 469647
+   },
+   "curKey": "town",
+   "instMeshesVisible": 24,
+   "mobileFlag": true,
+   "errors": []
+  }
+ ]
+}
