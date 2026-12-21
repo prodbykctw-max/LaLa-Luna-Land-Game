@@ -1,0 +1,160 @@
+{
+ "video": false,
+ "tag": "defc",
+ "clockSteps": {
+  "hub": [
+   17,
+   17,
+   16,
+   17,
+   17,
+   16
+  ],
+  "green": [
+   16,
+   17,
+   17,
+   16,
+   17,
+   17
+  ]
+ },
+ "errors": {
+  "hub": [],
+  "green": []
+ },
+ "shots": {
+  "hub": [
+   "spawn",
+   "moon0",
+   "moon1",
+   "moon2",
+   "moonwide0",
+   "moonwide1",
+   "bfly0",
+   "bfly1"
+  ],
+  "green": [
+   "spawn",
+   "moon0",
+   "moon1",
+   "moon2",
+   "moonwide0",
+   "moonwide1",
+   "carrot0",
+   "carrot1",
+   "carrot2",
+   "bfly0",
+   "bfly1",
+   "pen",
+   "desk",
+   "pickup"
+  ]
+ },
+ "seedState": {
+  "hub": {
+   "fc": 149,
+   "npcs": [
+    [
+     "Moss",
+     24,
+     192,
+     "idle",
+     1.6
+    ],
+    [
+     "Pip",
+     -62.57,
+     -34.04,
+     "walk",
+     -0.01
+    ]
+   ]
+  },
+  "green": {
+   "fc": 242,
+   "npcs": [
+    [
+     "Wren",
+     -38.4,
+     132.55,
+     "walk",
+     -0.01
+    ],
+    [
+     "Juno",
+     57.37,
+     82.55,
+     "idle",
+     1.76
+    ],
+    [
+     "Marisol",
+     -7,
+     256,
+     "idle",
+     0.48
+    ],
+    [
+     "Dee",
+     -106,
+     -64,
+     "idle",
+     0.3
+    ],
+    [
+     "Theo",
+     81.26,
+     -144.05,
+     "walk",
+     -0.01
+    ],
+    [
+     "Nan",
+     36.18,
+     23.8,
+     "walk",
+     -0.01
+    ],
+    [
+     "Ollie the postman",
+     0,
+     248,
+     "idle",
+     0.07
+    ]
+   ]
+  }
+ },
+ "poses": {
+  "hub": [
+   "spawn@",
+   "moon0@15,-86",
+   "moon1@-47,54",
+   "moon2@-30,47",
+   "moonwide0@20,-46",
+   "moonwide1@-42,-30",
+   "bfly0@2,13",
+   "bfly1@-16,23"
+  ],
+  "green": [
+   "spawn@",
+   "moon0@60,42",
+   "moon1@26,-147",
+   "moon2@49,-30",
+   "moonwide0@1,47",
+   "moonwide1@-71,-87",
+   "carrot0@24,25",
+   "carrot1@2,53",
+   "carrot2@37,49",
+   "bfly0@2,13",
+   "bfly1@-16,23",
+   "pen@-78,120",
+   "desk@-17,723",
+   "pickup@22,28"
+  ]
+ },
+ "simFrames": {
+  "green": 120
+ }
+}
