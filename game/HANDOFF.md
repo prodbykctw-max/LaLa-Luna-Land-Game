@@ -2269,6 +2269,85 @@ Pitfall: `?go=<island>` stays on the hub for islands not built at startup; the Q
 | vcheck, vmat, vaudit | errors 0, identical counts | identical |
 Two things the regression found and this branch fixed: (1) vgeo read each merged `basicBatch` (a union of many small meshes the audit used to skip one by one) as a floating object: it now skips `basicBatch`; (2) determinism read Lala's shadow copy, which attaches when assets/lala-shadow.idx arrives, as a layout difference between loads (hub and gr DIFFERed 2 of 3): it now skips `shadowProxy`. Neither is a game change. The warm pre-pass also logged "KHR_parallel_shader_compile extension not supported" on SwiftShader (3 console warnings instead of 2): it now only runs where the extension exists.
 
+## Draw-call pass (branch `instancing`, merged with main build `2026-11-25a`; BUILD not bumped)
+
+Why: Melvin reported the whole game lagging and approved cutting draw calls by drawing identical copies together, with NO visible change. Everything below is SwiftShader on the QA farm (farm jobs `proof1` and `flags1`, head a56eadd, base = main at 2026-11-25a via `QA_ROOT=$BASE`): call, triangle, pixel and regression results transfer to a real GPU, milliseconds do not. A real-GPU frame-time check on Melvin's laptop is still UNMEASURED.
+
+### The cuts (each default ON, `=0` restores the old way)
+| Cut | Switch | What it does |
+|---|---|---|
+| Far stand-in skip | `?farskip=0` | the far-prop cull swaps a prop's geometry for an EMPTY stand-in, but r187 still submits it (a count-0 drawElements plus state set-up, counted as a draw call). The stand-in's bounding sphere now sits outside every frustum, so three drops the object before submitting, in the main pass and the sun's shadow pass. Needs `?farcull` on (default) |
+| Flat sheets drawn once | `?singlepass=0` | transparent DoubleSide flat sheets get `forceSinglePass`. NOTE main's PR #15 `flatSinglePass` (build end, measures bounding box) ships the same idea under the SAME flag; this branch's `singlePassSheets` (planar + one-facing check, runs after the instancing stand-ins exist, ~line 14940) skips anything already flagged, so the two compose and one `?singlepass=0` turns both off |
+| Moons instanced | `?instmoons=0` | two InstancedMesh draws per island (spheres, ground rings). The moon Mesh objects stay in the scene on layer 31 (never rendered) and remain what the game moves, hides, picks up and ghosts; each frame the instance buffers copy their world matrices. Taken or far-swapped moons are zero-scaled |
+| Gate fence instanced | `?instgate=0` | Town's 20 posts + 19 rails: 2 instanced draws (proxy meshes on layer 31, matrices copied per frame; sunk or hidden posts follow) |
+| Contact-shadow decals instanced | `?instdecal=0` | every character/creature ground-shadow plane is one InstancedMesh per island; per-decal opacity (lift fade, mount fade) goes in as an instanced attribute `aOp` |
+| Model parts merged per material | `?partmerge=0` | parts of one model sharing material/shadow flags/draw order are baked into one mesh in the model's own space (item models once, every Town house once). Merged geometry keeps the union of the parts' loose boxes so `Box3.setFromObject` sizes a pickup as before (the pen read ~15% larger without it). Transparent, skinned, instanced, multi-material, hidden and parented meshes are left alone. Butterfly bodies are merged too |
+| Seeded stream kept | (none) | the cuts build on a private random stream and burn the UUID draws a smaller clone no longer takes, so the seeded island stream (positions of everything placed afterwards) is unchanged (qa/moonpos) |
+
+All-old URL for these six: `?farskip=0&singlepass=0&instmoons=0&instgate=0&instdecal=0&partmerge=0`.
+
+### Before / after (qa/sanityperf_top at the settled spawn view, farm `proof1` lines 1-5; OLD = main 2026-11-25a)
+| island | main calls | main tris | shadow calls | shadow tris |
+|---|---|---|---|---|
+| hub | 242 -> 129 | 748,979 -> 749,287 | 46 -> 46 | 202,426 -> 202,426 |
+| green | 678 -> 231 | 1,109,199 -> 1,121,271 | 130 -> 55 | 316,787 -> 316,771 |
+| gr | 331 -> 189 | 995,600 -> 987,358 | 76 -> 74 | 309,541 -> 336,668 |
+| sanity | 593 -> 397 | 1,368,004 -> 1,388,950 | 70 -> 65 | 265,143 -> 263,979 |
+| town | 857 -> 394 | 1,130,628 -> 1,135,880 | 201 -> 146 | 439,670 -> 448,809 |
+
+qa/framebudget spawn (renderer.info, main + shadow): hub 289 -> 170 calls, green 838 -> 316, gr 431 -> 292, sanity 653 -> 458, town 1290 -> 610. Triangles at spawn: hub 1,195,717 both; green 1,761,366 -> 1,773,422; gr 1,525,952 -> 1,560,818; sanity 1,917,053 -> 1,934,679; town 2,152,188 -> 2,162,069. Programs (qa top): hub 134 -> 137, green 151 -> 154, gr 213 -> 220, sanity 240 -> 247, town 200 -> 202.
+
+Per cut, main-pass calls with ONLY that cut switched off (full NEW in the first row; `flags1`):
+| | hub | green | gr | sanity | town |
+|---|---|---|---|---|---|
+| all cuts ON | 129 | 231 | 189 | 397 | 394 |
+| `farskip=0` | 182 | 526 | 246 | 475 | 500 |
+| `singlepass=0` | 145 | 243 | 198 | 402 | 456 |
+| `instmoons=0` | 172 | 264 | 241 | 435 | 432 |
+| `instgate=0` | 129 | 231 | 190 | 399 | 427 |
+| `instdecal=0` | 145 | 255 | 219 | 411 | 433 |
+| `partmerge=0` | 129 | 231 | 192 | 398 | 624 |
+Largest: farskip on Green (295 calls: the empty stand-ins), partmerge on Town (230), singlepass on Town (62, on top of main's own).
+
+### Caveats (read before trusting the triangle column)
+- Triangles go UP 0.1-1.9% on main pass (shadow +9% on gr). That is the counter, not extra work on screen: an InstancedMesh counts every instance, including zero-scale ones (taken or far moons, hidden decals), whereas the old far-swapped moon drew an empty range. Zero-scale triangles are degenerate and cost vertex work only; on gr/town the moon spheres cast into the sun's shadow pass, which is where the +27k / +9k shadow triangles come from (`instmoons=0` gives gr shadow 308,390). If a real GPU says it matters, compact the instance count to the near moons.
+- +3 to +7 shader programs per island (instanced variants): a little more warm-pass compile work.
+- qa/vmat `basicBig` reads +2 (+3 sanity) per island; the likely cause is the instanced moon-ring and decal MeshBasic meshes. Not verified.
+- qa/itemcheck `size` x/z differ slightly from main on spinning pickups (y identical); that is spin phase. The pose-independent check is qa/instcheck (root-local box and centroid: equal).
+- `qa/sanityperf_diff.mjs` needs `sharp`, which the farm runner does not have: farm lines that ended with the diff show rc=1 but the captures are all there. Diff them on the session box (`AB_DIR=<farm line dir> node qa/sanityperf_diff.mjs old new <island>`).
+
+### Pixel proof (qa/sanityperf_ab, controlled clock, 15 frames per island; tags old = main A, old2 = main B, new, new2; mean abs diff 0-255; farm `proof1` lines 6-10)
+| island | main A-B (floor) | new A-B | old-new | old-new2 | old2-new | old2-new2 |
+|---|---|---|---|---|---|---|
+| hub | 0.427 | 0.555 | 0.530 | 0.411 | 0.571 | 0.386 |
+| green | 0.566 | 0.581 | 0.486 | 0.511 | 0.600 | 0.497 |
+| gr | 0.671 | 0.571 | 0.691 | 0.691 | 0.534 | 0.488 |
+| sanity | 0.371 | 0.424 | 0.443 | 0.379 | 0.315 | 0.444 |
+| town | 2.369 | 1.560 | 1.740 | 1.959 | 2.027 | 2.283 |
+Every NEW-vs-main pair sits inside the spread of the floors (main-main and new-new) on all five; gr's old-new pairs (0.691) are 0.02 above main-main (0.671) but old2-new is 0.534, so main run A is the noisy one. Town's floor is the wandering crowd, as before. Pose A/B on the touched objects (qa/instab: moons near/far, carrots, houses from four sides, butterflies, pickups; old, old2, new): hub floor 0.752 / new 0.568, green 0.909 / 0.877, gr 0.707 / 0.682, sanity 0.213 / 0.227, town 0.922 / 1.019 (worst frame 2.335 vs floor worst 2.374). On town the frames above the floor are the postman's horse and flamingos drifting (checked on house0_1: the difference image is the moving actors only); house3_1 differs by 0.5 mean with 7 pixels over 8, house poses 0.3-0.75 with 0.15-0.29% of pixels over 8. Not a proven zero on Town houses: no new-new floor was run for that sequence.
+
+### Behaviour proof
+- qa/instcheck (farm lines 11-15, NEW and OLD): 0 findings, 0 errors on all five; `state` (moon taken: delta 1, invisible, ghost appears and is gone, instance zeroed, restored) EQUAL between NEW and main; decals mismatch 0 (hub 17, green 35, gr 31, sanity 17, town 77 proxies; green 9 far-swapped all zeroed), hidden parent not drawn; Town gate 121 instances: sunk, hidden-zero, restored all true.
+- qa/questpath (NEW vs main): hub/green/sanity/town/moon identical; gr identical except the ability pickup's y (8 vs 8.1, the pickup bobs); every target found and every replay ok, all moons reachable (hub 23, green 35 incl. 5 by glide, gr 28, sanity 33, town 28, moon 23), pageErrors 0.
+- qa/itemcheck: all items present (27 each side). qa/worldcheck: identical (town 1 finding both sides: flamingos play a clip but not a walk, 6 vs 7 listed). qa/gatepath: same four papers need the item both sides. qa/keepwalk OK both (78 s vs 84 s). qa/reach: identical (58 OK, one OK_OTHER_NPC_CLOSER on town on both).
+
+### Full regression (farm `proof1`, one suite per line, NEW then main; traversal one island per line)
+| suite | NEW | main |
+|---|---|---|
+| syntax | ok | ok |
+| determinism | hub, green, gr MATCH; sanity, town DIFFER | hub, green MATCH; gr, sanity, town DIFFER (the seeded-run flake documented above) |
+| codehealth | ran | ran |
+| console_load | 0 errors, 2 warnings, 0 failed, 0 http>=400, all five | same |
+| assets | 104 / 114 / 132 / 146 / 268 requests; 25.37 / 31.60 / 41.08 / 35.97 / 63.44 MB | same requests; 25.35 / 31.58 / 41.06 / 35.96 / 63.42 MB (+0.02 MB: index.html) |
+| reach, camera | identical (camera pops hub 2, gr 1 on NEW vs hub 2, gr 0 on main: A-from-rest, run noise) | |
+| mobile | 0 overlaps / 0 off-screen / 0 small, both orientations, all islands | same |
+| float, scale | the same single floating character per island (Ollie the postman) | same |
+| overhead | ran, map identical | ran |
+| vgeo | floating 0 everywhere, buried hub 1 / gr 2 / town 1 | same |
+| vcheck, vaudit | errors 0 on all five | same |
+| vmat | counts equal except basicBig +2/+2/+2/+3/+2 (caveat above) | |
+| traversal hub / green / gr / sanity / town | traps 0, pockets 0, stalls 0, buried 0; camHits 47008 / 36204 / 40344 / 27084 / 31076 | identical, including camHits |
+
 ### 4.57 — Town crowd: far LOD swaps fade over 0.25 s instead of popping (build `2026-11-22a`)
 **Shipped 2026-11-22, approved by Melvin after the NOW|NEW clip ("Use NEW (blend)", then "Proceed with crowd fade").**
 - What: when a fan crosses the rig <-> proxy distance (far out > 46 u, back near < 44 u) or the ink-outline
