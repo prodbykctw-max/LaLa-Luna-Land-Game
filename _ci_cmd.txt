@@ -1,0 +1,1 @@
+echo ==NEW gatepath; node qa/gatepath.mjs; echo rc=$?; echo ==OLD gatepath; QA_ROOT=$BASE node qa/gatepath.mjs; echo rc=$?; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
