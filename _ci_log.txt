@@ -1,0 +1,977 @@
+==NEW fb
+[budget] hub: spawn 1321678 tris/214 calls | Luna's Keep 1353718 tris/212 calls | South Dock 1326928 tris/205 calls | top: inst:MeshStandardMaterial-merged:BufferGeometry=335815, MeshStandardMaterial:BufferGeometry=272250, skinned:MeshPhysicalMaterial:BufferGeometry=149752
+[budget] green: spawn 2597920 tris/403 calls | Horse Hill 2671651 tris/458 calls | The High Rock 1451581 tris/184 calls | The Ruins 1479104 tris/231 calls | top: inst:MeshStandardMaterial-merged:BufferGeometry=550917, MeshStandardMaterial:BufferGeometry=397717, inst:MeshStandardMaterial:BufferGeometry=304293
+[budget] gr: spawn 1532536 tris/306 calls | The Caldera 1532536 tris/306 calls | Bone Ledge 1235598 tris/155 calls | The Bone Yard 1375448 tris/223 calls | top: MeshStandardMaterial:BufferGeometry=361299, inst:MeshStandardMaterial-merged:BufferGeometry=276984, skinned:MeshPhysicalMaterial:BufferGeometry=200907
+[budget] sanity: spawn 2306663 tris/537 calls | Lighthouse Rock 1445168 tris/327 calls | The Sea Stack 1007042 tris/150 calls | The Shallows 965006 tris/113 calls | top: MeshStandardMaterial:BufferGeometry=372815, inst:MeshStandardMaterial-merged:BufferGeometry=228506, skinned:MeshPhysicalMaterial:BufferGeometry=153562
+[budget] town: spawn 2186734 tris/648 calls | The Square 1905013 tris/626 calls | The Point 1445940 tris/171 calls | The Beach 1473745 tris/178 calls | top: skinned:MeshStandardMaterial:BufferGeometry=634993, MeshStandardMaterial:BufferGeometry=482532, inst:MeshStandardMaterial-merged:BufferGeometry=250111
+{
+ "hub": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1321678,
+    "calls": 214
+   },
+   {
+    "spot": "Luna's Keep",
+    "tris": 1353718,
+    "calls": 212
+   },
+   {
+    "spot": "South Dock",
+    "tris": 1326928,
+    "calls": 205
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1199410,
+   "meshes": 580,
+   "uniqueMaterials": 405,
+   "uniqueGeometries": 483,
+   "lights": 9,
+   "shadowCasters": 228,
+   "skinnedTris": 244151,
+   "top": [
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 335815,
+     "meshes": 33
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 272250,
+     "meshes": 56
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 103330,
+     "meshes": 14
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 97066,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 94399,
+     "meshes": 24
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 56200,
+     "meshes": 2
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 11394,
+     "meshes": 54
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 7084,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 3564,
+     "meshes": 79
+    },
+    {
+     "key": "MeshStandardMaterial:ExtrudeGeometry",
+     "tris": 3076,
+     "meshes": 3
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "green": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 2597920,
+    "calls": 403
+   },
+   {
+    "spot": "Horse Hill",
+    "tris": 2671651,
+    "calls": 458
+   },
+   {
+    "spot": "The High Rock",
+    "tris": 1451581,
+    "calls": 184
+   },
+   {
+    "spot": "The Ruins",
+    "tris": 1479104,
+    "calls": 231
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 2003070,
+   "meshes": 927,
+   "uniqueMaterials": 616,
+   "uniqueGeometries": 830,
+   "lights": 9,
+   "shadowCasters": 446,
+   "skinnedTris": 310819,
+   "top": [
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 550917,
+     "meshes": 43
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 397717,
+     "meshes": 90
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 304293,
+     "meshes": 24
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 200856,
+     "meshes": 6
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 140602,
+     "meshes": 20
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 120006,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 16778,
+     "meshes": 81
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 16395,
+     "meshes": 10
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 10780,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 7404,
+     "meshes": 110
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "gr": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1532536,
+    "calls": 306
+   },
+   {
+    "spot": "The Caldera",
+    "tris": 1532536,
+    "calls": 306
+   },
+   {
+    "spot": "Bone Ledge",
+    "tris": 1235598,
+    "calls": 155
+   },
+   {
+    "spot": "The Bone Yard",
+    "tris": 1375448,
+    "calls": 223
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1412422,
+   "meshes": 798,
+   "uniqueMaterials": 607,
+   "uniqueGeometries": 653,
+   "lights": 10,
+   "shadowCasters": 429,
+   "skinnedTris": 381653,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 361299,
+     "meshes": 78
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 276984,
+     "meshes": 25
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 200907,
+     "meshes": 16
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 169031,
+     "meshes": 23
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 157408,
+     "meshes": 6
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 122224,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 23082,
+     "meshes": 119
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 4272,
+     "meshes": 5
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 4240,
+     "meshes": 161
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "sanity": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 2306663,
+    "calls": 537
+   },
+   {
+    "spot": "Lighthouse Rock",
+    "tris": 1445168,
+    "calls": 327
+   },
+   {
+    "spot": "The Sea Stack",
+    "tris": 1007042,
+    "calls": 150
+   },
+   {
+    "spot": "The Shallows",
+    "tris": 965006,
+    "calls": 113
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1250069,
+   "meshes": 867,
+   "uniqueMaterials": 585,
+   "uniqueGeometries": 776,
+   "lights": 12,
+   "shadowCasters": 461,
+   "skinnedTris": 244048,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 372815,
+     "meshes": 77
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 228506,
+     "meshes": 16
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 153562,
+     "meshes": 11
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 134608,
+     "meshes": 6
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 87207,
+     "meshes": 34
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 86056,
+     "meshes": 14
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 61798,
+     "meshes": 3
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 20762,
+     "meshes": 116
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 10164,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:LatheGeometry",
+     "tris": 10088,
+     "meshes": 17
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 5196,
+     "meshes": 143
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "town": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 2186734,
+    "calls": 648
+   },
+   {
+    "spot": "The Square",
+    "tris": 1905013,
+    "calls": 626
+   },
+   {
+    "spot": "The Point",
+    "tris": 1445940,
+    "calls": 171
+   },
+   {
+    "spot": "The Beach",
+    "tris": 1473745,
+    "calls": 178
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1927321,
+   "meshes": 1290,
+   "uniqueMaterials": 984,
+   "uniqueGeometries": 1018,
+   "lights": 9,
+   "shadowCasters": 716,
+   "skinnedTris": 796460,
+   "top": [
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 634993,
+     "meshes": 96
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 482532,
+     "meshes": 182
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 250111,
+     "meshes": 23
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 161248,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 110540,
+     "meshes": 10
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 18182,
+     "meshes": 118
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 6528,
+     "meshes": 209
+    },
+    {
+     "key": "MeshStandardMaterial-merged:SphereGeometry",
+     "tris": 5460,
+     "meshes": 7
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+==OLD fb
+[budget] hub: spawn 1195717 tris/170 calls | Luna's Keep 1210187 tris/161 calls | South Dock 1174798 tris/144 calls | top: inst:MeshStandardMaterial-merged:BufferGeometry=272616, MeshStandardMaterial:BufferGeometry=270030, skinned:MeshPhysicalMaterial:BufferGeometry=149752
+[budget] green: spawn 1773422 tris/316 calls | Horse Hill 1848033 tris/377 calls | The High Rock 1697321 tris/162 calls | The Ruins 1752048 tris/229 calls | top: MeshStandardMaterial:BufferGeometry=397077, inst:MeshStandardMaterial-merged:BufferGeometry=282819, MeshStandardMaterial-merged:BufferGeometry=258802
+[budget] gr: spawn 1534562 tris/290 calls | The Caldera 1464424 tris/205 calls | Bone Ledge 1336441 tris/142 calls | The Bone Yard 1410281 tris/225 calls | top: MeshStandardMaterial:BufferGeometry=361011, inst:MeshStandardMaterial-merged:BufferGeometry=276315, skinned:MeshPhysicalMaterial:BufferGeometry=200907
+[budget] sanity: spawn 1934679 tris/458 calls | Lighthouse Rock 1191084 tris/279 calls | The Sea Stack 1051585 tris/100 calls | The Shallows 1063710 tris/92 calls | top: MeshStandardMaterial:BufferGeometry=371843, skinned:MeshPhysicalMaterial:BufferGeometry=153562, ShaderMaterial:BufferGeometry=134608
+[budget] town: spawn 2162069 tris/610 calls | The Square 1880334 tris/588 calls | The Point 1438072 tris/159 calls | The Beach 1442877 tris/162 calls | top: skinned:MeshStandardMaterial:BufferGeometry=635006, MeshStandardMaterial:BufferGeometry=472143, inst:MeshStandardMaterial-merged:BufferGeometry=248424
+{
+ "hub": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1195717,
+    "calls": 170
+   },
+   {
+    "spot": "Luna's Keep",
+    "tris": 1210187,
+    "calls": 161
+   },
+   {
+    "spot": "South Dock",
+    "tris": 1174798,
+    "calls": 144
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1138695,
+   "meshes": 556,
+   "uniqueMaterials": 403,
+   "uniqueGeometries": 456,
+   "lights": 9,
+   "shadowCasters": 204,
+   "skinnedTris": 244151,
+   "top": [
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 272616,
+     "meshes": 20
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 270030,
+     "meshes": 56
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 141826,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 97066,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 94399,
+     "meshes": 24
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 22408,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 11394,
+     "meshes": 54
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 7084,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 3564,
+     "meshes": 79
+    },
+    {
+     "key": "MeshStandardMaterial:ExtrudeGeometry",
+     "tris": 3076,
+     "meshes": 3
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "green": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1773422,
+    "calls": 316
+   },
+   {
+    "spot": "Horse Hill",
+    "tris": 1848033,
+    "calls": 377
+   },
+   {
+    "spot": "The High Rock",
+    "tris": 1697321,
+    "calls": 162
+   },
+   {
+    "spot": "The Ruins",
+    "tris": 1752048,
+    "calls": 229
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1591243,
+   "meshes": 884,
+   "uniqueMaterials": 615,
+   "uniqueGeometries": 787,
+   "lights": 9,
+   "shadowCasters": 403,
+   "skinnedTris": 310819,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 397077,
+     "meshes": 90
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 282819,
+     "meshes": 20
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 258802,
+     "meshes": 7
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 200856,
+     "meshes": 6
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 140602,
+     "meshes": 20
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "inst:MeshStandardMaterial:BufferGeometry",
+     "tris": 22408,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 16778,
+     "meshes": 81
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 16395,
+     "meshes": 10
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 10780,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 7404,
+     "meshes": 110
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "gr": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1534562,
+    "calls": 290
+   },
+   {
+    "spot": "The Caldera",
+    "tris": 1464424,
+    "calls": 205
+   },
+   {
+    "spot": "Bone Ledge",
+    "tris": 1336441,
+    "calls": 142
+   },
+   {
+    "spot": "The Bone Yard",
+    "tris": 1410281,
+    "calls": 225
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1410525,
+   "meshes": 790,
+   "uniqueMaterials": 607,
+   "uniqueGeometries": 651,
+   "lights": 10,
+   "shadowCasters": 421,
+   "skinnedTris": 381653,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 361011,
+     "meshes": 78
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 276315,
+     "meshes": 20
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 200907,
+     "meshes": 16
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 169031,
+     "meshes": 23
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 160740,
+     "meshes": 8
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 122224,
+     "meshes": 4
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 23082,
+     "meshes": 119
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 4240,
+     "meshes": 161
+    },
+    {
+     "key": "MeshStandardMaterial:ExtrudeGeometry",
+     "tris": 3644,
+     "meshes": 3
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "sanity": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 1934679,
+    "calls": 458
+   },
+   {
+    "spot": "Lighthouse Rock",
+    "tris": 1191084,
+    "calls": 279
+   },
+   {
+    "spot": "The Sea Stack",
+    "tris": 1051585,
+    "calls": 100
+   },
+   {
+    "spot": "The Shallows",
+    "tris": 1063710,
+    "calls": 92
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1125845,
+   "meshes": 842,
+   "uniqueMaterials": 586,
+   "uniqueGeometries": 751,
+   "lights": 12,
+   "shadowCasters": 435,
+   "skinnedTris": 244048,
+   "top": [
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 371843,
+     "meshes": 77
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 153562,
+     "meshes": 11
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 134608,
+     "meshes": 6
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 127440,
+     "meshes": 2
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 125608,
+     "meshes": 5
+    },
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 87207,
+     "meshes": 34
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 20762,
+     "meshes": 116
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 10164,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:LatheGeometry",
+     "tris": 10088,
+     "meshes": 17
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 5196,
+     "meshes": 143
+    },
+    {
+     "key": "MeshBasicMaterial:SphereGeometry",
+     "tris": 4516,
+     "meshes": 32
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ },
+ "town": {
+  "samples": [
+   {
+    "spot": "spawn",
+    "tris": 2162069,
+    "calls": 610
+   },
+   {
+    "spot": "The Square",
+    "tris": 1880334,
+    "calls": 588
+   },
+   {
+    "spot": "The Point",
+    "tris": 1438072,
+    "calls": 159
+   },
+   {
+    "spot": "The Beach",
+    "tris": 1442877,
+    "calls": 162
+   }
+  ],
+  "breakdown": {
+   "totalSceneTris": 1914094,
+   "meshes": 1273,
+   "uniqueMaterials": 970,
+   "uniqueGeometries": 1001,
+   "lights": 9,
+   "shadowCasters": 699,
+   "skinnedTris": 796473,
+   "top": [
+    {
+     "key": "skinned:MeshStandardMaterial:BufferGeometry",
+     "tris": 635006,
+     "meshes": 96
+    },
+    {
+     "key": "MeshStandardMaterial:BufferGeometry",
+     "tris": 472143,
+     "meshes": 171
+    },
+    {
+     "key": "inst:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 248424,
+     "meshes": 20
+    },
+    {
+     "key": "ShaderMaterial:BufferGeometry",
+     "tris": 161248,
+     "meshes": 4
+    },
+    {
+     "key": "skinned:MeshPhysicalMaterial:BufferGeometry",
+     "tris": 149752,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 112892,
+     "meshes": 11
+    },
+    {
+     "key": "ShaderMaterial:PlaneGeometry",
+     "tris": 51200,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:SphereGeometry",
+     "tris": 18182,
+     "meshes": 118
+    },
+    {
+     "key": "skinned:MeshStandardMaterial-merged:BufferGeometry",
+     "tris": 11715,
+     "meshes": 2
+    },
+    {
+     "key": "inst:MeshStandardMaterial:SphereGeometry",
+     "tris": 8624,
+     "meshes": 1
+    },
+    {
+     "key": "MeshStandardMaterial:CylinderGeometry",
+     "tris": 6528,
+     "meshes": 209
+    },
+    {
+     "key": "MeshStandardMaterial-merged:SphereGeometry",
+     "tris": 5460,
+     "meshes": 7
+    }
+   ],
+   "shadowMap": true,
+   "pixelRatio": 1
+  }
+ }
+}
+rc=0
