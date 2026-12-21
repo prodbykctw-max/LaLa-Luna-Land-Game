@@ -2018,6 +2018,7 @@ function treeField(variants, tag){
     const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), Sv = new THREE.Vector3(), P = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), PM = new THREE.Matrix4(), FR = new THREE.Frustum(), SP = new THREE.Sphere();
     for(const g of groups) g.own.forEach(it => { Q.setFromAxisAngle(UP, it.ry); it.m = new THREE.Matrix4().compose(P.set(it.x, it.y, it.z), Q, Sv.set(it.sc, it.sc, it.sc)); });
     const update = cam => {
+      if(I._treeBaking) return;      /* the sky-light bake has every instance on show (see bakeOn below) */
       if(window.__NOTREES){ for(const g of groups) for(const l of g.lv) for(const m of l) m.visible = false; return; }   /* QA: a frame without the trees, to measure their screen area */
       PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR.setFromProjectionMatrix(PM);
       const cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
@@ -2033,6 +2034,13 @@ function treeField(variants, tag){
             m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } } }
     };
     (I.cItems || (I.cItems = {}))[tag] = items;      /* QA: where the instances stand */
+    /* SKY LIGHT: the bake finds its occluders among visible meshes at the moment it starts, and these meshes are hidden / thinned per frame by `update`, so
+       they would never be found and trees would cast no open-sky shade. While a bake runs, every instance of the near level is put on show on the bake's own
+       layer only (the game's camera does not draw them), and put back when it ends. */
+    const bakeOn = () => { I._treeBaking = true; for(const g of groups) g.lv.forEach((ms, l) => ms.forEach(m => { const ud = m.userData; if(!ud.bk) ud.bk = {v: m.visible, c: m.count, mask: m.layers.mask};
+      if(l === 0){ m.count = g.own.length; for(let i = 0; i < g.own.length; i++) m.setMatrixAt(i, g.own[i].m); m.instanceMatrix.needsUpdate = true; m.visible = true; m.layers.set(SL_OCC); } else m.visible = false; })); };
+    const bakeOff = () => { for(const g of groups) g.lv.forEach(ms => ms.forEach(m => { const b = m.userData.bk; if(!b) return; m.visible = b.v; m.count = b.c; m.layers.mask = b.mask; delete m.userData.bk; })); I._treeBaking = false; };
+    (I.treeBakes || (I.treeBakes = [])).push({on: bakeOn, off: bakeOff});
     (I.treeLods || (I.treeLods = [])).push(update);
     if(!(I.treeWinds || (I.treeWinds = [])).includes(TWIND)) I.treeWinds.push(TWIND);
     DBG("tree field", tag, items.length, "instances", groups.length, "variants");
@@ -10727,7 +10735,7 @@ function skyDepthDraw(scene, cam, layer, list, rt){
 }
 /* who occludes and who is ground. Mirrors mergeStatics' list of things that move or are taken: those are not scenery. */
 function skyCollect(I){
-  const scene = I.scene; scene.updateMatrixWorld(true);
+  const scene = I.scene; (I.treeBakes || []).forEach(b => b.on()); scene.updateMatrixWorld(true);
   (I._skyOcc || []).forEach(o => { o.layers.disable(SL_OCC); o.layers.disable(SL_GND); });
   const skip = new Set([I.pickup, I.letterMesh, I.letterBeam, I.boat, I.door, I.W && I.W.group, I.sea, I.seaBed, I.moon, I.rain, I.bow, I.beam && I.beam.target, I.sky && I.sky.mesh,
                         I.quest && I.quest.horse].filter(Boolean));
@@ -10902,7 +10910,7 @@ function* skyBakeSteps(I){
   }catch(e){ DBG("SKYBAKE failed", key, e && e.message, e && e.stack && e.stack.split("\n")[1]); }
   finally{
     [groundRT, accA, accB, finalRT].forEach(t => t && t.dispose());
-    I.skyBusy = false;
+    I.skyBusy = false; (I.treeBakes || []).forEach(b => b.off());
   }
 }
 /* Drive a bake from the frame loop for an island that is already built (late models, the debounce below). Resolves when done. */
