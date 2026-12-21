@@ -1,0 +1,72 @@
+==NEW keepwalk
+{
+ "ok": true,
+ "t": 119.64099999999998,
+ "st": {
+  "popped": 24,
+  "finaleDone": true,
+  "bookRead": true,
+  "fin": true,
+  "mode": "island",
+  "cur": "moon",
+  "kwActive": false
+ },
+ "log": [
+  [
+   0,
+   "book",
+   0
+  ],
+  [
+   30,
+   "bubbles",
+   19
+  ],
+  [
+   60,
+   "sail",
+   24
+  ],
+  [
+   120,
+   "sail",
+   24
+  ]
+ ]
+}
+[keepwalk] OK in 120 s
+rc=0
+==OLD keepwalk
+{
+ "ok": true,
+ "t": 90.54020000000001,
+ "st": {
+  "popped": 24,
+  "finaleDone": true,
+  "bookRead": true,
+  "fin": true,
+  "mode": "island",
+  "cur": "moon",
+  "kwActive": false
+ },
+ "log": [
+  [
+   0,
+   "book",
+   0
+  ],
+  [
+   30,
+   "bubbles",
+   18
+  ],
+  [
+   90,
+   "sail",
+   24
+  ]
+ ]
+}
+[keepwalk] OK in 91 s
+rc=0
+rc=0
