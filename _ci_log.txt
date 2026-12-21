@@ -1,0 +1,517 @@
+[questpath] green 122598 ms  ability:OK pen:OK letter:OK desk:OK post:ok* secret:OK dock:OK note:OK note:OK note:OK
+[questpath] green moons 35: on foot 28, with a jump 29, by glide 5, unreachable 1
+{
+ "green": {
+  "island": "green",
+  "grid": 1.5,
+  "phases": [
+   {
+    "name": "no ability",
+    "stats": {
+     "walk": 135995,
+     "jumps": 31895,
+     "jumpHits": 0,
+     "glides": 0,
+     "glideHits": 0,
+     "rounds": 0
+    },
+    "seen": 135996
+   },
+   {
+    "name": "Her fans",
+    "stats": {
+     "walk": 137472,
+     "jumps": 32879,
+     "jumpHits": 0,
+     "glides": 55451,
+     "glideHits": 398,
+     "rounds": 1
+    },
+    "seen": 137871
+   }
+  ],
+  "targets": [
+   {
+    "kind": "ability",
+    "label": "Her fans",
+    "at": [
+     28,
+     5.1,
+     24
+    ],
+    "phase": "no ability",
+    "found": true,
+    "path": {
+     "nodes": 472,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      28,
+      23.5
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 84.2,
+     "end": {
+      "x": 24.5,
+      "y": 2.9,
+      "z": 27
+     },
+     "maxY": 3.3,
+     "got": {
+      "t": 84.2,
+      "at": {
+       "x": 24.5,
+       "y": 2.9,
+       "z": 27
+      },
+      "kind": "ability"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "469/471",
+     "wp": {
+      "x": 26.5,
+      "z": 25,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "pen",
+    "label": "The pen",
+    "at": [
+     -74.8,
+     5.5,
+     115.6
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 411,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -75.5,
+      115
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 73.9,
+     "end": {
+      "x": -78.6,
+      "y": 3.3,
+      "z": 118.1
+     },
+     "maxY": 3.3,
+     "got": {
+      "t": 73.9,
+      "at": {
+       "x": -78.6,
+       "y": 3.3,
+       "z": 118.1
+      },
+      "kind": "pen"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "409/410",
+     "wp": {
+      "x": -75.5,
+      "z": 115,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "letter",
+    "label": "The paper",
+    "at": [
+     88,
+     19.3,
+     -136
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 533,
+     "jumps": 0,
+     "glides": 1,
+     "from": [
+      88,
+      -135.5
+     ]
+    },
+    "reachableWithoutAbility": false,
+    "drive": {
+     "ok": true,
+     "t": 112,
+     "end": {
+      "x": 85.8,
+      "y": 17.7,
+      "z": -132.4
+     },
+     "maxY": 32.5,
+     "got": {
+      "t": 112,
+      "at": {
+       "x": 85.8,
+       "y": 17.7,
+       "z": -132.4
+      },
+      "kind": "letter"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "530/532",
+     "wp": {
+      "x": -104,
+      "z": -65,
+      "launch": true
+     }
+    }
+   },
+   {
+    "kind": "desk",
+    "label": "The writing desk",
+    "at": [
+     -10,
+     0.2,
+     723.2
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 8,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -11,
+      725.5
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 1.2,
+     "end": {
+      "x": -10,
+      "y": 0.2,
+      "z": 727.5
+     },
+     "maxY": 0.2,
+     "got": {
+      "t": 1.2,
+      "at": {
+       "x": -10,
+       "y": 0.2,
+       "z": 727.5
+      },
+      "kind": "desk"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "6/7",
+     "wp": {
+      "x": -11,
+      "z": 725.5,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "post",
+    "label": "Ollie the postman",
+    "at": [
+     0,
+     4.8,
+     248
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 322,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -0.5,
+      248.5
+     ]
+    },
+    "wander": {
+     "reachable": 537,
+     "total": 537,
+     "frac": 1
+    },
+    "drive": {
+     "skipped": "wandering NPC"
+    }
+   },
+   {
+    "kind": "secret",
+    "label": "The folded note",
+    "at": [
+     -108.8,
+     31.6,
+     -70.4
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 535,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -108.5,
+      -71
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 97.4,
+     "end": {
+      "x": -112.2,
+      "y": 28.9,
+      "z": -67.3
+     },
+     "maxY": 28.9,
+     "got": {
+      "t": 97.4,
+      "at": {
+       "x": -112.2,
+       "y": 28.9,
+       "z": -67.3
+      },
+      "kind": "secret"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "532/534",
+     "wp": {
+      "x": -110,
+      "z": -69.5,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "dock",
+    "label": "The boat",
+    "at": [
+     0,
+     0.8,
+     752.8
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 16,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -0.5,
+      752.5
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 2.1,
+     "end": {
+      "x": 7.3,
+      "y": -0.5,
+      "z": 746.4
+     },
+     "maxY": 0.1,
+     "got": {
+      "t": 2.1,
+      "at": {
+       "x": 7.3,
+       "y": -0.5,
+       "z": 746.4
+      },
+      "kind": "dock"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "11/15",
+     "wp": {
+      "x": 4,
+      "z": 748,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "note",
+    "label": "Note 1 (Under the arch)",
+    "at": [
+     44,
+     5.1,
+     64
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 445,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      44.5,
+      64
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 79.1,
+     "end": {
+      "x": 40.7,
+      "y": 2.7,
+      "z": 67.8
+     },
+     "maxY": 3.4,
+     "got": {
+      "t": 79.1,
+      "at": {
+       "x": 40.7,
+       "y": 2.7,
+       "z": 67.8
+      },
+      "kind": "note"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "442/444",
+     "wp": {
+      "x": 43,
+      "z": 65.5,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "note",
+    "label": "Note 2 (On Horse Hill)",
+    "at": [
+     -96,
+     30.8,
+     -64
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 530,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -96.5,
+      -63.5
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 96.3,
+     "end": {
+      "x": -99.6,
+      "y": 28.5,
+      "z": -60.4
+     },
+     "maxY": 28.5,
+     "got": {
+      "t": 96.3,
+      "at": {
+       "x": -99.6,
+       "y": 28.5,
+       "z": -60.4
+      },
+      "kind": "note"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "528/529",
+     "wp": {
+      "x": -96.5,
+      "z": -63.5,
+      "launch": false
+     }
+    }
+   },
+   {
+    "kind": "note",
+    "label": "Note 3 (By the stream)",
+    "at": [
+     -24,
+     4.2,
+     152
+    ],
+    "phase": "Her fans",
+    "found": true,
+    "path": {
+     "nodes": 386,
+     "jumps": 0,
+     "glides": 0,
+     "from": [
+      -24.5,
+      152.5
+     ]
+    },
+    "drive": {
+     "ok": true,
+     "t": 67,
+     "end": {
+      "x": -27.6,
+      "y": 0.8,
+      "z": 155.6
+     },
+     "maxY": 3.3,
+     "got": {
+      "t": 67,
+      "at": {
+       "x": -27.6,
+       "y": 0.8,
+       "z": 155.6
+      },
+      "kind": "note"
+     },
+     "jumps": 0,
+     "stuck": 0,
+     "k": "384/385",
+     "wp": {
+      "x": -24.5,
+      "z": 152.5,
+      "launch": false
+     }
+    }
+   }
+  ],
+  "cells": {
+   "n": 306051,
+   "valid": 137871
+  },
+  "spawn": {
+   "at": [
+    0,
+    729.8084799999815
+   ],
+   "valid": true,
+   "h": 0.060279857367277145
+  },
+  "moons": {
+   "total": 35,
+   "onFoot": 28,
+   "withJump": 29,
+   "unreachable": [
+    [
+     118,
+     12.6,
+     -107
+    ]
+   ],
+   "byGlide": 5
+  },
+  "ms": 122598,
+  "pageErrors": []
+ }
+}
+[questpath] 1 objective(s) FAIL
+rc=1
