@@ -295,7 +295,7 @@ body.sail #khint{display:block}
 @keyframes tkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 #tkBox.pop{animation:tkPop .3s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes tkPop{0%{transform:translateX(-50%) translateY(10px) scale(.985);opacity:.35}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
-#tkSkip{position:absolute;top:calc(9vh + 10px);right:14px;font:500 11px "DM Mono",monospace;letter-spacing:.01em;padding:9px 16px;border-radius:999px;
+#tkSkip{position:absolute;top:calc(9vh + 10px);right:14px;font:500 11px "DM Mono",monospace;letter-spacing:.01em;padding:9px 16px;border-radius:11px 8px 12px 7px;
   border:1px solid rgba(255,246,214,.55);background:rgba(18,16,28,.6);color:#FFF6D6;cursor:pointer;opacity:0;transition:opacity .4s}
 #talk.in #tkSkip{opacity:1}
 body.talking #stick,body.talking #cstick,body.talking #act,body.talking #jmp,body.talking #recenter,body.talking #khint,body.talking #prompt,
@@ -15067,7 +15067,7 @@ $("bEnd").onclick = () => { ovNone(); goIsland(ISL.hub); };
 const clock = {t:performance.now(), getDelta(){ const n = performance.now(), d = (n - this.t)/1000; this.t = n; return d; }}; let T = 0;   /* THREE.Clock is deprecated in r187 */
 let FRAMES = 0, fpsAcc = 0, fpsN = 0, fpsT0 = 0;
 /* ?fps=1 shows a live performance readout (frame rate, triangles, draw calls) */
-const FPS_EL = new URLSearchParams(location.search).get("fps") ? (() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:20;font:11px/1.4 'DM Mono',monospace;letter-spacing:.1em;color:#FFF6D6;background:rgba(18,16,28,.55);padding:4px 10px;border-radius:999px;pointer-events:none"; document.body.appendChild(d); return d; })() : null;
+const FPS_EL = new URLSearchParams(location.search).get("fps") ? (() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:20;font:11px/1.4 'DM Mono',monospace;letter-spacing:.02em;color:#FFF6D6;background:rgba(18,16,28,.55);padding:4px 10px;border-radius:11px 8px 12px 7px;pointer-events:none"; document.body.appendChild(d); return d; })() : null;
 if(FPS_EL) renderer.info.autoReset = false;
 function tick(){
   requestAnimationFrame(tick);
