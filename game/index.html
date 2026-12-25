@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'KCTW Hand';src:url(assets/kctw-hand.woff2) format('woff2');font-weight:100 900;unicode-range:U+2039,U+203A,U+2190,U+2191,U+2192,U+2193,U+2197,U+21BA,U+21BB,U+21C4,U+21C5,U+23F8,U+25A0,U+25B2,U+25B4,U+25B6,U+25B8,U+25BA,U+25BC,U+25BE,U+25C0,U+25C2,U+25C4,U+25C8,U+25CB,U+25CE,U+25CF,U+2605,U+2665,U+2699,U+26A0,U+2709,U+2713,U+2714,U+2715,U+2716,U+2717,U+2726,U+2736,U+27F2,U+27F3,U+27F6,U+27F7,U+2B06,U+2B07,U+E000,U+E001,U+E002,U+E003,U+E004,U+E005,U+E006,U+E007,U+E008,U+E009,U+E00A,U+E00B,U+E00C,U+E00D,U+E00E,U+E00F,U+E010,U+E011,U+E012,U+E013,U+E014,U+E015,U+E016,U+E017,U+E018,U+E019,U+E01A,U+E01B,U+E01C,U+E01D,U+E01E,U+E01F,U+E020,U+E021,U+E022,U+E023,U+E024,U+E025,U+E026,U+E027,U+E028,U+E029,U+E02A,U+E02B,U+E02C,U+E02D,U+E02E,U+E02F,U+E030,U+E031,U+E032,U+E033,U+E034,U+E035,U+E036,U+E037,U+E038,U+E039,U+E03A,U+E03B,U+E03C,U+E03D,U+E03E,U+E03F,U+E040,U+E041,U+E042,U+E043,U+E044,U+E045,U+E046,U+E047,U+E048,U+E049,U+E04A,U+E100,U+1F50A}
+
 :root{--night:#12101C;--moon:#FFF6D6;--bone:#F7F1E6;--coral:#F08A5D;
       --meadow:#6FBF92;--tide:#5C9FD4;--bruise:#9B84DC;--ink:#241E2E}
 /* ===================  NOTHING IN A GAME IS SELECTABLE TEXT  ===================
@@ -27,7 +29,7 @@
 *{margin:0;padding:0;box-sizing:border-box;
   -webkit-touch-callout:none;-webkit-user-select:none;-ms-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--night);overscroll-behavior:none}
-body{font-family:"DM Mono",ui-monospace,monospace;color:var(--bone);
+body{font-family:"KCTW Hand","DM Mono",ui-monospace,monospace;color:var(--bone);
      -webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;
      -webkit-touch-callout:none}
 canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -47,26 +49,26 @@ body.dark #grain{opacity:.16}
 #hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:18px 20px;
  display:flex;flex-direction:column;justify-content:space-between}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.lbl{font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.42}
-.place{font-family:"Instrument Serif",serif;font-style:italic;font-size:23px;color:var(--moon);margin-top:4px}
+.lbl{font-size:13px;letter-spacing:.01em;opacity:.42}
+.place{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:23px;color:var(--moon);margin-top:4px}
 #letters{display:flex;gap:6px;justify-content:flex-end}
 .glyph{width:26px;height:30px;display:grid;place-items:center;border-radius:3px;
- font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;
+ font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:19px;
  border:1px solid rgba(247,241,230,.2);color:rgba(247,241,230,.22);transition:background-color .4s,color .4s,border-color .4s,box-shadow .4s}
-.glyph.on{background:var(--moon);color:var(--ink);border-color:var(--moon);box-shadow:0 0 20px rgba(255,246,214,.45)}
-.sub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;margin-top:8px;text-align:right}
-#weather{font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.42;margin-top:6px}
+.glyph.on{background:var(--moon);color:var(--ink);border-color:var(--moon);box-shadow:none}
+.sub{font-size:13px;letter-spacing:.01em;opacity:.4;margin-top:8px;text-align:right}
+#weather{font-size:13px;letter-spacing:.01em;opacity:.42;margin-top:6px}
 .hide{display:none!important}
 #prompt{align-self:center;margin-bottom:120px;opacity:0;transition:opacity .25s;text-align:center}
 #prompt.on{opacity:1}
 /* Near something you can use, the only cue is the control itself lighting up: the Interact button on a
    phone, a small glowing E key on a computer. No star, no sparks, no caption. */
-#prompt .k{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;
+#prompt .k{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px 7px 10px 6px;
  font-size:14px;font-weight:700;color:#FFF6DC;border:1px solid rgba(255,232,170,.75);background:rgba(255,236,190,.12);
- text-shadow:0 0 8px rgba(255,220,150,.9)}
+ text-shadow:none}
 /* the glow pulses on its own layer (opacity only) so it never forces the blurred glass to repaint */
 #prompt .k::after,#act::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
- box-shadow:0 0 24px rgba(255,214,140,.85), inset 0 0 14px rgba(255,236,190,.28);opacity:0}
+ box-shadow:none;opacity:0}
 #prompt.on .k::after,#act.live::after{animation:cueGlow 1.8s ease-in-out infinite}
 body.touch #prompt{display:none}
 @keyframes cueGlow{0%,100%{opacity:.45}50%{opacity:1}}
@@ -74,7 +76,7 @@ body.touch #prompt{display:none}
 
 #stick{position:fixed;left:22px;bottom:30px;width:156px;height:156px;border-radius:50%;
  border:2px solid rgba(255,246,214,.55);background:rgba(18,16,28,.42);
- box-shadow:0 0 0 6px rgba(255,246,214,.08), inset 0 0 26px rgba(255,246,214,.08);
+ box-shadow:none;
  z-index:7;display:none;touch-action:none}
 #stick::before,#stick::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,246,214,.22)}
 #stick::before{width:2px;height:60%;margin:-30% 0 0 -1px}
@@ -90,24 +92,24 @@ body.touch #prompt{display:none}
    which the centring counts as part of the label, so every uppercase label sits half a space off.
    qa/uicenter.mjs measures all of this and fails past 1.5px. */
 .rbtn{position:fixed;right:26px;border-radius:50%;z-index:7;display:none;margin:0;padding:0;
- place-items:center;font-family:"DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;
+ place-items:center;font-family:"KCTW Hand","DM Mono",monospace;letter-spacing:.01em;
  transition:opacity .2s,color .2s,background-color .2s,border-color .2s,text-shadow .2s,box-shadow .2s,transform .2s;cursor:pointer}
-.rbtn > span,.rbtn > .albl{grid-area:1/1;text-indent:.16em}
-#act{bottom:150px;width:78px;height:78px;font-size:10px;position:fixed;
+.rbtn > span,.rbtn > .albl{grid-area:1/1;text-indent:0}
+#act{bottom:150px;width:78px;height:78px;font-size:12px;position:fixed;
  border:2px solid rgba(255,246,214,.55);background:rgba(18,16,28,.42);color:var(--moon);opacity:.45}
-#act.live{opacity:1;color:#FFF6DC;border-color:rgba(255,232,170,.9);text-shadow:0 0 8px rgba(255,220,150,.9)}
-#jmp{bottom:40px;width:96px;height:96px;font-size:11px;
+#act.live{opacity:1;color:#FFF6DC;border-color:rgba(255,232,170,.9);text-shadow:none}
+#jmp{bottom:40px;width:96px;height:96px;font-size:15px;
  border:2px solid rgba(111,191,146,.85);background:rgba(111,191,146,.28);color:var(--bone);opacity:1;
  box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #jmp:active{background:rgba(111,191,146,.6)}
 #cueLine{align-self:center;margin-bottom:10px;font:700 12px/1 "DM Mono",ui-monospace,monospace;
- letter-spacing:.22em;text-transform:uppercase;color:#DFF7E6;opacity:0;transition:opacity .18s;
- text-shadow:0 0 14px rgba(143,227,180,.9),0 1px 4px rgba(0,0,0,.7)}
+ letter-spacing:.01em;color:#DFF7E6;opacity:0;transition:opacity .18s;
+ text-shadow:0 1px 4px rgba(0,0,0,.7)}
 #cueLine.on{opacity:1}
-#questLine{margin-top:6px;font:600 11px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;
-  text-transform:uppercase;color:#FFE08A;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#questLine{margin-top:6px;font:600 11px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;
+  color:#FFE08A;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 #questLine:empty{display:none}
-#build{position:fixed;right:8px;bottom:4px;z-index:6;font:9px/1 "DM Mono",monospace;letter-spacing:.12em;opacity:.28;color:var(--bone);pointer-events:none}
+#build{position:fixed;right:8px;bottom:4px;z-index:6;font:9px/1 "DM Mono",monospace;letter-spacing:.01em;opacity:.28;color:var(--bone);pointer-events:none}
 #cstick{position:fixed;width:156px;height:156px;border-radius:50%;border:2px solid rgba(255,246,214,.35);background:rgba(18,16,28,.28);
  z-index:7;display:none;touch-action:none;pointer-events:none}
 #cstick.on{display:block}
@@ -120,34 +122,34 @@ body.touch #prompt{display:none}
 body.walk.touch .rbtn{display:grid} body.walk.touch #stick{display:block}
 body.desktop #recenter{display:none}
 .topbtn{position:fixed;top:16px;z-index:7;background:none;border:1px solid rgba(247,241,230,.22);
- color:var(--bone);opacity:.5;border-radius:999px;padding:7px 14px;font-size:9px;letter-spacing:.2em;margin:0;
- text-transform:uppercase;font-family:"DM Mono",monospace;cursor:pointer;display:none}
+ color:var(--bone);opacity:.85;border-radius:12px 9px 13px 8px;padding:7px 12px;font-size:12px;letter-spacing:.01em;margin:0;
+ font-family:"KCTW Hand","DM Mono",monospace;cursor:pointer;display:none}
 #mute{left:50%;transform:translateX(calc(-100% - 5px))}
 #secretsBtn{left:50%;transform:translateX(5px)}
 #travelBtn{left:50%;transform:translateX(92px)}
 body.walk .topbtn{display:block}
 /* liquid-glass surfaces: frosted blur, refracted rim highlight, soft inner glow */
-.glass{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
- border:1px solid rgba(255,255,255,.35);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 18px rgba(255,255,255,.08), 0 8px 28px rgba(10,8,20,.28)}
-#stick,#act,.topbtn,.pick{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
- border:1px solid rgba(255,255,255,.38);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 18px rgba(255,255,255,.08), 0 8px 28px rgba(10,8,20,.28)}
-#jmp{background:linear-gradient(135deg,rgba(111,191,146,.55),rgba(111,191,146,.22) 50%,rgba(140,220,170,.45));
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(220,255,235,.6);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 18px rgba(255,255,255,.12), 0 8px 28px rgba(10,8,20,.3)}
-#nub{background:linear-gradient(160deg,rgba(255,250,236,.85),rgba(255,246,214,.5));border:1px solid rgba(255,255,255,.9);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 18px rgba(0,0,0,.35)}
-#prompt .k{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.45);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.glass{background:#1D1930;
+ 
+ border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
+#stick,#act,.topbtn,.pick{background:rgba(24,20,38,.78);
+ 
+ border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
+#jmp{background:rgba(74,140,104,.92);
+ border:1px solid rgba(220,255,235,.6);
+ box-shadow:none}
+#nub{background:rgba(255,246,214,.82);border:1px solid rgba(255,255,255,.9);
+ box-shadow:none}
+#prompt .k{background:rgba(255,255,255,.14);border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
 .ov{background:rgba(18,16,28,.72)}
-.ov .card{padding:34px 36px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09));
- -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.28);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 30px rgba(255,255,255,.05), 0 20px 60px rgba(10,8,20,.45)}
-.pick{border-radius:14px}
-.glyph.on{box-shadow:0 0 20px rgba(255,246,214,.45), inset 0 1px 0 rgba(255,255,255,.9)}
+.ov .card{padding:34px 36px;border-radius:24px 18px 25px 15px;background:#1D1930;
+ border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
+.pick{border-radius:15px 11px 16px 10px}
+.glyph.on{box-shadow: inset 0 1px 0 rgba(255,255,255,.9)}
 @media (max-width:640px){
   /* These were 8px uppercase with .2em tracking on a 390-wide screen - the three chips that carry
      Sound, Secrets and Travel. The tap target was already 44px; the LETTERS were the problem. */
@@ -164,12 +166,12 @@ body.walk .topbtn{display:block}
 }
 /* was bottom:200px, chosen to clear a touch joystick that should never have been on
    desktop at all. With the stick correctly gated to .touch this sits where it belongs. */
-#khint{position:fixed;left:26px;bottom:26px;z-index:7;font-size:9px;letter-spacing:.16em;
- text-transform:uppercase;opacity:.32;display:none;line-height:1.9}
+#khint{position:fixed;left:26px;bottom:26px;z-index:7;font-size:9px;letter-spacing:.01em;
+ opacity:.32;display:none;line-height:1.9}
 body.walk.desktop #khint{display:block}
 
 .ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:26px;
- background:rgba(18,16,28,.88);backdrop-filter:blur(8px);text-align:center;overflow:auto;
+ background:rgba(18,16,28,.88);text-align:center;overflow:auto;
  transition:opacity .32s ease,visibility 0s linear 0s}
 .ov .card{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
 /* A card used to appear and disappear on one frame (display:none). Hidden is now invisible-and-inert rather than absent, so
@@ -182,24 +184,24 @@ body.walk.desktop #khint{display:block}
 #creditSplash[hidden]{display:none}
 #creditSplash.out{opacity:0;pointer-events:none}
 #creditSplash .cs-in{max-width:420px;text-align:center;opacity:0;animation:csIn .9s ease .15s forwards}
-#creditSplash .cs-t{font-family:inherit;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#FFF6D6;opacity:.8;margin-bottom:14px}
+#creditSplash .cs-t{font-family:inherit;font-size:11px;letter-spacing:.01em;color:#FFF6D6;opacity:.8;margin-bottom:14px}
 #creditSplash p{margin:0;font-size:7.5px;line-height:1.6;letter-spacing:.02em;color:#fff;opacity:.5}
 @keyframes csIn{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#creditSplash .cs-in{animation:none;opacity:1}}
 .card{max-width:460px;width:100%}
-.eyebrow{font-size:10px;letter-spacing:.34em;text-transform:uppercase;opacity:.5;margin-bottom:16px}
-h1{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;
+.eyebrow{font-size:14px;letter-spacing:.01em;opacity:.5;margin-bottom:16px}
+h1{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-weight:400;
  font-size:clamp(40px,10.5vw,70px);line-height:.92;color:var(--moon)}
-h1 span{display:block;font-style:normal;font-size:.2em;letter-spacing:.28em;
- text-transform:uppercase;color:var(--bone);opacity:.6;margin-top:18px}
+h1 span{display:block;font-style:normal;font-size:.3em;letter-spacing:.01em;
+ color:var(--bone);opacity:.6;margin-top:18px}
 .body{font-size:13.5px;line-height:1.95;opacity:.78;margin-top:20px}
-.note-text{font-family:"Instrument Serif",serif;font-size:20px;line-height:1.65;font-style:italic;margin-top:20px}
+.note-text{font-family:"KCTW Hand","Instrument Serif",serif;font-size:20px;line-height:1.65;font-style:italic;margin-top:20px}
 /* MEASURED, not guessed: qa/uiaudit.mjs read these at 169.6 x 42 on a 390-wide phone. 42 is two
    pixels under the 44 that WCAG 2.5.5 and every phone HUD guideline ask of a thumb target, and
    "Step outside", "Go ashore" and "Put it back" are the three buttons the game is actually driven
    from. min-height does it without changing how any of them look. */
-button{pointer-events:auto;margin-top:26px;font-family:"DM Mono",monospace;font-size:11px;
- letter-spacing:.2em;text-transform:uppercase;padding:14px 32px;min-height:44px;border-radius:999px;border:0;
+button{pointer-events:auto;margin-top:26px;font-family:"KCTW Hand","DM Mono",monospace;font-size:15px;
+ letter-spacing:.01em;padding:14px 32px;min-height:44px;border-radius:15px 11px 17px 10px;border:0;
  cursor:pointer;background:var(--moon);color:var(--ink);transition:transform .18s}
 @media (hover:hover) and (pointer:fine){button:hover{transform:translateY(-2px)}}
 button:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
@@ -211,20 +213,20 @@ button.ghost{background:transparent;color:var(--bone);border:1px solid rgba(247,
 @media (hover:hover) and (pointer:fine){.pick:hover{border-color:var(--acc);transform:translateY(-2px)}}
 .pick:focus-visible,.isle[role=button]:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
 .isle[role=button]{cursor:pointer}
-.pick h3{font-family:"Instrument Serif",serif;font-style:italic;font-size:21px;color:var(--acc);font-weight:400}
-.pick .s{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-top:5px}
-.pick .st{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:11px;opacity:.55}
+.pick h3{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:21px;color:var(--acc);font-weight:400}
+.pick .s{font-size:12px;letter-spacing:.01em;opacity:.5;margin-top:5px}
+.pick .st{font-size:12px;letter-spacing:.01em;margin-top:11px;opacity:.55}
 .srow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;
  border-bottom:1px solid rgba(247,241,230,.09);font-size:12px;text-align:left}
-.srow .n{font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;color:var(--acc)}
-.srow .d{opacity:.6;letter-spacing:.08em;font-size:11px}
+.srow .n{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:19px;color:var(--acc)}
+.srow .d{opacity:.6;letter-spacing:.01em;font-size:11px}
 #fade{position:fixed;inset:0;z-index:10;background:var(--night);opacity:0;pointer-events:none;transition:opacity .8s}
 #fade.on{opacity:1;pointer-events:auto}
 /* the still screens everything heavy happens behind (Oct 28): a name, a line that fills, and a soft sweep along it that
    the compositor animates on its own, so it keeps moving even while the page is busy */
 #loadBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#FFF6D6;opacity:0;transition:opacity .45s;pointer-events:none}
 #fade.load #loadBox{opacity:1}
-#loadName{font-family:"Instrument Serif",serif;font-style:italic;font-size:44px;line-height:1.05;margin:0 0 6px}
+#loadName{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:44px;line-height:1.05;margin:0 0 6px}
 .lbar{position:relative;width:min(260px,62vw);height:3px;border-radius:2px;background:rgba(255,246,214,.16);overflow:hidden;margin:18px auto 0}
 .lbar i{display:block;height:100%;width:0;background:rgba(255,246,214,.85);border-radius:2px;transition:width .35s ease-out}
 .lbar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,246,214,.55),transparent);animation:lsweep 1.6s linear infinite;will-change:transform}
@@ -235,12 +237,12 @@ button.ghost{background:transparent;color:var(--bone);border:1px solid rgba(247,
 canvas{transition:opacity .9s}
 #cap{position:fixed;left:0;right:0;bottom:14%;z-index:6;text-align:center;opacity:0;transition:opacity 1s}
 #cap.on{opacity:1}
-#cap .q{font-family:"Instrument Serif",serif;font-style:italic;font-size:clamp(20px,5vw,30px);color:var(--moon);padding:0 24px}
+#cap .q{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:clamp(20px,5vw,30px);color:var(--moon);padding:0 24px}
 #sailhud{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;display:none;text-align:center;pointer-events:none}
 body.sail #sailhud{display:block}
-#sailhud .route{font:700 9px/1.2 "DM Mono",monospace;letter-spacing:.25em;text-transform:uppercase;color:#E4FFF6;text-shadow:0 1px 8px #063947}
+#sailhud .route{font:700 9px/1.2 "DM Mono",monospace;letter-spacing:.01em;color:#E4FFF6;text-shadow:0 1px 8px #063947}
 #sailhud .dest{margin-top:7px;font:italic 25px/1 "Instrument Serif",serif;color:#FFF2C8;text-shadow:0 2px 12px #063947}
-#sailhud .help{margin-top:8px;font:9px/1.2 "DM Mono",monospace;letter-spacing:.14em;color:#D4F7EC;opacity:.8}
+#sailhud .help{margin-top:8px;font:9px/1.2 "DM Mono",monospace;letter-spacing:.01em;color:#D4F7EC;opacity:.8}
 body.sail #stick{display:block;opacity:.78}
 body.sail #khint{display:block}
 /* ---- cut scenes ---- Lala asked for an animated scene when the horse is won, and for scenes on
@@ -255,13 +257,13 @@ body.sail #khint{display:block}
 #cutscene.on .cbar{height:11vh}
 .ctxt{position:absolute;left:0;right:0;bottom:15vh;text-align:center;padding:0 8vw;
   text-shadow:0 2px 18px rgba(0,0,0,.85)}
-#cutT{font-family:Georgia,serif;font-style:italic;font-size:clamp(20px,3.6vw,38px);color:#FFF6E6;
+#cutT{font-family:'KCTW Hand',Georgia,serif;font-style:italic;font-size:clamp(20px,3.6vw,38px);color:#FFF6E6;
   opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
-#cutS{margin-top:.5em;font-size:clamp(11px,1.5vw,15px);letter-spacing:.18em;text-transform:uppercase;
+#cutS{margin-top:.5em;font-size:clamp(11px,1.5vw,15px);letter-spacing:.01em;
   color:#E8DCC8;opacity:0;transform:translateY(10px);transition:opacity .7s .15s,transform .7s .15s}
 #cutT.in,#cutS.in{opacity:1;transform:none}
-#cutSkip{position:absolute;right:4vw;bottom:13.5vh;font-size:11px;letter-spacing:.16em;
-  text-transform:uppercase;color:rgba(255,255,255,.45)}
+#cutSkip{position:absolute;right:4vw;bottom:13.5vh;font-size:14px;letter-spacing:.01em;
+  color:rgba(255,255,255,.45)}
 /* ===================  TALK SCENES  ===================
    The dialogue technique from Once Upon a Time, on Lala's own characters: when she talks to someone the camera
    comes in on the two of them (a wide two-shot, then over her shoulder onto whoever is speaking), letterbox bars
@@ -275,17 +277,16 @@ body.sail #khint{display:block}
 #talk.in .tbar{height:9vh}
 #tkBox{position:absolute;left:50%;bottom:calc(9vh + 12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
   width:min(92vw,820px);box-sizing:border-box;padding:24px 26px 18px;opacity:0;
-  background:linear-gradient(180deg,rgba(30,24,44,.78),rgba(12,10,20,.92));
-  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  background:#171326;
+  
   border:1px solid rgba(255,246,214,.5);border-radius:6px 24px 6px 24px;
-  box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,246,214,.18),inset 0 0 0 4px rgba(0,0,0,.2),inset 0 0 0 5px rgba(255,246,214,.12);
+  box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,246,214,.18);
   transition:opacity .35s}
 #talk.in #tkBox{opacity:1}
-#tkBox::before{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,rgba(255,246,214,0),#FFF6D6,rgba(255,246,214,0))}
-#tkWho{position:absolute;top:-15px;left:24px;padding:6px 16px 5px;font:500 11px "DM Mono",monospace;letter-spacing:.22em;text-transform:uppercase;
-  color:#12101C;background:linear-gradient(180deg,#FFF6D6,#E9C98E);border-radius:3px 12px 3px 12px;box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
-#tkBox.narr #tkWho{color:#FFF6D6;background:linear-gradient(180deg,#5A4E78,#2C2440)}
-#tkLine{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(19px,2.9vw,26px);line-height:1.38;color:#FFF7EA;
+#tkWho{position:absolute;top:-15px;left:24px;padding:6px 16px 5px;font:500 11px "DM Mono",monospace;letter-spacing:.01em;
+  color:#12101C;background:#FFF6D6;border-radius:3px 12px 3px 12px;box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+#tkBox.narr #tkWho{color:#FFF6D6;background:#40345E}
+#tkLine{font-family:"KCTW Hand","Instrument Serif",Georgia,serif;font-size:clamp(19px,2.9vw,26px);line-height:1.38;color:#FFF7EA;
   text-shadow:0 1px 2px rgba(0,0,0,.6);min-height:2.76em}
 #tkBox.narr #tkLine{font-style:italic;color:#EADFCB}
 #tkMore{position:absolute;right:16px;bottom:10px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
@@ -294,7 +295,7 @@ body.sail #khint{display:block}
 @keyframes tkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 #tkBox.pop{animation:tkPop .3s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes tkPop{0%{transform:translateX(-50%) translateY(10px) scale(.985);opacity:.35}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
-#tkSkip{position:absolute;top:calc(9vh + 10px);right:14px;font:500 11px "DM Mono",monospace;letter-spacing:.16em;padding:9px 16px;border-radius:999px;
+#tkSkip{position:absolute;top:calc(9vh + 10px);right:14px;font:500 11px "DM Mono",monospace;letter-spacing:.01em;padding:9px 16px;border-radius:999px;
   border:1px solid rgba(255,246,214,.55);background:rgba(18,16,28,.6);color:#FFF6D6;cursor:pointer;opacity:0;transition:opacity .4s}
 #talk.in #tkSkip{opacity:1}
 body.talking #stick,body.talking #cstick,body.talking #act,body.talking #jmp,body.talking #recenter,body.talking #khint,body.talking #prompt,
@@ -304,8 +305,8 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;text-align:center;
  opacity:0;transition:opacity .6s;pointer-events:none;width:90%}
 #toast.on{opacity:1}
-#toast .t1{font-family:"Instrument Serif",serif;font-style:italic;font-size:30px;color:var(--moon)}
-#toast .t2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:8px}
+#toast .t1{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:30px;color:var(--moon)}
+#toast .t2{font-size:11px;letter-spacing:.01em;opacity:.6;margin-top:8px}
 @media (max-height:500px) and (orientation:landscape){ #toast{top:19%;max-width:40vw} #toast .t1{font-size:22px} #toast .t2{font-size:10px;margin-top:4px} }   /* phone on its side: clear of the counters and the stick */
 </style>
 </head>
@@ -339,7 +340,7 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 <div id="stick"><div id="nub"></div></div>
 <div id="cstick"><div id="cnub"></div></div>
 <div id="build"></div>
-<button id="recenter" class="rbtn" title="Put the camera behind Lala" aria-label="Put the camera behind Lala">⟲</button>
+<button id="recenter" class="rbtn" title="Put the camera behind Lala" aria-label="Put the camera behind Lala">↺</button>
 <div id="khint">WASD / arrows — walk · Q/E turn camera · R/F tilt · C recenter<br>Mouse drag — look · wheel — zoom<br>Space — jump (hold to glide) · E — interact</div>
 <button id="act" class="rbtn"><span class="albl">Interact</span></button>
 <button id="jmp" class="rbtn">Jump</button>
