@@ -516,7 +516,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-11-25a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-25a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -7977,6 +7977,77 @@ function chunkMesh(mesh, scene, pad, cell){
   const par = mesh.parent; par.remove(mesh); out.forEach(m => par.add(m)); g.dispose();
   return out;
 }
+/* ===============  THE SURFACE PASS THAT toon() THREW AWAY  (?surface=new turns it on; default off until he picks)  ===============
+   stdMat() gives a material the triplanar detail patch, then toon() = toonRim(stdMat(..)) assigns a fresh
+   userData.patches and drops it. Measured on Town (qa/matbreak.mjs): 800 standard materials, 561 are "rim" only,
+   31 still carry "det". 162 have textures of their own.
+   This runs on the finished island, where the MESHES are known, and only takes still, opaque, unlit-from-inside ones:
+     - moving, skinned and instanced meshes are left alone (a world-space grain swims across them)
+     - glass, lamps, cut-out cards and the ground (it has its own sand and meadow shaders) are left alone
+   It CHAINS the way camFadeWrap does: call the previous hook, extend the previous key. The first version replaced
+   both, which lost the see-through fade on trees and gave different shaders one program key.
+   Leaf cards get sun coming THROUGH them, seen only when looking toward the sun.
+   One shared uniform (SURFN.on) switches all of it, so old and new can be compared from the same spot. */
+const SURFNEW = QS.get("surface") === "new";
+const SURFN = {on:{value:1}};
+if(SURFNEW){ const b = document.createElement("button"); b.id = "lookSwap"; b.type = "button"; b.textContent = "New look";
+  b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:8;min-height:46px;padding:0 20px;border-radius:9px 12px 10px 13px;border:1.5px solid #f3ead8;background:#2b2436;color:#f3ead8;font:600 15px Georgia,serif";
+  b.addEventListener("click", e => { e.stopPropagation(); const n = SURFN.on.value ? 0 : 1; SURFN.on.value = n; b.textContent = n ? "New look" : "Old look"; b.blur(); });
+  addEventListener("DOMContentLoaded", () => document.body.appendChild(b)); if(document.body) document.body.appendChild(b); }
+function surfWrap(m, colourToo){
+  if(m.userData.surfNew) return false; m.userData.surfNew = 1;
+  const prev = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, prevText = String(prev);
+  const col = colourToo || !m.map;
+  m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r);
+    sh.uniforms.uSnOn = SURFN.on; sh.uniforms.uSnTex = {value:detailTex()};
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSnP; varying vec3 vSnN;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvSnP = (modelMatrix*vec4(transformed, 1.0)).xyz; vSnN = mat3(modelMatrix)*objectNormal;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vSnP; varying vec3 vSnN; uniform sampler2D uSnTex; uniform float uSnOn;
+vec3 snW(){ vec3 w = pow(abs(normalize(vSnN)), vec3(4.0)); return w/max(w.x+w.y+w.z, 1e-4); }
+float snH(vec3 w, float k){ return texture2D(uSnTex, vSnP.zy*k).a*w.x + texture2D(uSnTex, vSnP.xz*k).a*w.y + texture2D(uSnTex, vSnP.xy*k).a*w.z; }`)
+      .replace("#include <color_fragment>", "#include <color_fragment>" + (col ? `
+{ vec3 w = snW(); float big = smoothstep(.30, .70, snH(w, .043)) - .5, mid = smoothstep(.30, .70, snH(w, .21)) - .5;
+  float k = (big*.30 + mid*.16)*uSnOn; diffuseColor.rgb *= (1.0 + k)*(vec3(1.0) + vec3(.10, .02, -.09)*k); }` : ""))
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (snH(snW(), .62) - .5)*.34*uSnOn, .06, 1.0);")
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ vec3 w = snW(); vec2 a = texture2D(uSnTex, vSnP.zy*.62).xy*2.0 - 1.0, b = texture2D(uSnTex, vSnP.xz*.62).xy*2.0 - 1.0, c = texture2D(uSnTex, vSnP.xy*.62).xy*2.0 - 1.0;
+  vec3 d = vec3(0.0, a.y, a.x)*w.x + vec3(b.x, 0.0, b.y)*w.y + vec3(c.x, c.y, 0.0)*w.z;
+  normal = normalize(normal + (viewMatrix*vec4(d, 0.0)).xyz*.55*uSnOn); }`); };
+  m.customProgramCacheKey = () => (own ? own.call(m) : prevText) + (col ? "|snc" : "|sn");
+  m.needsUpdate = true; return true;
+}
+function leafSunWrap(m){
+  if(m.userData.surfNew) return false; m.userData.surfNew = 1;
+  const prev = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, prevText = String(prev);
+  m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r); sh.uniforms.uSnOn = SURFN.on;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSnOn;")
+      .replace("#include <opaque_fragment>", `#if NUM_DIR_LIGHTS > 0
+{ float b = pow(saturate(dot(-normalize(vViewPosition), directionalLights[0].direction)), 3.0);
+  outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(1.0, .95, .55)*b*.42*uSnOn; }
+#endif
+#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => (own ? own.call(m) : prevText) + "|leafsun";
+  m.needsUpdate = true; return true;
+}
+function surfaceNew(I, scene){
+  if(!SURFNEW) return null;
+  const moving = new Set(), add = v => { if(!v) return; if(v.isObject3D) v.traverse(q => moving.add(q)); else if(Array.isArray(v)) v.forEach(x => add(x && x.isObject3D ? x : x && x.mesh)); };
+  [I.boat, I.door, I.pickup, I.letterMesh, I.W && I.W.group, I.sea, I.moon, I.rain, I.bow, I.fleet, I.stones, I.moons, I.creatures, I.npcs, I.props, I.notes, I.mist, I.litter].forEach(add);
+  if(I.quest) Object.values(I.quest).forEach(add);
+  for(const [k, v] of Object.entries(I.fx || {})) if(k !== "canopies" && k !== "bushes") add(v && Array.isArray(v.list) ? v.list : v);
+  const house = new Set(); (I.buildings || []).forEach(b => { const o = b && (b.isObject3D ? b : b.group || b.mesh); if(o && o.isObject3D) o.traverse(q => house.add(q)); });
+  const use = new Map();
+  scene.traverse(o => { if(!o.isMesh) return; for(const m of [].concat(o.material)){ if(!m || !m.isMeshStandardMaterial) continue;
+    const e = use.get(m) || {ok:true, house:false}; if(o.isSkinnedMesh || o.isInstancedMesh || moving.has(o) || o.userData.ground) e.ok = false; if(house.has(o)) e.house = true; use.set(m, e); } });
+  const n = {surface:0, leaf:0, left:0};
+  use.forEach((e, m) => {
+    const card = m.alphaTest > 0 || !!m.alphaMap, lit = m.emissive && m.emissiveIntensity*Math.max(m.emissive.r, m.emissive.g, m.emissive.b) > .02;
+    if(card && m.side === THREE.DoubleSide && leafSunWrap(m)) n.leaf++;
+    else if(e.ok && !card && !m.transparent && !lit && surfWrap(m, e.house)) n.surface++;
+    else n.left++; });
+  return n;
+}
 /* ===============  A FLAT SHEET DOES NOT NEED TWO PASSES  ===============
    three r187 renders a transparent DoubleSide material TWICE — back faces, then front faces, with
    material.needsUpdate = true between them so the program state is rebuilt each way (WebGLRenderer
@@ -10235,6 +10306,7 @@ function* skyBakeSteps(I){
     /* the town's houses arrive a moment after the build; baking without them would bake an empty street, then bake again */
     if(I.bldPending > 0){ I.skyDirty = true; DBG("SKYBAKE", key, "deferred: " + I.bldPending + " house model(s) still arriving, baked once they are here"); return; }
     I.skyDirty = false;
+    I.surfNew = surfaceNew(I, scene);   /* here, not in the build: this runs again when the real models land */
     const G = skyGL(), C = skyCollect(I), P = skyPatchAll(scene);
     if(!C.occ.length || !C.gnd.length || C.gbox.isEmpty() || C.gbox.max.x - C.gbox.min.x > 6000 || C.gbox.max.z - C.gbox.min.z > 6000){
       DBG("SKYBAKE NOTHING TO BAKE", key, "occluders", C.occ.length, "ground meshes", C.gnd.length, "ground box", C.gbox.isEmpty() ? "empty" : C.gbox.min.toArray().map(Math.round) + " .. " + C.gbox.max.toArray().map(Math.round), "left out", JSON.stringify(C.why)); return; }

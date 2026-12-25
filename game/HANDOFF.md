@@ -2416,3 +2416,21 @@ pass, after this change:
 - `I.moons`: one geometry, one material, 21-35 per island, plus the same again for their rings.
 - `-:ShapeGeometry` on hub/green/gr/town: one geometry, N materials that differ only in colour.
 - Town `I.buildings`: 284 separate meshes.
+
+### 4.60 — The surface pass that toon() threw away (build `2026-12-25a`, `?surface=new`, DEFAULT OFF until he picks)
+
+From the reel DhVKMwOzeMP (@ali.builds.things, twelve realism techniques) and the `realistic-3d-look` skill.
+`toon()` = `toonRim(stdMat(..))`, and `toonRim` assigns a fresh `userData.patches`, so the triplanar detail patch
+stdMat had just added is dropped. Town: 800 standard materials, 561 "rim" only, 31 with "det" (`qa/matbreak.mjs`).
+Do not read that as "4% of the world": most of the rest are hidden stand-ins, moving creatures, or have textures.
+
+`surfaceNew(I, scene)` adds value variation, grain and roughness to still, opaque, unlit meshes, and sun through leaf
+cards. It runs at the head of `skyBakeSteps`, because Town's real houses land after the build. Swept: town 213, hub 36,
+green 33, gr 33, plus 4-5 leaf materials each. `#lookSwap` (only with the flag) flips old/new live through one uniform.
+
+A first version was thrown away before it shipped. It REPLACED `onBeforeCompile` and the cache key instead of chaining
+them: camFadeWrap was lost (a tree in front of the lens stopped dissolving) and unlike shaders shared the key
+"own_det". `console_load` passed it with 0 errors on all five islands. Chain like camFadeWrap/skyPatch, always.
+
+Same-frame old vs new (`qa/surfnew.mjs`, pixels changed by > 8): town house 13.7%, town gate 6.7%, town spawn 2.1%,
+hub spawn 1.7%, green and gr spawn about 0.1%. It is a Town and built-things change, not a meadow change.
