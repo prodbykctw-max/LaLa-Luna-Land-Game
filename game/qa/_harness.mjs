@@ -66,6 +66,7 @@ export async function open(opts = {}) {
   const base = `http://localhost:${port}/${opts.file || 'index_test.html'}`;
   const q = [];
   if (opts.island && opts.island !== 'hub') q.push('go=' + opts.island);
+  q.push('steady=0');   /* the software renderer here is slow enough to trip the automatic quality steps; suites measure the full picture */
   if (opts.query) q.push(opts.query);
   const url = base + (q.length ? '?' + q.join('&') : '');
   if (opts.navigate !== false) {
