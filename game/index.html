@@ -516,7 +516,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-25a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-25b";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -981,7 +981,7 @@ function lightKey(I){
 function lightFrame(scene){
   const L = LIGHT; if(!L || !L.ok) return;
   const I = (typeof CUR !== "undefined" && CUR && CUR.scene === scene) ? CUR : null;
-  if(!I || !I.sun || !I.sunDir){ L.pass.enabled = false; return; }
+  if(!I || !I.sun || !I.sunDir || !STEADY.shafts){ L.pass.enabled = false; return; }
   const d = I.sunDir;
   camera.getWorldDirection(L.f);
   const facing = L.f.dot(d);
@@ -15069,6 +15069,29 @@ let FRAMES = 0, fpsAcc = 0, fpsN = 0, fpsT0 = 0;
 /* ?fps=1 shows a live performance readout (frame rate, triangles, draw calls) */
 const FPS_EL = new URLSearchParams(location.search).get("fps") ? (() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:20;font:11px/1.4 'DM Mono',monospace;letter-spacing:.02em;color:#FFF6D6;background:rgba(18,16,28,.55);padding:4px 10px;border-radius:11px 8px 12px 7px;pointer-events:none"; document.body.appendChild(d); return d; })() : null;
 if(FPS_EL) renderer.info.autoReset = false;
+/* ===================  KEEPS UP ON CHEAP PHONES AND COMPUTERS  (?steady=0 turns it off)  ===================
+   Watches how long frames really take on an island and gives things up one at a time, only while each step makes frames
+   faster: a little sharpness, sun shafts, shadows redrawn every other frame, the glow. If two steps bought nothing (a
+   phone in low power mode runs at 30 whatever is drawn) it all goes back. A fast device never leaves step 0. */
+const STEADY = (() => {
+  const on = QS.get("steady") !== "0" && !QS.get("dpr") && !/qa/.test(location.search), steps = [[1,1,1,1],[.85,1,1,1],[.72,0,1,1],[.72,0,2,1],[.62,0,2,1],[.55,0,3,0]];
+  let i = 0, sum = 0, n = 0, skip = 60, from = null, good = 0, need = 8, hold = 0, rest = 30, rose = 0, f = 0;
+  const S = {level: 0, shafts: true, every: 1};
+  const go = k => { i = S.level = k; const [res, sh, ev, gl] = steps[k]; S.shafts = !!sh; S.every = ev; bloomPass.enabled = !!gl; if(LIGHT && LIGHT.pass && !sh) LIGHT.pass.enabled = false;
+    renderer.shadowMap.autoUpdate = ev === 1; renderer.shadowMap.needsUpdate = true; const d = PROF.dpr*res;
+    if(Math.abs(renderer.getPixelRatio() - d) > .001){ renderer.setPixelRatio(d); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(d); composer.setSize(innerWidth, innerHeight); }
+    skip = 10; sum = n = 0; };
+  S.go = go;
+  S.frame = ms => { if(S.every > 1 && f++ % S.every === 0) renderer.shadowMap.needsUpdate = true;
+    if(!on || !(ms > 0) || ms > 400) return; if(skip > 0){ skip--; return; } sum += ms; n++; if(sum < 900 || n < 6) return; const a = sum/n; sum = n = 0;
+    if(hold > 0){ hold--; return; } if(rose > 0) rose--;
+    if(a > 22.5){ good = 0; if(rose > 0){ need = Math.min(120, need*2); rose = 0; }
+      if(from && (i - from.i >= 2 || i === steps.length - 1) && a > from.a*.93){ const k = from.i; from = null; hold = rest; rest = Math.min(600, rest*4); if(k !== i) go(k); return; }
+      if(i < steps.length - 1){ from = from || {a, i}; go(i + 1); } return; }
+    from = null; if(i > 0 && a < 17.8 && ++good >= need){ good = 0; rose = 6; go(i - 1); } };
+  return S;
+})();
+let steadyT = 0;
 function tick(){
   requestAnimationFrame(tick);
   const dt = Math.min(clock.getDelta(), .05); T += dt; LODF.t.value = T;   /* the crowd cross-fade reads the game clock, so a fade pauses with the game */
@@ -15076,6 +15099,7 @@ function tick(){
     SAIL_MATS.forEach(m => { const u = m.userData.uniforms; if(u){ u.uTime.value = T; u.uWind.value = wnd; } }); }
   FRAMES++; if(FRAMES < 4 || FRAMES % 300 === 0) DBG("frame", FRAMES, "dt", dt.toFixed(3));
   if(LOADING){ if(MUS.bus) musPump(); return; }      /* a still screen is up and the loader owns the frame */
+  { const n = performance.now(); if(MODE === "island" && !ARRIVING.length && !document.hidden) STEADY.frame(n - steadyT); steadyT = n; }
   if(FRAMES > 2) prepTick();
   if(ARRIVING.length) arriveStep(dt);
   if(MUS.bus) musPump();          /* the frame is the clock that matters; the interval is the backstop */
