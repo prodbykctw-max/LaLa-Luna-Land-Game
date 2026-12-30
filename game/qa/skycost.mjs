@@ -4,7 +4,7 @@ import { open, argIslands, OUT } from './_harness.mjs';
 import { writeFileSync, mkdirSync } from 'fs';
 mkdirSync(OUT, { recursive: true });
 for (const isl of argIslands(['hub'])) { const res = {};
-  for (const [name, q, occ] of [['A', 'trees=A', 0], ['C_near', 'trees=C', 0], ['C_far', 'trees=C', 1], ['C_none', 'trees=C', 9], ['A2', 'trees=A', 0]]) {
+  for (const [name, q, occ] of [['A', 'trees=A', 1], ['C_near', 'trees=C', 0], ['C_far', 'trees=C', 1], ['C_none', 'trees=C', 9], ['A2', 'trees=A', 1]]) {
     const t0 = Date.now();
     const H = await open({ island: isl, query: 'guide=off&seed=moonlight&' + q, wait: 1000, init: `window.__TREEOCC=${occ}` });
     await H.page.waitForFunction(() => window.__T.CUR && window.__T.CUR.skyLight && !window.__T.CUR.skyBusy, null, { timeout: 900000, polling: 500 }).catch(() => { });
