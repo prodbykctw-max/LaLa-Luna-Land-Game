@@ -528,7 +528,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-30c";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30e";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -5223,6 +5223,10 @@ const KNEE = (() => { const v = parseFloat(QS.get("knee")); return isNaN(v) ? 0.
    about 45 degrees, shins slanting back under her. All three joints relax together now (STAND is how much of the captured bend
    stays), and her hips come up by as much as the straighter legs are longer. ?stand=old for the crouch. */
 const STAND = QS.get("stand") === "old" ? null : (() => { const v = parseFloat(QS.get("stand")); return isNaN(v) ? 0.22 : Math.max(0, Math.min(1, v)); })();
+const LEVEL = (() => { const v = parseFloat(QS.get("level")); return isNaN(v) ? 0.8 : Math.max(0, Math.min(1, v)); })();   /* how much of the dropped hip in her idle comes out */
+const SLOUCH = (() => { const v = parseFloat(QS.get("slouch")); return isNaN(v) ? 0.7 : Math.max(0, Math.min(1, v)); })();
+const _hqA = new THREE.Quaternion(), UNTWIST = 1, TOEOUT = .13, CHIN = .03, ARM_UP = [.30, -1, -.07], ARM_FORE = [.10, -1, .30], _UPY = new THREE.Vector3(0, 1, 0);
+const STAND_KNEE = 169, STAND_COS = Math.cos(STAND_KNEE*Math.PI/180);
 const ANKLE_RE = /(Left|Right)Foot$/i;
 const _knE = new THREE.Euler(0, 0, 0, "ZXY");
 const _knA = new THREE.Quaternion(), _knB = new THREE.Quaternion();
@@ -5239,7 +5243,7 @@ function dampSideways(q, pw, pwi, k){
 function narrowStance(model, clips){
   if(!STANCE && !(KNEE < 1)) return 0;
   model.updateMatrixWorld(true);
-  const fix = {};                      /* bone name -> constant left-multiply in its PARENT's space */
+  const toes = {}, fix = {};           /* bone name -> constant left-multiply in its PARENT's space */
   const bindQ = {};                    /* each upper leg's bind rotation, for the idle relax */
   const knee = {};                     /* knee bone -> {bind, bindInv, pw, pwi} for the hinge fix */
   const pw = new THREE.Quaternion(), ax = new THREE.Vector3(0, 0, 1);
@@ -5256,7 +5260,7 @@ function narrowStance(model, clips){
     if(o.parent) o.parent.getWorldQuaternion(pw); else pw.identity();
     /* world-space R expressed in the parent's frame, so it can be applied to a local rotation */
     const pwi = pw.clone().invert();
-    fix[o.name] = pwi.clone().multiply(R).multiply(pw);
+    fix[o.name] = pwi.clone().multiply(R).multiply(pw); toes[o.name] = pwi.clone().multiply(new THREE.Quaternion().setFromAxisAngle(_UPY, -sgn*TOEOUT)).multiply(pw);
     bindQ[o.name] = o.quaternion.clone();
   });
   let n = 0;
@@ -5272,8 +5276,38 @@ function narrowStance(model, clips){
     model.updateMatrixWorld(true); const v = new THREE.Vector3(), h = new THREE.Vector3(); let hip = null; model.traverse(o => { if(o.isBone && /Hips$/i.test(o.name) && !hip) hip = o; }); hip.getWorldPosition(h);
     for(const k in ankle) low = Math.min(low, ankle[k].o.getWorldPosition(v).y - h.y);
     for(const [o, a] of keep) o.quaternion.copy(a); model.updateMatrixWorld(true); return {low, hip}; };
+  /* Her idle was captured with one hip dropped about 4 degrees. With her legs brought in under her that hip is the low one, so its knee
+     had to fold ~40 degrees for the foot to stay on the ground and she looked half crouched. Level the pelvis and give the spine the
+     opposite turn, so everything from the waist up stays exactly where it was. ?level=0 turns it off, ?level=1 is dead level. */
+  const levelHips = clip => { const once = l => l.filter((t, i) => l.findIndex(o => o.values === t.values) === i);   /* the file lists every bone twice, sharing one set of numbers: change them once */
+    let hipB = null, spB = null; model.traverse(o => { if(!o.isBone) return; if(!hipB && /Hips$/i.test(o.name)) hipB = o; if(!spB && /Spine$/i.test(o.name)) spB = o; }); if(!hipB || !spB || spB.parent !== hipB) return;
+    const pw2 = hipB.parent.getWorldQuaternion(new THREE.Quaternion()), pi2 = pw2.clone().invert(), bw = hipB.getWorldQuaternion(new THREE.Quaternion()).invert(), turn = once(clip.tracks.filter(t => t.name === hipB.name + ".quaternion")), sp = once(clip.tracks.filter(t => t.name === spB.name + ".quaternion"));
+    if(!turn.length || !sp.length) return; const undo = [], h0 = new THREE.Quaternion(), d = new THREE.Quaternion(), c = new THREE.Quaternion(), X = new THREE.Vector3(), F = new THREE.Vector3(), n0 = turn[0].values.length/4;
+    for(let i = 0; i < n0; i++){ h0.fromArray(turn[0].values, i*4); d.copy(pw2).multiply(h0).multiply(bw); X.set(1, 0, 0).applyQuaternion(d); F.set(0, 0, 1).applyQuaternion(d);
+      c.setFromAxisAngle(F, -Math.asin(Math.max(-1, Math.min(1, X.y)))*LEVEL); const roll = c.clone().premultiply(pi2).multiply(pw2), fy = Math.atan2(F.x, F.z);      /* she was also turned 13 degrees to her right: that comes out of the whole body, so nothing above the hips undoes it */
+      c.premultiply(_hqA.setFromAxisAngle(_UPY, -fy*UNTWIST)); c.premultiply(pi2).multiply(pw2); undo.push([c.clone(), h0.clone(), roll]); }
+    for(const t of turn) for(let i = 0, n = t.values.length/4; i < n; i++){ const u = undo[Math.min(n0 - 1, Math.round(i*(n0 - 1)/Math.max(1, n - 1)))]; h0.fromArray(t.values, i*4).premultiply(u[0]).toArray(t.values, i*4); }
+    for(const t of sp) for(let i = 0, n = t.values.length/4; i < n; i++){ const u = undo[Math.min(n0 - 1, Math.round(i*(n0 - 1)/Math.max(1, n - 1)))]; c.copy(u[2]).multiply(u[1]).invert().multiply(u[1]); h0.fromArray(t.values, i*4).premultiply(c).toArray(t.values, i*4); }
+    /* and it hunched her about 26 degrees forward over the hips: most of that comes out */
+    model.traverse(o => { if(!o.isBone || !/Spine[12]?$/i.test(o.name)) return; const b = o.quaternion.clone(); for(const t of once(clip.tracks.filter(t => t.name === o.name + ".quaternion"))) for(let i = 0; i < t.values.length; i += 4) h0.fromArray(t.values, i).slerp(b, SLOUCH).toArray(t.values, i); });
+    /* her arms were held out and back from her body, one further back than the other: hang both the same way, near her sides, elbows a little bent */
+    { const kp = []; model.traverse(o => { if(!o.isBone) return; const t = clip.tracks.find(t => t.name === o.name + ".quaternion"); if(t){ kp.push([o, o.quaternion.clone()]); o.quaternion.fromArray(t.values, 0); } }); model.updateMatrixWorld(true);
+      const bn = re => { let h = null; model.traverse(o => { if(!h && o.isBone && re.test(o.name)) h = o; }); return h; }, P0 = new THREE.Vector3(), P1 = new THREE.Vector3();
+      for(const [S, sx] of [["Left", 1], ["Right", -1]]) for(const [a, b, aim] of [[S + "Arm$", S + "ForeArm$", ARM_UP], [S + "ForeArm$", S + "Hand$", ARM_FORE]]){
+        const A = bn(new RegExp(a)), B = bn(new RegExp(b)); if(!A || !B) continue; A.getWorldPosition(P0); B.getWorldPosition(P1).sub(P0).normalize(); X.set(aim[0]*sx, aim[1], aim[2]).normalize();
+        c.setFromUnitVectors(P1, X); const pq = A.parent.getWorldQuaternion(new THREE.Quaternion()); c.premultiply(pq.clone().invert()).multiply(pq); A.quaternion.premultiply(c); A.updateMatrixWorld(true);
+        for(const t of once(clip.tracks.filter(t => t.name === A.name + ".quaternion"))) for(let i = 0; i < t.values.length; i += 4) h0.fromArray(t.values, i).premultiply(c).toArray(t.values, i); }
+      for(const [o, q] of kp) o.quaternion.copy(q); model.updateMatrixWorld(true); }
+    /* and her face goes level and forward again: straightening her back had tipped her chin up */
+    const chain = [], keep = []; let hd = null; model.traverse(o => { if(o.isBone && !hd && /Head$/i.test(o.name)) hd = o; }); if(!hd) return; for(let o = hd; o && o !== hipB.parent; o = o.parent) chain.push(o);
+    const nk = hd.parent, h1 = hd.getWorldQuaternion(new THREE.Quaternion()).invert(), nt = once(clip.tracks.filter(t => t.name === nk.name + ".quaternion")); if(!nt.length) return;
+    for(const o of chain){ keep.push([o, o.quaternion.clone()]); const t = clip.tracks.find(t => t.name === o.name + ".quaternion"); if(t) o.quaternion.fromArray(t.values, 0); } model.updateMatrixWorld(true);
+    const q2 = hd.getWorldQuaternion(new THREE.Quaternion()).multiply(h1), np = nk.parent.getWorldQuaternion(new THREE.Quaternion()); F.set(0, 0, 1).applyQuaternion(q2); const pitch = Math.asin(Math.max(-1, Math.min(1, F.y))), yaw = Math.atan2(F.x, F.z);
+    X.set(F.z, 0, -F.x).normalize(); c.setFromAxisAngle(X, pitch + CHIN); c.premultiply(_hqA.setFromAxisAngle(_UPY, -yaw*.85)); c.premultiply(np.clone().invert()).multiply(np);
+    for(const [o, a] of keep) o.quaternion.copy(a); model.updateMatrixWorld(true); for(const t of nt) for(let i = 0; i < t.values.length; i += 4) h0.fromArray(t.values, i).premultiply(c).toArray(t.values, i); };
   for(const clip of (clips || [])){
     if(clip.userData && clip.userData.stanced) continue;
+    if(LEVEL > 0 && STAND != null && /idle|breath|stand/i.test(clip.name)) levelHips(clip);
     const standing = STAND != null && /idle|breath|stand/i.test(clip.name), was = standing ? [0, .25, .5, .75].map(t => hangs(clip, t).low) : null;
     const relax = (SPLAY < 1) && /idle|breath|stand/i.test(clip.name);
     for(const t of clip.tracks){
@@ -5299,7 +5333,7 @@ function narrowStance(model, clips){
            itself: q.copy(b).slerp(q, ...) reads naturally but slerps the value against ITSELF,
            which silently replaced the whole idle leg pose with bind. */
         if(relax && b) q.slerp(b, 1 - (standing ? STAND : SPLAY));
-        q.premultiply(f);
+        q.premultiply(f); if(standing && LEVEL > 0) q.premultiply(toes[m[1]]);   /* toes a little out, the way people stand */
         v[i*4] = q.x; v[i*4+1] = q.y; v[i*4+2] = q.z; v[i*4+3] = q.w;
       }
     }
@@ -5311,7 +5345,7 @@ function narrowStance(model, clips){
   return n;
 }
 try{ window.narrowStance = narrowStance; }catch(e){}
-const _hqA = new THREE.Quaternion(), _hqB = new THREE.Quaternion(), _hqC = new THREE.Quaternion();
+const _hqB = new THREE.Quaternion(), _hqC = new THREE.Quaternion();
 const _heA = new THREE.Euler(0,0,0,"YXZ"), _heB = new THREE.Euler(0,0,0,"YXZ");
 function levelClipHeads(model, clips, tag){
   if(!(HEADFIX > 0) || !clips || !clips.length) return 0;
@@ -12772,6 +12806,46 @@ function sagStep(W, dt){   /* exact for any frame rate */
   W.sag = Math.max(-SAG_MAX, Math.min(.05, x1)); W.sagV = v1;
   if(Math.abs(x1) < 5e-4 && Math.abs(v1) < 5e-3) W.sag = W.sagV = 0;
 }
+/* ===================  LANDING RECOVERY  ===================
+   The spring above was over in a fifth of a second and only her knees knew about it: her chest, head and arms sailed through a two metre
+   drop as if nothing had happened (Melvin, Dec 29: "she doesnt have landing recovery or anything"). A landing is now three beats:
+     take it   hips drop over planted boots, chest folds, arms (which floated up on the way down) are thrown down and forward
+     hold it   a moment at the bottom, longer the harder she came down
+     get up    legs first, chest after, arms last, and the chest goes a hair past upright before it settles
+   k is how hard: 0 a hop, ~.5 her own jump, 1 a long fall. On the run it is shallower and quicker and her stride goes on underneath.
+   Only her pose changes: where she is, how fast she goes and when she can jump again are untouched. ?land=0 is the old spring. */
+const LANDQ = MOVESQ && QS.get("land") !== "0", _ldA = new THREE.Vector3(), _ldB = new THREE.Vector3(), _ldQ = new THREE.Quaternion();
+const ldEase = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x*x*(3 - 2*x); };
+function landHit(W, vy, running){ W.rec = {t:0, k:Math.max(0, Math.min(1, (-vy - 3)/19)), run:running ? 1 : 0}; }
+function landCurve(R, t){ if(t <= 0) return 0; const f = 1 - .32*R.run, take = .10 + .03*R.k, hold = (.06 + .13*R.k)*(1 - .7*R.run), up = (.36 + .42*R.k)*f;
+  if(t < take) return Math.sin(t/take*Math.PI/2); t -= take + hold; if(t < 0) return 1; if(t < up) return 1 - ldEase(t/up);
+  t -= up; return t < .26 ? -.10*Math.sin(t/.26*Math.PI) : 0; }
+/* before the animation is worked out for the next frame, take last frame's extra turns back off (the mixer leaves a bone alone when its clip
+   has not moved it, so the turns would pile up) */
+function landOff(W){ const fp = W.model && W.model.userData._fp; if(fp && fp.ok) for(const L of fp.legs) if(L.q){ L.up.quaternion.copy(L.q[0]); L.knee.quaternion.copy(L.q[1]); L.foot.quaternion.copy(L.q[2]); }
+  const u = W._ldUndo; if(!u || !u.length) return; for(let i = u.length - 1; i >= 0; i--) u[i][0].quaternion.copy(u[i][1]); u.length = 0; }
+function landStep(W, dt, ground, moving){
+  const L = W._ld || (W._ld = {hip:0, chest:0, arm:0, up:0}), R = W.rec, near = (a, b, s) => a + (b - a)*(1 - Math.exp(-dt*s));
+  let hip = 0, chest = 0, arm = 0, up = 0;
+  if(!W.grounded){ W.rec = null; if(W.vy < -2 && !W.gliding) up = ldEase(1 - (W.y - ground)/Math.max(.1, -W.vy)/.45)*Math.min(1, -W.vy/12); }
+  else if(R){ R.t += dt; R.run = near(R.run, moving ? 1 : 0, 10); const soft = 1 - .42*R.run;
+    hip = Math.max(0, landCurve(R, R.t))*(.17 + .32*R.k)*soft; chest = landCurve(R, R.t - .035)*(.34 + .40*R.k)*soft; arm = landCurve(R, R.t - .07)*(.42 + .40*R.k)*(1 - .25*R.run);
+    if(R.t > 1.9) W.rec = null; }
+  L.hip = near(L.hip, hip, 34); L.chest = near(L.chest, chest, 26); L.arm = near(L.arm, arm, 22); L.up = near(L.up, up, W.grounded ? 14 : 10);
+  if(!W.rec && W.grounded && L.hip < 4e-4) L.hip = 0;
+  W.sag = -L.hip; W.sagV = 0;
+}
+function landPose(W){
+  const L = W._ld, m = W.model; if(!L || !m || (Math.abs(L.chest) < .003 && Math.abs(L.arm) < .003 && L.up < .003)) return;
+  const u = W._ldUndo || (W._ldUndo = []), f = _ldA; W.group.getWorldDirection(f); f.y = 0; if(f.lengthSq() < 1e-8) return; f.normalize();
+  const side = _ldB.crossVectors(_UP, f), sp = m.userData._spine || (m.userData._spine = ["", "1", "2"].map(k => { let h = null; m.traverse(o => { if(!h && o.isBone && o.name.toLowerCase().endsWith("spine" + k)) h = o; }); return h; })),   /* boneOf drops digits, so it cannot tell her three spine bones apart */
+    turn = (n, axis, a) => { const b = typeof n === "string" ? boneOf(m, n) : sp[n]; if(!b || Math.abs(a) < 1e-4) return; u.push([b, b.quaternion.clone()]); fpWorldRotate(b, _ldQ.setFromAxisAngle(axis, a)); };
+  /* +side tips the top of her forward; the head gives most of it back so she keeps looking where she is going */
+  turn(0, side, L.chest*.50); turn(1, side, L.chest*.28); turn(2, side, L.chest*.22); turn("neck", side, -L.chest*.30); turn("mixamorighead", side, -L.chest*.38);
+  /* hanging arms swing forward on -side; +f / -f opens the left / right one away from her ribs */
+  const open = L.arm*.46 + L.up*.75, fwd = L.arm*.42 + L.chest*.80;
+  turn("leftarm", side, -fwd); turn("rightarm", side, -fwd); turn("leftarm", f, open); turn("rightarm", f, -open); turn("leftforearm", side, -L.arm*.30 - L.up*.15); turn("rightforearm", side, -L.arm*.30 - L.up*.15);
+}
 const _fpRef = new THREE.Vector3(), _fpTmp = new THREE.Vector3(), _fpTmp2 = new THREE.Vector3();
 function footPlant(R, heightFn, dt, on, stand){
   const model = R && R.model; if(!model || !FEETQ) return;
@@ -12782,6 +12856,7 @@ function footPlant(R, heightFn, dt, on, stand){
     st = model.userData._fp = {ok: legs.every(L => L.up && L.knee && L.foot), legs, p:0, adj:0, w:0, sw:0, base: model.position.y, fwd: new THREE.Vector3(0, 0, 1)};
   }
   if(!st.ok) return;
+  for(const L of st.legs){ if(!L.q) L.q = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()]; L.q[0].copy(L.up.quaternion); L.q[1].copy(L.knee.quaternion); L.q[2].copy(L.foot.quaternion); }   /* what the clip said, for landOff */
   if(stand && !st.soleTried) fpMeasureSoles(model, st);
   if(!st.soleOk) stand = false;
   const k = Math.min(1, dt*12);
@@ -12798,18 +12873,23 @@ function footPlant(R, heightFn, dt, on, stand){
   /* 1. what each foot needs: walking, the clip's swing shifted by how far this foot's ground is above or below the
         ground under her centre (kept small - a bigger difference is the dock or a stone step, an edge, not a slope);
         standing, the sole's lowest point onto its own ground (her idle holds one foot ~7 cm up, measured) */
-  let drop = 0;
+  let drop = 0, tall = Infinity;
   for(const L of st.legs){
     const c = L.foot.getWorldPosition(_fpV[1]);
     let dw = heightFn(c.x, c.z) - gC; if(!Number.isFinite(dw)) dw = 0; dw = Math.max(-.15, Math.min(.15, dw));
     let ds = dw;
-    if(st.sw > .01){ L.S = fpSole(st, L, heightFn); ds = Number.isFinite(L.S.lo) ? Math.max(-.5, Math.min(.5, -L.S.lo)) : dw; }
+    if(st.sw > .01){ L.S = fpSole(st, L, heightFn); ds = Number.isFinite(L.S.lo) ? Math.max(-.5, Math.min(.5, -L.S.lo + (L.fix || 0))) : dw; }
     L.d = (dw + (ds - dw)*st.sw)*st.w;
     /* a leg can straighten only so far; past that the hips have to come down */
     const a = L.up.getWorldPosition(_fpV[2]), kn = L.knee.getWorldPosition(_fpV[3]);
     const reach = (a.distanceTo(kn) + kn.distanceTo(c))*.995 - a.distanceTo(c);
     if(L.d < 0) drop = Math.min(drop, L.d + Math.max(0, reach));
+    if(LEVEL > 0 && stand){ const l1 = a.distanceTo(kn), l2 = kn.distanceTo(c), far = l1*l1 + l2*l2 - 2*l1*l2*STAND_COS, flat = (a.x - c.x)*(a.x - c.x) + (a.z - c.z)*(a.z - c.z);
+      tall = Math.min(tall, L.d + Math.sqrt(Math.max(.01, far - flat)) - (a.y - c.y)); }
   }
+  /* standing, her hips go to the height where the straighter leg is a relaxed STAND_KNEE degrees at the knee with its boot on
+     the ground: the leg on lower ground decides, so she never stretches. Before this they only ever went DOWN. */
+  if(Number.isFinite(tall)) drop += (Math.max(-.35, Math.min(.35, tall)) - drop)*st.sw;
   /* 2. the hips come down only for a foot its leg cannot reach (plus what the settle check found still in the air) */
   st.p += (drop + st.adj*st.sw - st.p)*k;
   model.position.y = st.base + st.p + sag; model.updateMatrixWorld(true);
@@ -12818,7 +12898,7 @@ function footPlant(R, heightFn, dt, on, stand){
     const lift = L.d - st.p - sag;
     const a = L.up.getWorldPosition(_fpV[1]), b = L.knee.getWorldPosition(_fpV[2]), c = L.foot.getWorldPosition(_fpV[3]);
     const fq = L.foot.getWorldQuaternion(_fpQ[0]).clone();       /* the foot keeps the clip's angle through the bend */
-    if(Math.abs(lift) > .004){
+    if((LEVEL > 0 && stand) || Math.abs(lift) > .004){
       const t = _fpV[4].copy(c); t.y += lift;
       const l1 = a.distanceTo(b), l2 = b.distanceTo(c), want = Math.max(.05, Math.min(l1 + l2 - .002, a.distanceTo(t)));
       /* knee: signed angle about her own hinge axis, so a straight or over-straight clip leg still bends the right way */
@@ -12848,7 +12928,7 @@ function footPlant(R, heightFn, dt, on, stand){
     L.res = 0;
     if(st.sw > .01){
       const S = fpSole(st, L, heightFn), dg = S.front - S.back;
-      if(Math.abs(dg) > .006 && Math.abs(dg)/S.len < .6){
+      if(Math.abs(dg) > (LEVEL > 0 ? 1e-4 : .006) && Math.abs(dg)/S.len < .6){
         const ang = Math.atan2(-Math.max(-.6*S.len, Math.min(.6*S.len, dg)), S.len)*st.sw*st.w;
         const axis = _fpV[4].set(_fsD.z, 0, -_fsD.x).normalize();  /* horizontal, across the foot */
         fpWorldRotate(L.foot, _fpQ[1].setFromAxisAngle(axis, -ang));
@@ -12859,7 +12939,8 @@ function footPlant(R, heightFn, dt, on, stand){
   /* a straight-legged idle cannot reach the last centimetres by bending; if both soles are still up, settle the hips
      (on the lower of the two: settling on the higher one measured worse, 0.026 -> 0.042 on Green). Gain scaled by
      time, so it settles the same at 30 and 120 fps and never rings the hat. */
-  if(st.sw > .5 && st.w > .5){ const r = Math.min(st.legs[0].res, st.legs[1].res);
+  if(LEVEL > 0){ st.adj = 0; for(const L of st.legs){ if(st.sw > .5 && st.w > .5 && Number.isFinite(L.res)) L.fix = Math.max(-.06, Math.min(.06, (L.fix || 0) - L.res*Math.min(1, dt*4))); else L.fix = (L.fix || 0)*(1 - k); } }   /* the last millimetres belong to that foot. Settling the hips for them never got any closer, so she sank into a crouch */
+  else if(st.sw > .5 && st.w > .5){ const r = Math.min(st.legs[0].res, st.legs[1].res);
     if(Number.isFinite(r) && Math.abs(r) > .004) st.adj = Math.max(-.3, Math.min(0, st.adj - r*Math.min(1, dt*4))); }
   else st.adj *= 1 - k;
 }
@@ -13667,7 +13748,7 @@ function walkerUpdate(I, dt, t){
     ground = I.height(W.x, W.z);
     if(W.y < ground) W.y = ground;
   }
-  if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(MOVESQ && !W.mount && W.vy < -3) W.sagV = (W.sagV || 0) + Math.max(-11, W.vy*.66); if(W.vy < -8) auStep(false); } W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
+  if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(LANDQ && !W.mount && W.vy < -3) landHit(W, W.vy, Math.hypot(W.vx, W.vz) > .35); else if(MOVESQ && !W.mount && W.vy < -3) W.sagV = (W.sagV || 0) + Math.max(-11, W.vy*.66); if(W.vy < -8) auStep(false); } W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
   else if(wasGrounded && W.vy <= 0 && (W.y - ground) <= stepDown){ W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
   else W.grounded = false;
 
@@ -13705,9 +13786,11 @@ function walkerUpdate(I, dt, t){
     playClip(W, riding ? "idle" : !W.grounded ? "jump" : (moving ? (jog ? "run" : "walk") : "idle"));
     if(riding){ if(W.current) W.current.timeScale = 1; }
     else if(moving && W.current){ W.current.timeScale = curSpeed / (jog ? STRIDE_JOG : STRIDE_WALK); } else if(W.current) W.current.timeScale = 1;
-    W.mixer.update(dt);
-    if(W.grounded && !W.mount && !W.hop && !W.seated){ if(W.sag || W.sagV) sagStep(W, dt); } else W.sag = W.sagV = 0;
-    footPlant(W, I.height, dt, W.grounded && !W.mount && !W.hop && !W.wet && !W.seated, !moving); }
+    landOff(W); W.mixer.update(dt);
+    if(LANDQ && !W.mount && !W.hop && !W.seated) landStep(W, dt, ground, moving);
+    else if(W.grounded && !W.mount && !W.hop && !W.seated){ if(W.sag || W.sagV) sagStep(W, dt); } else W.sag = W.sagV = 0;
+    footPlant(W, I.height, dt, W.grounded && !W.mount && !W.hop && !W.wet && !W.seated, !moving);
+    if(LANDQ && !W.mount && !W.hop && !W.seated) landPose(W); }
   if(moving && !(RIDEQ && W.mount)){ AU.stepT -= dt; if(AU.stepT <= 0){ if(W.wet) auWade(); else auStep(I.cfg.key==="town"||I.cfg.key==="hub"); AU.stepT = W.wet ? .40 : .34; } } else AU.stepT = 0;
   /* her shadow stays on the ground and softens as she rises, instead of riding up with her */
   if(W.shadow){
@@ -14486,14 +14569,14 @@ function islandUpdate(I, dt, t){
     if(!I.camBlend){ const fb = camFovBase(); if(Math.abs(camera.fov - fb) > .01){ camera.fov += (fb - camera.fov)*Math.min(1, dt*4); camera.updateProjectionMatrix(); } }
   } else if(I.cut){
     /* she stands in her own scene breathing, with her hat riding on her */
-    if(W.mixer){ playClip(W, "idle"); W.mixer.update(dt); footPlant(W, I.height, dt, W.grounded && !W.mount && !W.wet, true); }
+    if(W.mixer){ playClip(W, "idle"); landOff(W); W.mixer.update(dt); footPlant(W, I.height, dt, W.grounded && !W.mount && !W.wet, true); }
     hatPhysics(W, dt);
     cutUpdate(I, dt);
   } else if(I.talk){
     /* in a conversation she stands and listens; talkUpdate turns her, moves the camera and the speaker's head */
     /* on foot she stands and breathes; in the saddle her seated pose is left exactly as it was (the seat is
        re-applied by walkerUpdate, which does not run while she is not in control, so the clip must not run either) */
-    if(W.mixer && !W.mount){ playClip(W, "idle"); W.mixer.update(dt); footPlant(W, I.height, dt, W.grounded && !W.wet, true); }
+    if(W.mixer && !W.mount){ playClip(W, "idle"); landOff(W); W.mixer.update(dt); footPlant(W, I.height, dt, W.grounded && !W.wet, true); }
     hatPhysics(W, dt);
     talkUpdate(I, dt);
   }

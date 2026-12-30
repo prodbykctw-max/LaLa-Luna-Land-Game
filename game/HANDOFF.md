@@ -587,6 +587,31 @@ rebuild of her model; its landmarks (crotch height, knee) are for this one.
 
 Her idle crouch had a second cause: `narrowStance` relaxed the thighs but not the knees and ankles. `STAND` now relaxes all three.
 
+
+### 4.2c Real proportions, jointed hands, standing up straight, landing recovery (build 2026-12-30e)
+
+**Model.** `python3 tools/lala/rebuild.py IN.glb OUT.glb` makes `assets/lala.glb` from the 2026-12-30b model (git 77f34e1a), not from its own output. Same vertex order for the first 95,073 points, so `lala-shadow.idx` still fits; the ten nails are added after them.
+- Proportions, checked against NC State's tables for women (median): shoulder joints .156 to .191 apart, upper arm .190 to .208 (real .221), elbow to fingertip .239 to .267 (real .289), hips .260 to .244 (real .233). Stopped short of the full shoulder width on purpose: all of it flared her ribs. Head untouched. `amount=0..1` dials it.
+- Hands: 30 finger bones (`LeftHandIndex1`...), knuckles, tapered fingers, nails, a relaxed curl. Every clip carries finger tracks: looser in the air, tighter on the run.
+- Every point above the hips is tied to the right bone. Before, her nose, collar and hair were partly tied to her spine and shoulders and stretched when she ran. `tools/lala/stretch.py FILE` counts edges that stretch over .008: 3,345 before, 478 now.
+- The ragged ledge inside her left thigh now takes the smooth right thigh's shape. Sleeve streaks and the bracelet smudge are repainted.
+
+**Standing.** Her idle dropped one hip, and the settling step in `footPlant` lowered her hips every time a boot read a few mm high, which never helped, so she sank into a crouch the longer she stood (knees 104 to 132 degrees after 7 s). `levelHips` levels the pelvis and takes half the hunch out; `footPlant` now sets her hips so the straighter leg is 169 degrees. `?level=0` is the old way, `?slouch=0` keeps the hunch.
+
+**Straight, not twisted (30d).** Her idle was also turned 13 degrees at the pelvis and 21 at the shoulders, so both boots pointed to her right. `levelHips` takes the turn out of the whole body, `TOEOUT` turns each boot about 9 degrees out, and her neck is re-aimed so her face is level. Her nose stretched up to 61% in the jog on the old model; `rebuild.py` ties it to her head only, so 0% in all four clips.
+The file lists every bone twice and both tracks share one array: change it once (`once()` in `levelHips`) or the correction doubles.
+`footPlant` must never skip a standing leg because the lift is near zero: that switch made a knee twitch 6 degrees for one frame.
+Paint and shape cleaned in `rebuild.py`: collar, boot tops, hem, the pale band and shelf at the top of her thighs.
+
+**Arms and joints (30e).** Averages from the 2012 Army survey report (NATICK/TR-15/007, women, median: span 165.7 cm, upper arm flexed 30.4, forearm flexed 26.3, wrist 15.4, stature 162.6). At that height she had a 172.6 cm span and 24 / 22.3 / 15.7 cm girths: too long and too thin. Now 165.6, 27.4, 25.1, 15.8 (relaxed, so under the flexed numbers on purpose), with biceps, triceps, shoulder, elbow and forearm shape. `tools/lala/armgirth.py` measures. This replaces the arm lengths given above.
+Her joints were off centre: hip joints twice too far apart, elbows 2 cm high, ankles 3.5 cm forward. `JNT` in `rebuild.py` puts each in the middle of its limb; `tools/lala/rigcheck.py` audits. Stretched edges 478 to 335. No twist bones: no clip twists a wrist.
+Standing, `ARM_UP` / `ARM_FORE` hang both arms the same way beside her.
+
+**Landing.** `landHit` / `landStep` / `landPose` (above `footPlant`): take it, hold it, get up; deeper and longer the harder she came down, shallower on the run. Pose only. `?land=0` is the old spring.
+
+**The trap, again.** The mixer does not rewrite a bone its clip has not moved, so any turn added after `mixer.update()` must be taken off before the next one. `landOff(W)` does that for her legs, chest and arms: call it before every `W.mixer.update`.
+**And:** `boneOf` drops digits, so it cannot find `Spine1` or `Spine2`.
+
 ## 4.3 The 2026-09-10 v2 rebuild — what it settled, and two more rules
 
 **Her hair was never a mesh problem.** The in-game hair measured pixel-identical to Autosprite's
