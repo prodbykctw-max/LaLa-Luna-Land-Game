@@ -582,7 +582,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-30f";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30j";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -854,6 +854,7 @@ function present(scene){
   if(LIGHTQ) lightFrame(scene);   /* LIGHTQ hook */
   if(FAR_LIST.length) farSkinUpdate();
   if(FARCULL && MODE === "island") farCullUpdate(scene);
+  if(scene.userData.flora) scene.userData.flora();
   renderPass.scene = scene; composer.render();
 }
 /* ===================  REAL LIGHT  (?light=old restores)  ===================
@@ -7220,6 +7221,31 @@ function loadFlora(){
   });
   return FLORA_PENDING;
 }
+/* Only the flowers in view are sent. They are scattered over the whole island, and all of them were drawn on every
+   frame, behind her included. Same flowers, same spots, same picture: the ones the camera cannot see are left out. */
+const FLORACULL = QS.get("floracull") !== "0";   /* ?floracull=0 draws them all again */
+const FLORA_F = new THREE.Frustum(), FLORA_M = new THREE.Matrix4(), FLORA_S = new THREE.Sphere();
+function floraKeep(out, mesh, k){
+  mesh.geometry.computeBoundingSphere(); const b = mesh.geometry.boundingSphere, M = new THREE.Matrix4(), at = new Float32Array(k*4);
+  for(let i=0;i<k;i++){ mesh.getMatrixAt(i, M); FLORA_S.copy(b).applyMatrix4(M); at.set([FLORA_S.center.x, FLORA_S.center.y, FLORA_S.center.z, FLORA_S.radius + .1], i*4); }
+  (out.keep || (out.keep = [])).push({mesh, k, at, m:mesh.instanceMatrix.array.slice(0, k*16), c:mesh.instanceColor ? mesh.instanceColor.array.slice(0, k*3) : null});
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if(mesh.instanceColor) mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+}
+function floraCull(out){
+  if(!out.keep) return;
+  camera.updateMatrixWorld(); FLORA_M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  if(out.was && out.was.equals(FLORA_M)) return;             /* the camera has not moved */
+  (out.was || (out.was = new THREE.Matrix4())).copy(FLORA_M); FLORA_F.setFromProjectionMatrix(FLORA_M);
+  for(const f of out.keep){ const {mesh, k, at, m, c} = f, im = mesh.instanceMatrix, ic = mesh.instanceColor; let n = 0;
+    for(let i=0;i<k;i++){ const j = i*4; FLORA_S.center.set(at[j], at[j+1], at[j+2]); FLORA_S.radius = at[j+3];
+      if(!FLORA_F.intersectsSphere(FLORA_S)) continue;
+      for(let q=0;q<16;q++) im.array[n*16+q] = m[i*16+q];
+      if(c) for(let q=0;q<3;q++) ic.array[n*3+q] = c[i*3+q];
+      n++; }
+    mesh.count = n; if(!n) continue;
+    im.clearUpdateRanges(); im.addUpdateRange(0, n*16); im.needsUpdate = true;
+    if(c){ ic.clearUpdateRanges(); ic.addUpdateRange(0, n*3); ic.needsUpdate = true; } }
+}
 function flowerField(scene, n, sampler, heightFn, cols){
   /* Collect the scatter points ONCE and share them across every piece, so a clover and a daisy can
      stand in the same tuft instead of each species owning its own separate patches. */
@@ -7281,8 +7307,9 @@ function flowerField(scene, n, sampler, heightFn, cols){
       mesh.count = k;
       mesh.instanceMatrix.needsUpdate = true; if(mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.castShadow = false; mesh.receiveShadow = true; mesh.frustumCulled = false;
-      group.add(mesh); out.meshes.push(mesh);
+      group.add(mesh); out.meshes.push(mesh); if(FLORACULL) floraKeep(out, mesh, k);
     }
+    if(FLORACULL) { scene.userData.flora = () => { if(!SLQ || scene.userData.skyLight) floraCull(out); };   /* the shade bake reads the whole field first */ scene.userData.flora.out = out; }
     DBG("FLORA", pieces.length, "pieces,", out.meshes.reduce((a,m)=>a+m.count,0), "instances");
   });
   return out;
