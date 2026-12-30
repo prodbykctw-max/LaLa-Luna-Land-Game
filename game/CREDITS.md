@@ -1,4 +1,4 @@
-# Credits (tree realism, branch `trees-realism`, option C: `?trees=C`)
+# Credits (tree realism, option C: the default trees; `?trees=A` restores the previous ones)
 
 Only the assets of option C are listed here; older assets are credited in HANDOFF.md.
 
