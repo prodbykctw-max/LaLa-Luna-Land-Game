@@ -588,15 +588,20 @@ rebuild of her model; its landmarks (crotch height, knee) are for this one.
 Her idle crouch had a second cause: `narrowStance` relaxed the thighs but not the knees and ankles. `STAND` now relaxes all three.
 
 
-### 4.2c Real proportions, jointed hands, standing up straight, landing recovery (build 2026-12-30c)
+### 4.2c Real proportions, jointed hands, standing up straight, landing recovery (build 2026-12-30d)
 
 **Model.** `python3 tools/lala/rebuild.py IN.glb OUT.glb` makes `assets/lala.glb` from the 2026-12-30b model (git 77f34e1a), not from its own output. Same vertex order for the first 95,073 points, so `lala-shadow.idx` still fits; the ten nails are added after them.
 - Proportions, checked against NC State's tables for women (median): shoulder joints .156 to .191 apart, upper arm .190 to .208 (real .221), elbow to fingertip .239 to .267 (real .289), hips .260 to .244 (real .233). Stopped short of the full shoulder width on purpose: all of it flared her ribs. Head untouched. `amount=0..1` dials it.
 - Hands: 30 finger bones (`LeftHandIndex1`...), knuckles, tapered fingers, nails, a relaxed curl. Every clip carries finger tracks: looser in the air, tighter on the run.
-- Every point above the hips is tied to the right bone. Before, her nose, collar and hair were partly tied to her spine and shoulders and stretched when she ran. `tools/lala/stretch.py FILE` counts edges that stretch over .008: 3,345 before, 462 now.
+- Every point above the hips is tied to the right bone. Before, her nose, collar and hair were partly tied to her spine and shoulders and stretched when she ran. `tools/lala/stretch.py FILE` counts edges that stretch over .008: 3,345 before, 478 now.
 - The ragged ledge inside her left thigh now takes the smooth right thigh's shape. Sleeve streaks and the bracelet smudge are repainted.
 
 **Standing.** Her idle dropped one hip, and the settling step in `footPlant` lowered her hips every time a boot read a few mm high, which never helped, so she sank into a crouch the longer she stood (knees 104 to 132 degrees after 7 s). `levelHips` levels the pelvis and takes half the hunch out; `footPlant` now sets her hips so the straighter leg is 169 degrees. `?level=0` is the old way, `?slouch=0` keeps the hunch.
+
+**Straight, not twisted (30d).** Her idle was also turned 13 degrees at the pelvis and 21 at the shoulders, so both boots pointed to her right. `levelHips` takes the turn out of the whole body, `TOEOUT` turns each boot about 9 degrees out, and her neck is re-aimed so her face is level. Her nose stretched up to 61% in the jog on the old model; `rebuild.py` ties it to her head only, so 0% in all four clips.
+The file lists every bone twice and both tracks share one array: change it once (`once()` in `levelHips`) or the correction doubles.
+`footPlant` must never skip a standing leg because the lift is near zero: that switch made a knee twitch 6 degrees for one frame.
+Paint and shape cleaned in `rebuild.py`: collar, boot tops, hem, the pale band and shelf at the top of her thighs.
 
 **Landing.** `landHit` / `landStep` / `landPose` (above `footPlant`): take it, hold it, get up; deeper and longer the harder she came down, shallower on the run. Pose only. `?land=0` is the old spring.
 

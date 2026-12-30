@@ -14,20 +14,30 @@ def spread(f,n,k=.5):
     a=np.zeros((nu,)+f.shape[1:]); c=np.bincount(inv,minlength=nu); np.add.at(a,inv,f); a/=c.reshape((-1,)+(1,)*(f.ndim-1))
     for _ in range(n): a=(1-k)*a+k*(M@a)
     return a[inv]
+# cloth of the shorts: green, or the dark underside of the hem right beside the green
+_gr=(C[:,1]>=C[:,0]*.86)&(P[:,1]>.50)&(P[:,1]<.68); CLOTH=_gr|((C.mean(1)<72)&(P[:,1]>.50)&(P[:,1]<.62)&(spread(_gr.astype(float),6,.6)>.03))
 # the inside of her left thigh came with a ragged ledge in it; the right one is smooth, so the left skin takes the right's shape
 from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 def thigh(q,sx):
     cy=np.interp(q[:,1],[.36,.42,.5,.57],[.080,.074,.076,.070]); cz=np.interp(q[:,1],[.36,.42,.5,.57],[-.009,.002,.007,.009]); dx=q[:,0]*sx-cy; dz=q[:,2]-cz; return cy,cz,np.arctan2(dz,-dx),np.hypot(dx,dz)
-sk0=(C[:,0]>60)&(C[:,1]<C[:,0]*.80)&(C[:,0]>C[:,2]*1.5)&(P[:,1]>.355)&(P[:,1]<.556)&(np.abs(P[:,0])<.2)
+sk0=(C[:,0]>60)&(C[:,1]<C[:,0]*.80)&(C[:,0]>C[:,2]*1.5)&(P[:,1]>.355)&(P[:,1]<.594)&(np.abs(P[:,0])<.2)
 sel=np.where(sk0&(P[:,0]<0))[0]; _,_,a_,r_=thigh(P[sel],-1);
 src=np.vstack([np.c_[a_+o_,P[sel,1]*22] for o_ in(-2*np.pi,0,2*np.pi)]); rr=np.tile(r_,3); m_=np.abs(src[:,0])<4.2; field=LinearNDInterpolator(src[m_],rr[m_])
-dst=np.where(sk0&(P[:,0]>=0))[0]; cx_,cz_,a2,r2=thigh(P[dst],1); want_=field(np.c_[a2,P[dst,1]*22]); want_=np.where(np.isfinite(want_),want_,r2); k_=sm(.366,.385,P[dst,1])*sm(1.9,1.5,np.abs(a2)); print('left thigh moved by',np.abs((want_-r2)*k_).max().round(4),np.abs((want_-r2)*k_).mean().round(5))
+dst=np.where(sk0&(P[:,0]>=0))[0]; cx_,cz_,a2,r2=thigh(P[dst],1); want_=field(np.c_[a2,P[dst,1]*22]); want_=np.where(np.isfinite(want_),want_,r2); k_=sm(.366,.385,P[dst,1])*sm(1.9,1.5,np.abs(a2)); _c0=CLOTH; k_=k_*sm(.10,.02,spread(_c0.astype(float),7,.6))[dst]; print('left thigh moved by',np.abs((want_-r2)*k_).max().round(4),np.abs((want_-r2)*k_).mean().round(5))
 nr=r2+(want_-r2)*k_; mv=np.zeros((N0,3)); mv[dst,0]=cx_-nr*np.cos(a2)-P[dst,0]; mv[dst,2]=cz_+nr*np.sin(a2)-P[dst,2]; mv=np.where(sk0[:,None],mv,0); cn=np.bincount(inv,minlength=nu); mw=np.zeros((nu,3)); np.add.at(mw,inv,mv); mw/=np.maximum(np.bincount(inv,weights=sk0*1.,minlength=nu),1)[:,None]; P=P+mw[inv]; ledge=np.zeros(N0); ledge[dst]=k_
-near_=np.zeros(N0); near_[dst]=(np.abs(want_-r2)>.0012)*(k_>.02); near_=np.minimum(spread(near_,14)*4,1); near_*=sk0*(P[:,1]<.548)*(P[:,0]>0)   # the skin was folded over at the ledge: let those points slide apart along the new surface
+near_=np.zeros(N0); near_[dst]=(np.abs(want_-r2)>.0012)*(k_>.02); near_=np.minimum(spread(near_,14)*4,1); clothy=CLOTH; off_=sm(.10,.02,spread(clothy.astype(float),7,.6)); near_*=off_*sk0*(P[:,1]<.585)*(P[:,0]>0)   # the skin was folded over at the ledge: let those points slide apart along the new surface
 nd_=np.where(near_>.02)[0]
 for _ in range(60):
     P=P+(spread(P,1,1.)-P)*near_[:,None]; cx_,cz_,a3,r3=thigh(P[nd_],1); w3=field(np.c_[a3,P[nd_,1]*22]); w3=np.where(np.isfinite(w3),w3,r3); r4=r3+(w3-r3)*sm(1.9,1.5,np.abs(a3)); P[nd_,0]=cx_-r4*np.cos(a3); P[nd_,2]=cz_+r4*np.sin(a3)
 ledge=np.maximum(ledge,near_)
+# a rough shelf runs round both thighs just under the hem: iron it out along the leg (skin only, the cuff is its own shell)
+shelf=sk0*sm(.515,.535,P[:,1])*sm(.592,.584,P[:,1]); shelf=np.minimum(shelf,sk0)*off_   # never the points that hold the hem
+for lam in[.6,-.62]*22: P=P+(spread(P,1,1.)-P)*(lam*shelf)[:,None]
+ledge=np.maximum(ledge,shelf)
+# the inside of her left cuff is torn: relax just that patch
+green=(C[:,1]>=C[:,0]*.92)&(C[:,0]<110)&(P[:,1]>.51)&(P[:,1]<.66); fade=(P[:,0]>0)*sm(.072,.058,P[:,0])*sm(.004,.014,P[:,0])*sm(.606,.590,P[:,1])*sm(.515,.522,P[:,1]); fade=fade*(1-sk0)
+for lam in[.55,-.57]*16: P=P+(spread(P,1,1.)-P)*(lam*fade)[:,None]
+ledge=np.maximum(ledge,fade)
 x,y,z=P.T; ax=np.abs(x); sg=np.sign(x)
 # ---- what each point is
 lum=C.mean(1); chroma=(C[:,0]-C[:,2])/np.maximum(C[:,0],1); dark=(lum<62)&(y>.84)&(ax<.105); hairish=(dark&(chroma>.37)).astype(float); hair=spread(hairish,14,.6)>.5; hair|=(y>.955)&dark; hair&=~((z>-.045)&((y<.915)|((y<.945)&(ax<.072)))); hair&=y>.84
@@ -170,9 +180,27 @@ Lc=lambda z:.3756+np.clip((.029-z)/.040,-.2,1.2)*.0064; Rc=lambda z:.3922+np.cli
 skinv=(C[:,0]>105)&(C[:,0]>C[:,2]*1.45)&(C[:,1]<C[:,0]*.75)&(C[:,1]>C[:,0]*.42); blackv=(C.max(1)<62)&(C[:,0]-C[:,2]<16)
 def only(mask,n):
     m=mask.astype(float); a=spread(C*m[:,None],n,.7); b_=spread(m,n,.7); return a/np.maximum(b_,1e-9)[:,None],b_>1e-4
-thighv=(y>.350)&(y<.545)&(ax<.21); wristv=(ax>.385)&(ax<.432)&(y>.84); slv=(ax>.13)&(ax<.385)&(y>.80)
-t1,k1=only(thighv&skinv,700); t2,k2=only(wristv&skinv&(C[:,0]>150),40); t3,k3=only(slv&blackv,60); goldc=np.median(C[(ax>.379)&(ax<.390)&(y>.84)&(C[:,0]>190)&(C[:,2]<60)],0); print('gold',goldc)
-Tc=np.where(thighv[:,None],t1,np.where((ax>Rc(z))[:,None],t2,t3)); okv=np.where(thighv,k1&(C[:,0]>60)&(C[:,1]<C[:,0]*.80),np.where(ax>Rc(z),k2,k3)); new=tex.copy(); got=np.zeros((th,tw),bool); part=thighv|wristv|slv; ft=I[part[I].all(1)&okv[I].all(1)]; print('repainting',len(ft),'triangles')
+thighv=(y>.350)&(y<.594)&(ax<.21)&(C[:,0]>C[:,1]*1.15);
+# edges between skin and cloth: decide which side each point is on, smooth that line, and paint each side its own colour
+lumv=C.mean(1); goldv=(C[:,2]<C[:,0]*.17)&(C[:,0]>75)
+EDG=[('collar',(y>.855)&(y<.955)&(ax<.115)&~hair&~ear,(lumv>74)&~goldv,blackv,34),('hem',(y>.525)&(y<.625)&(ax<.21),(C[:,0]>66)&(C[:,1]<C[:,0]*.80)&~clothy,clothy,4),
+     ('boots',(y>.285)&(y<.405)&(ax<.21),(C[:,0]>128),(C[:,0]<92)&(C[:,0]>C[:,1]*1.2),40)]
+def only2(mask,n):
+    m=mask.astype(float); a_=spread(C*m[:,None],n,.7); b2=spread(m,n,.7); med=np.median(C[mask],0); g_=sm(.0005,.01,b2)[:,None]; return a_/np.maximum(b2,1e-9)[:,None]*g_+med*(1-g_)
+from scipy.sparse.csgraph import connected_components as CC_
+def tidy(l):
+    lu=np.zeros(nu,bool); lu[inv]=l
+    for v in(True,False):
+        m=np.where(lu==v)[0]; k,c_=CC_(M[m][:,m],directed=False); n=np.bincount(c_); lu[m[n[c_]<150]]=not v
+    return lu[inv]
+edges=[]; edgev=np.zeros(N0,bool)
+ridge=((P-spread(P,8,.6))*Nn).sum(1); chain=(z>0)&(y>.868)&(y<.950)&(((np.abs(ax-(.004+(y-.888)*.70))<.0075)&(ridge>.00045)&(y>.884))|(np.hypot(x,y-.882)<.0155)); chain=spread(chain.astype(float),1)>.2; print('necklace points kept',chain.sum())
+for nme,reg,sk2,cl2,n_ in EDG:
+    lab_=spread(np.where(sk2,1.,np.where(cl2,0.,.5)),9 if nme=='hem' else 14,.6); f_=spread(tidy(lab_>.5).astype(float),n_,.6); band_=reg&(spread(((f_>.04)&(f_<.96)).astype(float),10,.6)>.02); band_=band_&(~chain if nme=='collar' else True); edges.append((nme,band_,f_,only(((y<.535)&(y>.36)&(ax<.21))&skinv,1500)[0] if nme=='hem' else only2(sk2&reg&(lab_>.9),120),only2(cl2&reg&(lab_<.1),120))); edgev|=band_; print(nme,'edge points',band_.sum())
+wristv=(ax>.385)&(ax<.432)&(y>.84); slv=(ax>.13)&(ax<.385)&(y>.80)
+t1,k1=only(thighv&skinv&(y<.535)&(y>.36),1500); t2,k2=only(wristv&skinv&(C[:,0]>150),40); t3,k3=only(slv&blackv,60); goldc=np.median(C[(ax>.379)&(ax<.390)&(y>.84)&(C[:,0]>190)&(C[:,2]<60)],0); print('gold',goldc)
+_d=thighv&(y>.515); print('pale band points',_d.sum(),'have a target',(k1&_d).sum(),'pass',((C[:,1]<C[:,0]*.80)&(C[:,0]>60)&_d).sum(),'their colour',np.median(C[_d],0),'target',np.median(t1[_d&k1],0) if (_d&k1).any() else None)
+Tc=np.where(thighv[:,None],t1,np.where((ax>Rc(z))[:,None],t2,t3)); okv=np.where(thighv,k1&(C[:,0]>60)&(C[:,1]<C[:,0]*.80),np.where(ax>Rc(z),k2,k3)); new=tex.copy(); got=np.zeros((th,tw),bool); part=thighv|wristv|slv; part&=~edgev; ft=I[part[I].all(1)&okv[I].all(1)]; print('repainting',len(ft),'triangles')
 uvp=(UV%1)*[tw,th]
 for f_ in ft:
     q=uvp[f_]; lo=np.floor(q.min(0)-1).astype(int); hi=np.ceil(q.max(0)+1).astype(int)
@@ -182,10 +210,21 @@ for f_ in ft:
     w0=((b[1]-c[1])*(gx+.5-c[0])+(c[0]-b[0])*(gy+.5-c[1]))/dn; w1=((c[1]-a[1])*(gx+.5-c[0])+(a[0]-c[0])*(gy+.5-c[1]))/dn; w2=1-w0-w1; m=(w0>-.35)&(w1>-.35)&(w2>-.35); inside=(w0>=0)&(w1>=0)&(w2>=0); m&=inside|~got[gy,gx]
     if not m.any(): continue
     ww=np.stack([w0[m],w1[m],w2[m]],1); pos=ww@P[f_]; tg=ww@Tc[f_]; Y_,X_=gy[m],gx[m]; now=tex[Y_,X_]; axx=np.abs(pos[:,0])
-    if thighv[f_].all(): k=sm(.352,.372,pos[:,1])*sm(.540,.515,pos[:,1])*.92; k=k*((now[:,0]>55)&(now[:,1]<now[:,0]*.80))
+    if thighv[f_].all(): k=sm(.352,.372,pos[:,1])*sm(.596,.590,pos[:,1])*.95; k=k*((now[:,0]>55)&(now[:,1]<now[:,0]*.80))
     else:
         L_,R_=Lc(pos[:,2]),Rc(pos[:,2]); cuff=(axx>L_)&(axx<R_); hd_=axx>=R_; tg=np.where(cuff[:,None],goldc*(.80+.20*sm(.875,.905,pos[:,1]))[:,None],tg); far=np.linalg.norm(now-tg,axis=1); k=np.where(cuff,.85,np.where(hd_,sm(.428,.405,axx)*.9,sm(10,26,far)))
     new[Y_,X_]=now+(tg-now)*k[:,None]; got[Y_[inside[m]],X_[inside[m]]]=True
+for nme,band_,f_,cs,cc in edges:
+    got2=np.zeros((th,tw),bool)
+    for t_ in I[band_[I].any(1)&(~chain[I].any(1) if nme=='collar' else True)]:
+        q=uvp[t_]; lo=np.maximum(np.floor(q.min(0)-1).astype(int),0); hi=np.minimum(np.ceil(q.max(0)+1).astype(int),[tw,th])
+        if (hi-lo).max()>60 or (hi<=lo).any(): continue
+        gx,gy=np.meshgrid(np.arange(lo[0],hi[0]),np.arange(lo[1],hi[1])); a,b,c=q; dn=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1])
+        if abs(dn)<1e-9: continue
+        w0=((b[1]-c[1])*(gx+.5-c[0])+(c[0]-b[0])*(gy+.5-c[1]))/dn; w1=((c[1]-a[1])*(gx+.5-c[0])+(a[0]-c[0])*(gy+.5-c[1]))/dn; w2=1-w0-w1; m=(w0>-.35)&(w1>-.35)&(w2>-.35); inside=(w0>=0)&(w1>=0)&(w2>=0); m&=inside|~got2[gy,gx]
+        if not m.any(): continue
+        ww=np.stack([w0[m],w1[m],w2[m]],1); fv=ww@f_[t_]; Y_,X_=gy[m],gx[m]; now=tex[Y_,X_]; lu=now.mean(1); isgold=(now[:,2]<now[:,0]*.21)&(now[:,0]>70)&False
+        side=sm(.44,.56,fv)[:,None]; A_=ww@cs[t_]; B_=ww@cc[t_]; base_=A_*side+B_*(1-side); near2=np.linalg.norm(now-base_,axis=1); k=(sm(12,34,near2) if nme=='boots' else np.where(fv>.5,sm(3,12,near2),sm(12,34,near2)))*(~isgold); new[Y_,X_]=now+(base_-now)*k[:,None]; got2[Y_[inside[m]],X_[inside[m]]]=True
 bio=io.BytesIO(); Image.fromarray(np.clip(new+.5,0,255).astype(np.uint8)).save(bio,'WEBP',quality=94,method=6); newimg=bio.getvalue(); iv=g.j['images'][0]['bufferView']; g.j['images'][0]['mimeType']='image/webp'
 # ---- write it all back
 n=len(Pf); vb=np.zeros((n,52),np.uint8); a,o0,st,t,c=g.loc(A['POSITION']); base0=g.j['bufferViews'][a['bufferView']].get('byteOffset',0)
