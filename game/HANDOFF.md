@@ -2232,7 +2232,7 @@ lower one - applied to a diagnosis instead of to a status.
 
 # Tree realism: options tried, Melvin's pick, state of `?trees=C` (branch `trees-realism`)
 
-**Status (round 6): Melvin picked "Match willow green, then ship". C (ez-tree) is now the DEFAULT on branch `trees-realism`, main merged through build `2026-12-30e` (#26), BUILD not bumped. `?trees=A` restores the previous trees. Not merged to main, not deployed. Rounds 3-5 below are history.**
+**Status (round 6): Melvin picked "Match willow green, then ship". C (ez-tree) is now the DEFAULT on branch `trees-realism`, main merged through build `2026-12-30f` (#27), BUILD not bumped. `?trees=A` restores the previous trees. Not merged to main, not deployed. Rounds 3-5 below are history.**
 
 ## Options tried
 - **A** current trees (unchanged, default). **B** shading-only on A, dropped. **D** scanned glTF, dropped. **C** ez-tree (MIT) procedural broadleaf, instanced: Melvin's pick.
@@ -2307,13 +2307,13 @@ Crown screen area vs A (same frames): hub close 103%, hub follow 113%, green fol
 - **Sky light (from main) and C trees:** the bake collects only visible meshes, and C's instanced trees are hidden at that moment, so trees cast no open-sky shade. `treeField` now puts every instance's FAR level on the bake's own layer while a bake runs (`I.treeBakes`), and puts it back after.
 - **Seeded stream:** C skipped building the shipped bark and leaf meshes, and building a mesh spends seeded draws (uuids), so rocks moved and one moon on Green became unreachable. C now builds them empty and drops them. `qa/collcmp.mjs`: colliders and moons identical, A = C = default, all five islands.
 - **Willow tint:** `WTINT` = .46/.44/.27 (was .80/.66/.44). The sky light darkens A but had not darkened the willow as much, hence the large step.
-- **Colour, A vs C (H / S / V):** willow_close 93.6/.503/.338 vs 93.8/.448/.348; 36 u willow 96.0/.407/.379 vs 95.7/.354/.415; bush 77.1/.566/.455 vs 80.8/.549/.421; hub close 88.3/.467/.391 vs 90.0/.443/.425; hub follow 87.9/.482/.399 vs 86.5/.405/.450; hub backlit 80.4/.403/.472 vs 79.6/.351/.518; green follow 84.3/.489/.431 vs 84.5/.384/.440. Willow hue and value are inside 3 deg / .04. Saturation is .02-.11 lower in C in every frame. Hub follow (+.051) and backlit (+.046) value are now above the .04 target (A got darker under the sky light than C did).
+- **Colour, A vs C (H / S / V):** willow_close 93.6/.504/.338 vs 94.3/.446/.349; 36 u willow 96.0/.407/.379 vs 96.0/.355/.414; bush 77.7/.566/.444 vs 80.7/.549/.421; hub close 88.3/.467/.391 vs 90.0/.442/.426; hub follow 87.9/.481/.399 vs 86.5/.406/.450; hub backlit 80.6/.403/.473 vs 79.6/.351/.518; green follow 84.5/.488/.431 vs 84.3/.386/.441. Willow hue and value are inside 3 deg / .04. Saturation is .02-.11 lower in C in every frame. Hub follow (+.051) and backlit (+.046) value are now above the .04 target (A got darker under the sky light than C did).
 - **Seen:** in the grove view the willow reads darker than the C oaks beside it (it is matched to A's willow, not to C's oaks).
 - **framebudget at the spawn, default C vs main (tris / calls):** hub 1.32M/218 vs 1.20M/170; green 2.60M/403 vs 1.77M/316 (1.46x); gr 1.54M/303 vs 1.54M/290; sanity 2.31M/535 vs 1.94M/458 (1.19x); town 2.17M/620 vs 2.16M/610.
 - **Phone main pass tris, A -> C (qa/treelineup budget):** hub 721k -> 686k, green 1,090k -> 1,207k (1.11x), gr 923k -> 923k, sanity 723k -> 708k, town 998k -> 998k. Green desktop main 1.30x, shadow 2.01x.
-- **Load (SwiftShader, `qa/skycost.mjs`):** sky-light bake A / C: hub 18-19 s / 28 s, green 18 s / 37 s (near-level occluders would have been 60 / 89 s). A real GPU is UNMEASURED.
+- **Load (SwiftShader, `qa/skycost.mjs`):** sky-light bake A / C: hub 21-24 s / 35 s, green 14 s / 27 s (near-level occluders would have been 78 / 66 s; runner speed varies between runs). A real GPU is UNMEASURED.
 - **Quality tiers (`STEADY`, #24):** they act on pixel ratio, sun shafts, shadow rate and bloom, so C trees follow them; C keeps its own distance LOD (near 22 u on phones, 40 u else).
-- **Proof:** console 0 errors on all five; `?trees=A` vs main pixel diffs are inside the main-vs-main noise floor on hub / green / gr / sanity, town is noisy in both; default vs `?trees=C` likewise. traversal, questpath, instcheck, reach, mobile, scale, vcheck, vaudit match main. worldcheck exit 1 and determinism DIFFERs happen on main too.
+- **Proof:** console 0 errors on all five; `?trees=A` vs main pixel diffs are inside the main-vs-main noise floor on hub / green / gr / sanity, town is noisy in both; default vs `?trees=C` likewise. traversal, questpath, instcheck, reach, mobile, scale, vcheck, vaudit, camera match main (farm run r9 on the 30f merge). worldcheck exit 1 and determinism DIFFERs happen on main too.
 
 ## Proof (qa/out/treelineup, gitignored; regenerate with farm jobs + `python3 qa/treecompose.py <farm dirs, comma separated> <out dir>`)
 lineup_hub_{close,follow,wide,crop,backlit}.jpg, lineup_green_{follow,wide,grove,willow,willow_close,bush}.jpg, lineup_hub_wind.mp4. Latest C frames: farm t9 (hub stills) and t8 (green stills, wind); A frames: t5 / tl5.
