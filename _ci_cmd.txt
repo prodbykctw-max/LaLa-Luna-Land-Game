@@ -1,0 +1,1 @@
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --query=trees=A --tag=new --islands=gr; QA_ROOT=$BASE node qa/instab.mjs --tag=old --islands=gr; QA_ROOT=$BASE node qa/instab.mjs --tag=old2 --islands=gr; echo ==DIFF old-old2; node qa/sanityperf_diff.mjs old old2 gr; echo ==DIFF old-new; node qa/sanityperf_diff.mjs old new gr
