@@ -2041,10 +2041,10 @@ function treeField(variants, tag){
     };
     (I.cItems || (I.cItems = {}))[tag] = items;      /* QA: where the instances stand */
     /* SKY LIGHT: the bake finds its occluders among visible meshes at the moment it starts, and these meshes are hidden / thinned per frame by `update`, so
-       they would never be found and trees would cast no open-sky shade. While a bake runs, every instance of the near level is put on show on the bake's own
+       they would never be found and trees would cast no open-sky shade. While a bake runs, every instance of the far level (a third of the triangles, same outline: the near level made the bake 3 to 4 times as long as A's) is put on show on the bake's own
        layer only (the game's camera does not draw them), and put back when it ends. */
     const bakeOn = () => { I._treeBaking = true; for(const g of groups) g.lv.forEach((ms, l) => ms.forEach(m => { const ud = m.userData; if(!ud.bk) ud.bk = {v: m.visible, c: m.count, mask: m.layers.mask};
-      if(l === (window.__TREEOCC ?? 0)){ m.count = g.own.length; for(let i = 0; i < g.own.length; i++) m.setMatrixAt(i, g.own[i].m); m.instanceMatrix.needsUpdate = true; m.visible = true; m.layers.set(SL_OCC); } else m.visible = false; })); };
+      if(l === (window.__TREEOCC ?? 1)){ m.count = g.own.length; for(let i = 0; i < g.own.length; i++) m.setMatrixAt(i, g.own[i].m); m.instanceMatrix.needsUpdate = true; m.visible = true; m.layers.set(SL_OCC); } else m.visible = false; })); };
     const bakeOff = () => { for(const g of groups) g.lv.forEach(ms => ms.forEach(m => { const b = m.userData.bk; if(!b) return; m.visible = b.v; m.count = b.c; m.layers.mask = b.mask; delete m.userData.bk; })); I._treeBaking = false; };
     (I.treeBakes || (I.treeBakes = [])).push({on: bakeOn, off: bakeOff});
     (I.treeLods || (I.treeLods = [])).push(update);
