@@ -1,0 +1,91 @@
+==NEW float
+   in motion: 0 of 4 states off the ground
+
+== hub: 9 characters, 0 not touching the ground
+   in motion: 2 of 14 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== green: 14 characters, 1 not touching the ground
+   FLOAT       2u   ground   2.63  foot   4.63   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== gr: 12 characters, 1 not touching the ground
+   FLOAT    1.93u   ground   0.45  foot   2.38   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== sanity: 12 characters, 1 not touching the ground
+   FLOAT    2.01u   ground   0.47  foot   2.48   Ollie the postman
+   in motion: 23 of 41 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+     SUNK    -1.13u  crowd:fan4 [walking]
+     SUNK    -1.13u  crowd:fan4 [idle]
+     SUNK    -1.12u  crowd:fan7 [idle]
+     SUNK    -1.12u  crowd:fan7 [walking]
+     SUNK    -1.08u  crowd:fan12 [idle]
+     SUNK    -1.08u  crowd:fan12 [walking]
+     SUNK    -1.03u  crowd:fan6 [idle]
+     SUNK    -1.03u  crowd:fan6 [walking]
+
+== town: 50 characters, 10 not touching the ground
+   FLOAT    1.93u   ground   2.99  foot   4.92   Ollie the postman
+   SUNK    -0.88u   ground   4.17  foot   3.29   crowd:fan10
+   SUNK    -0.87u   ground   5.41  foot   4.55   crowd:fan6
+   SUNK    -0.82u   ground   2.65  foot   1.83   crowd:fan3
+   SUNK    -0.64u   ground   3.15  foot   2.51   crowd:fan9
+   SUNK    -0.63u   ground   3.18  foot   2.55   crowd:fan12
+   SUNK     -0.4u   ground   9.15  foot   8.75   crowd:fan10
+   SUNK    -0.38u   ground   9.89  foot   9.51   crowd:fan5
+   SUNK    -0.17u   ground   5.89  foot   5.72   crowd:fan5
+   SUNK    -0.16u   ground   9.92  foot   9.76   crowd:fan10
+rc=0
+==OLD float
+   in motion: 0 of 4 states off the ground
+
+== hub: 9 characters, 0 not touching the ground
+   in motion: 2 of 14 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== green: 14 characters, 1 not touching the ground
+   FLOAT    1.93u   ground   2.43  foot   4.37   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== gr: 12 characters, 1 not touching the ground
+   FLOAT    1.93u   ground   0.43  foot   2.37   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== sanity: 12 characters, 1 not touching the ground
+   FLOAT    1.93u   ground   0.37  foot    2.3   Ollie the postman
+   in motion: 24 of 41 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+     SUNK    -1.07u  crowd:fan3 [idle]
+     SUNK    -1.07u  crowd:fan3 [walking]
+     SUNK    -1.06u  crowd:fan1 [idle]
+     SUNK    -1.06u  crowd:fan1 [walking]
+     SUNK    -1.01u  crowd:fan12 [walking]
+     SUNK    -0.89u  crowd:fan8 [idle]
+     SUNK    -0.89u  crowd:fan8 [walking]
+     SUNK    -0.88u  crowd:fan6 [idle]
+
+== town: 50 characters, 8 not touching the ground
+   FLOAT    2.01u   ground   2.28  foot   4.29   Ollie the postman
+   SUNK    -0.89u   ground   5.34  foot   4.44   crowd:fan8
+   SUNK    -0.86u   ground   4.15  foot   3.29   crowd:fan10
+   SUNK    -0.85u   ground   5.39  foot   4.55   crowd:fan6
+   SUNK    -0.72u   ground    9.4  foot   8.68   crowd:fan9
+   SUNK    -0.46u   ground   9.21  foot   8.75   crowd:fan10
+   SUNK    -0.34u   ground   6.34  foot      6   crowd:fan6
+   SUNK    -0.22u   ground   2.02  foot    1.8   crowd:fan6
+rc=0
+rc=0
