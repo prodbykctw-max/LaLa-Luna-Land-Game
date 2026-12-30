@@ -174,7 +174,7 @@ body.walk .topbtn{display:block}
   #ovTitle .card{max-width:760px;padding:18px 26px;display:grid;grid-template-columns:.85fr 1.15fr;column-gap:28px;align-items:center}
   #ovTitle .eyebrow{grid-area:1/1;align-self:end;margin:0 0 8px}#ovTitle h1{grid-area:2/1/5/2;align-self:start;font-size:46px}
   #ovTitle .body{grid-area:1/2/3/3;margin:0;font-size:12.5px;line-height:1.55}#ovTitle #bBegin{grid-area:3/2;justify-self:center;margin-top:12px}#ovTitle .lbar{grid-area:4/2}
-  #ovTitle #bTitleReset{grid-area:5/2;justify-self:center;margin-top:6px!important}
+  #ovTitle #titleMore{grid-area:5/2;justify-self:center}#ovTitle #titleMore button{margin-top:6px!important}
 }
 /* was bottom:200px, chosen to clear a touch joystick that should never have been on
    desktop at all. With the stick correctly gated to .touch this sits where it belongs. */
@@ -191,15 +191,16 @@ body.walk.desktop #khint{display:block}
 .ov.hide{display:grid!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s ease,visibility 0s linear .26s}
 .ov.hide .card{transform:translateY(10px)}
 @media(prefers-reduced-motion:reduce){.ov,.ov.hide{transition:none}.ov .card,.ov.hide .card{transition:none;transform:none}}
-#creditSplash{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:28px;transition:opacity .9s ease;animation:csOut .9s ease 3.4s forwards}
-@keyframes csOut{to{opacity:0;visibility:hidden}}
-#creditSplash[hidden]{display:none}
-#creditSplash.out{opacity:0;pointer-events:none}
-#creditSplash .cs-in{max-width:420px;text-align:center;opacity:0;animation:csIn .9s ease .15s forwards}
-#creditSplash .cs-t{font-family:inherit;font-size:11px;letter-spacing:.01em;color:#FFF6D6;opacity:.8;margin-bottom:14px}
-#creditSplash p{margin:0;font-size:7.5px;line-height:1.6;letter-spacing:.02em;color:#fff;opacity:.5}
-@keyframes csIn{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#creditSplash .cs-in{animation:none;opacity:1}}
+/* Credits: its own card off the title card's Credits button, like his other games (Dec 30). Not on the loading screen. */
+#creditsList{margin-top:18px;max-height:min(52vh,420px,max(110px,calc(100dvh - 260px)));overflow:auto;text-align:left;padding-right:6px;overscroll-behavior:contain}
+#creditsList .cr-lic{font-size:12.5px;line-height:1.6;opacity:.72;margin:0 0 6px}
+#creditsList .cr-h{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:20px;color:var(--moon);margin:16px 0 4px}
+#creditsList ul{list-style:none;margin:0;padding:0}
+#creditsList li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid rgba(247,241,230,.09);font-size:12.5px;line-height:1.4}
+#creditsList .cr-w{opacity:.9}#creditsList .cr-a{opacity:.55;text-align:right;flex:0 0 auto;max-width:45%}
+@media (max-width:420px){#creditsList li{flex-direction:column;gap:2px}#creditsList .cr-a{text-align:left;max-width:none}}
+@media (max-height:480px){#ovCredits{padding:12px}#ovCredits .card{padding:14px 26px}#ovCredits .eyebrow{display:none}#ovCredits h1{font-size:28px!important}#creditsList{margin-top:6px;max-height:calc(100dvh - 170px)}#ovCredits #bCredits{margin-top:10px}}
+#titleMore{white-space:nowrap}#titleMore:has([data-armed]){white-space:normal}#titleMore button{padding-left:18px;padding-right:18px}
 .card{max-width:460px;width:100%}
 .eyebrow{font-size:14px;letter-spacing:.01em;opacity:.5;margin-bottom:16px}
 h1{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-weight:400;
@@ -323,9 +324,6 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 </style>
 </head>
 <body class="walk">
-<!-- The model credits the CC BY licence asks for, shown once on a black screen while the game loads instead of on the
-     title card (Melvin, Oct 27: they were crowding the title). It fades by itself; a tap skips it. -->
-<div id="creditSplash"><div class="cs-in"><div class="cs-t">Lala Luna Land</div><p id="animalCredits">Animals from Sketchfab, CC BY 4.0: "Farm Cow Animated Dairy cattle" by Rukh3D · "PBR Velociraptor (Animated)" by Ferocious Industries · "Animated Argentinosaurus (Free)" by Anees Animates · "Chicken" by MAXDESIGN-3D · "Horse" by MAXDESIGN-3D · "Horse Rigged(Game Ready)" by abhayexe · "Bull" by stealth86 · "Lizard" by Froggreen · "Lizard" by LostBoyz2078 · "low poly animated and rigged gecko model" by Msassasa · "Bored-monkey-h-bosch-v-van-gogh-mashup" by eyork4633 · "Flamingosf" by kenchoo · "Pteranodon (Animated)" by Chistodrako._. · "parrot rebuilt" by kenchoo · "Parrot" by NewGameDeveloper · "Hermit Crab" by kenchoo · "Sea Turtle Lowpoly Animated" by kenchoo · "Sea Turtle" by Eloi · "Model 53A - Flatback Sea Turtle" by DigitalLife3D · "Bottlenose Dolphin" by popcornbag · "Game-Ready dolphin (Swimming)" by Allie2k · "blue powder tang" by Major · "seagull" by teacherap123 · "Seagulls animated" by vicente betoret ferrero. Items: "Carrot (.c4d and .fbx)" by NeoT1 · "Low-Poly 3D Folded Letter Paper" by Produk Cerdas · "Ink Bottle with Quill" by Matthew Collings · "Vintage Hurricane Lantern" by Chris Torres · "Cowboy boots" by Joe Roechow · "Regency period fan" by Tees Valley Secret Heritage · "Diadem" by Akeyon · "old desk" by deea_jo.<span id="bldCredits"> Buildings: "Amsterdam Canal House by Jungle Jim" and "Amsterdam Canal House" by Jungle Jim · "Stylized Amsterdam House" by ChrisCLP · "DAE Rowhomes - Amsterdam" by Vladimir Prisacaru · "Dutch House" by Bjarne Stokhof · "Casario Colonial Centro Histórico de Paraty" by DanielGrps · "Colonial House" by luahart · "Mexican House 3" and "Mexican House 4" by Hollow_Soul_09 · "Low Poly Portuguese Village House 1" and "3" by AlexFerrart3D · "Bungalow game ready" by Maria So.</span> Optimised for the game.</p></div></div>
 
 <div id="vig"></div><div id="flash"></div><div id="grain"></div>
 
@@ -378,7 +376,63 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
      open. Walk the grounds first. She left notes.</p>
   <button id="bBegin">Step outside</button>
   <div class="lbar" id="titleBar"><i id="titleBarI"></i></div>
-  <button class="ghost" id="bTitleReset" style="margin-top:10px">Start over</button>
+  <div id="titleMore"><button class="ghost" id="bTitleReset" style="margin-top:10px">Start over</button><button class="ghost" id="bTitleCredits" style="margin-top:10px">Credits</button></div>
+</div></div>
+
+<div class="ov hide" id="ovCredits" role="dialog" aria-modal="true" aria-labelledby="ovCreditsH"><div class="card">
+  <div class="eyebrow">Lala Luna Land</div>
+  <h1 id="ovCreditsH" style="font-size:40px">Credits</h1>
+  <div id="creditsList">
+    <p class="cr-lic">3D models from Sketchfab, used under CC BY 4.0 and optimised for the game.</p>
+    <div id="crAnimals"><div class="cr-h">Animals</div><ul>
+      <li><span class="cr-w">"Farm Cow Animated Dairy cattle"</span><span class="cr-a">Rukh3D</span></li>
+      <li><span class="cr-w">"PBR Velociraptor (Animated)"</span><span class="cr-a">Ferocious Industries</span></li>
+      <li><span class="cr-w">"Animated Argentinosaurus (Free)"</span><span class="cr-a">Anees Animates</span></li>
+      <li><span class="cr-w">"Chicken"</span><span class="cr-a">MAXDESIGN-3D</span></li>
+      <li><span class="cr-w">"Horse"</span><span class="cr-a">MAXDESIGN-3D</span></li>
+      <li><span class="cr-w">"Horse Rigged(Game Ready)"</span><span class="cr-a">abhayexe</span></li>
+      <li><span class="cr-w">"Bull"</span><span class="cr-a">stealth86</span></li>
+      <li><span class="cr-w">"Lizard"</span><span class="cr-a">Froggreen</span></li>
+      <li><span class="cr-w">"Lizard"</span><span class="cr-a">LostBoyz2078</span></li>
+      <li><span class="cr-w">"low poly animated and rigged gecko model"</span><span class="cr-a">Msassasa</span></li>
+      <li><span class="cr-w">"Bored-monkey-h-bosch-v-van-gogh-mashup"</span><span class="cr-a">eyork4633</span></li>
+      <li><span class="cr-w">"Flamingosf"</span><span class="cr-a">kenchoo</span></li>
+      <li><span class="cr-w">"Pteranodon (Animated)"</span><span class="cr-a">Chistodrako._</span></li>
+      <li><span class="cr-w">"parrot rebuilt"</span><span class="cr-a">kenchoo</span></li>
+      <li><span class="cr-w">"Parrot"</span><span class="cr-a">NewGameDeveloper</span></li>
+      <li><span class="cr-w">"Hermit Crab"</span><span class="cr-a">kenchoo</span></li>
+      <li><span class="cr-w">"Sea Turtle Lowpoly Animated"</span><span class="cr-a">kenchoo</span></li>
+      <li><span class="cr-w">"Sea Turtle"</span><span class="cr-a">Eloi</span></li>
+      <li><span class="cr-w">"Model 53A - Flatback Sea Turtle"</span><span class="cr-a">DigitalLife3D</span></li>
+      <li><span class="cr-w">"Bottlenose Dolphin"</span><span class="cr-a">popcornbag</span></li>
+      <li><span class="cr-w">"Game-Ready dolphin (Swimming)"</span><span class="cr-a">Allie2k</span></li>
+      <li><span class="cr-w">"blue powder tang"</span><span class="cr-a">Major</span></li>
+      <li><span class="cr-w">"seagull"</span><span class="cr-a">teacherap123</span></li>
+      <li><span class="cr-w">"Seagulls animated"</span><span class="cr-a">vicente betoret ferrero</span></li>
+    </ul></div>
+    <div id="crItems"><div class="cr-h">Items</div><ul>
+      <li><span class="cr-w">"Carrot (.c4d and .fbx)"</span><span class="cr-a">NeoT1</span></li>
+      <li><span class="cr-w">"Low-Poly 3D Folded Letter Paper"</span><span class="cr-a">Produk Cerdas</span></li>
+      <li><span class="cr-w">"Ink Bottle with Quill"</span><span class="cr-a">Matthew Collings</span></li>
+      <li><span class="cr-w">"Vintage Hurricane Lantern"</span><span class="cr-a">Chris Torres</span></li>
+      <li><span class="cr-w">"Cowboy boots"</span><span class="cr-a">Joe Roechow</span></li>
+      <li><span class="cr-w">"Regency period fan"</span><span class="cr-a">Tees Valley Secret Heritage</span></li>
+      <li><span class="cr-w">"Diadem"</span><span class="cr-a">Akeyon</span></li>
+      <li><span class="cr-w">"old desk"</span><span class="cr-a">deea_jo</span></li>
+    </ul></div>
+    <div id="crBuildings"><div class="cr-h">Buildings</div><ul>
+      <li><span class="cr-w">"Amsterdam Canal House by Jungle Jim" and "Amsterdam Canal House"</span><span class="cr-a">Jungle Jim</span></li>
+      <li><span class="cr-w">"Stylized Amsterdam House"</span><span class="cr-a">ChrisCLP</span></li>
+      <li><span class="cr-w">"DAE Rowhomes - Amsterdam"</span><span class="cr-a">Vladimir Prisacaru</span></li>
+      <li><span class="cr-w">"Dutch House"</span><span class="cr-a">Bjarne Stokhof</span></li>
+      <li><span class="cr-w">"Casario Colonial Centro Histórico de Paraty"</span><span class="cr-a">DanielGrps</span></li>
+      <li><span class="cr-w">"Colonial House"</span><span class="cr-a">luahart</span></li>
+      <li><span class="cr-w">"Mexican House 3" and "Mexican House 4"</span><span class="cr-a">Hollow_Soul_09</span></li>
+      <li><span class="cr-w">"Low Poly Portuguese Village House 1" and "3"</span><span class="cr-a">AlexFerrart3D</span></li>
+      <li><span class="cr-w">"Bungalow game ready"</span><span class="cr-a">Maria So</span></li>
+    </ul></div>
+  </div>
+  <button id="bCredits">Back</button>
 </div></div>
 
 <div class="ov hide" id="ovNote" role="dialog" aria-modal="true" aria-labelledby="noteWho"><div class="card">
@@ -528,7 +582,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-30e";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30f";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -3905,12 +3959,11 @@ function bldProto(key){
   });
 }
 
-/* the licence asks for the credit wherever the models appear: once, on black, as the game loads (it is loading anyway) */
-{ const c = document.getElementById("creditSplash"); if(c){                 /* it is up from the first paint and fades by itself (CSS) */
-  if(!TOWNQ){ const b = document.getElementById("bldCredits"); if(b) b.remove(); }
-  if(!(ANIMALSQ || ITEMSQ || TOWNQ)) c.remove();
-  else { const done = () => { c.classList.add("out"); setTimeout(() => c.remove(), 950); };
-    const t = setTimeout(done, 3400); c.addEventListener("pointerdown", () => { clearTimeout(t); done(); }, {once:true}); } } }
+/* the licence asks for the credit wherever the models appear: the title card's Credits button opens them, and only the
+   models this build is showing are listed */
+{ const drop = (on, id) => { if(!on){ const e = document.getElementById(id); if(e) e.remove(); } };
+  drop(ANIMALSQ, "crAnimals"); drop(ITEMSQ, "crItems"); drop(TOWNQ, "crBuildings");
+  if(!(ANIMALSQ || ITEMSQ || TOWNQ)){ const b = document.getElementById("bTitleCredits"); if(b) b.remove(); } }
 if(ANIMALSQ) Object.assign(RIGS, {
   cow:     {url:"assets/animals/cow.glb",      height:M(1.75), real:true, yaw:Math.PI/2},
   dino:    {url:"assets/animals/sauropod.glb", height:M(4.30), real:true, yaw:Math.PI/2, clips:{walk:"armatureaction"}},
@@ -5455,13 +5508,13 @@ async function save(){
 }
 const $ = id => document.getElementById(id);
 const glyphs = [...document.querySelectorAll(".glyph")];
-const OVS = ["ovTitle","ovNote","ovCastle","ovDock","ovIntro","ovSecrets","ovEnd","ovTravel"];
+const OVS = ["ovTitle","ovNote","ovCastle","ovDock","ovIntro","ovSecrets","ovEnd","ovTravel","ovCredits"];
 function ov(id){ const was = ovShown(), op = document.activeElement; glideOv(id); OVS.forEach(k => $(k).classList.toggle("hide", k !== id)); ovFocus(id, was, op); }
 function ovNone(){ const was = ovShown(); glideOv(null); OVS.forEach(k => $(k).classList.add("hide")); ovFocus(null, was, null); }
 /* Keyboard and screen-reader handling for the overlay cards (no visual change): focus moves into a card when it
    opens, goes back to what opened it when the last card closes, Tab stays inside the open card, and Escape presses
    the card's own cancel button. The title card is not focused on load (nothing has been pressed yet). */
-const OV_CANCEL = {ovTravel:"bTravel", ovDock:"bDock", ovSecrets:"bSecrets", ovNote:"bNote", ovCastle:"bCastle"};
+const OV_CANCEL = {ovCredits:"bCredits", ovTravel:"bTravel", ovDock:"bDock", ovSecrets:"bSecrets", ovNote:"bNote", ovCastle:"bCastle"};
 let ovOpener = null;
 function ovShown(){ return OVS.find(k => !$(k).classList.contains("hide")) || null; }
 function ovFocus(id, was, op){
@@ -15382,6 +15435,8 @@ $("bTitleReset").onclick = async () => {
   $("bTitleReset").dataset.armed = "1"; $("bTitleReset").textContent = "Tap again to erase everything";
 };
 $("bTravel").onclick = () => { ovNone(); if(CUR) CUR.W.active = true; };
+{ const b = $("bTitleCredits"); if(b) b.onclick = () => ov("ovCredits"); }
+$("bCredits").onclick = () => ov("ovTitle");
 $("bSecrets").onclick = () => { ovNone(); if(CUR) CUR.W.active = true; };
 $("bEnd").onclick = () => { ovNone(); goIsland(ISL.hub); };
 
@@ -15542,7 +15597,8 @@ load().then(() => {
     await readyIsland("hub", k => tb(k*.86));
     await warmScene(sail, "__sail", k => tb(.86 + k*.06));
     await warmScene(keep, "__keep", k => tb(.92 + k*.04));
-    CUR = ISL.hub; goIsland(ISL.hub, true); ov("ovTitle"); CUR.W.active = false;
+    const onCr = ovShown() === "ovCredits";
+    CUR = ISL.hub; goIsland(ISL.hub, true); ov(onCr ? "ovCredits" : "ovTitle"); CUR.W.active = false;
     /* the first full-size frames (the glow and grading passes compile here) are drawn while the canvas is still hidden */
     for(let k = 0; k < 4; k++){ await nextFrame(); tb(.96 + k*.01); }
     tb(1); renderer.domElement.style.opacity = "1"; bb.disabled = false; $("titleBar").classList.add("done");

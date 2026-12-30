@@ -612,6 +612,15 @@ Standing, `ARM_UP` / `ARM_FORE` hang both arms the same way beside her.
 **The trap, again.** The mixer does not rewrite a bone its clip has not moved, so any turn added after `mixer.update()` must be taken off before the next one. `landOff(W)` does that for her legs, chest and arms: call it before every `W.mixer.update`.
 **And:** `boneOf` drops digits, so it cannot find `Spine1` or `Spine2`.
 
+### 4.2d Elbows and knees where a real woman's are, credits moved to the title card (build 2026-12-30f)
+
+He picked these from old-vs-new sheets (B arms, then "with new knees"). Both tools run on the model `rebuild.py` makes and keep its vertex order, so `lala-shadow.idx` still fits.
+- **Arms:** `python3 tools/lala/armsplit.py IN OUT upper=.188 fore=.150`. Her upper arm was .192, forearm .137, hand .123 (1.40 to 1; the bend read too low and the gold cuff too high). Real: Winter's segment table, upper arm .186 and forearm .146 of stature (1.27); ANSUR II women (1,986, median, the public CSV): acromion-radiale 311 mm, radiale-stylion 240 (1.30), hand 180, so the hand is .75 of the forearm. Now .188 / .150 / .114. Shoulder and fingertip do not move, so her span and reach are unchanged; the elbow slides up the arm, the wrist and its cuff down it, the hand shortens and narrows a little. Every arm and finger bone moves with the skin.
+- **Knees:** `python3 tools/lala/legsplit.py IN OUT knee=.347`. Hip .587, knee .377, ankle .12: thigh .210, shin .257, knee joint .66 of crotch height with the boot heel (about .03) taken off. Real: knee joint about .285 of stature, crotch .480 (ANSUR II), so .59; Winter's thigh .245 and shank .246 put it half way from hip to ankle. Now knee .347 (thigh .240, shin .227, ratio .61). Hip and ankle fixed: same height, feet and stride.
+- Head untouched, as before.
+- Checks: `stretch.py` 335 to 333 edges; `rigcheck.py` clean; `qa/lalaground.mjs hub` lowest point -0.012..0.002 (was -0.004..0.012); `qa/armlook.mjs` (four sides, standing) and `qa/jogshot.mjs` (side view mid-run) for the look.
+- **Credits:** the black loading splash with the CC BY list is gone. The title card has a Credits button beside Start over; it opens `#ovCredits`, a scrolling list by group (animals, items, buildings, each only when that set is on). Back and Escape return to the title, and the hub finishing its load behind the card leaves it open. `qa/creditscard.mjs` checks phone, phone on its side and desktop.
+
 ## 4.3 The 2026-09-10 v2 rebuild — what it settled, and two more rules
 
 **Her hair was never a mesh problem.** The in-game hair measured pixel-identical to Autosprite's
