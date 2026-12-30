@@ -516,7 +516,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-25a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -12540,6 +12540,19 @@ function fpSole(st, L, heightFn){
    on    - placement wanted at all (on the ground, on foot, not in the water); eased in and out, never switched
    stand - she is standing still: soles planted on their own ground; otherwise (walking) the clip's swing is kept and
            only shifted by the slope. Eased between the two, so stopping and starting never snap a foot. */
+/* ===================  WEIGHT  ===================
+   She touched down like a chess piece: from a full jump to standing in one frame, knees straight. And she went round a
+   corner bolt upright. Now her knees take the landing (a spring, hit by how fast she came down; footPlant keeps her
+   boots where they are while the hips sink), and she tips into a turn by as much as the turn is worth.
+   Neither one touches where she is, how fast she goes or when she can jump again. ?moves=0 switches both off. */
+const MOVESQ = QS.get("moves") !== "0", SAG_HZ = 2.7, SAG_Z = .62, SAG_MAX = .36, LEAN_MAX = .17;
+function sagStep(W, dt){   /* exact for any frame rate */
+  const w = 6.2832*SAG_HZ, wd = w*Math.sqrt(1 - SAG_Z*SAG_Z), e = Math.exp(-SAG_Z*w*dt), c = Math.cos(wd*dt), q = Math.sin(wd*dt);
+  const x = W.sag || 0, v = W.sagV || 0, k = (v + SAG_Z*w*x)/wd;
+  const x1 = e*(x*c + k*q), v1 = e*((k*wd - SAG_Z*w*x)*c - (x*wd + SAG_Z*w*k)*q);
+  W.sag = Math.max(-SAG_MAX, Math.min(.05, x1)); W.sagV = v1;
+  if(Math.abs(x1) < 5e-4 && Math.abs(v1) < 5e-3) W.sag = W.sagV = 0;
+}
 const _fpRef = new THREE.Vector3(), _fpTmp = new THREE.Vector3(), _fpTmp2 = new THREE.Vector3();
 function footPlant(R, heightFn, dt, on, stand){
   const model = R && R.model; if(!model || !FEETQ) return;
@@ -12558,7 +12571,8 @@ function footPlant(R, heightFn, dt, on, stand){
   st.w += ((on ? 1 : 0) - st.w)*Math.min(1, dt*8);
   st.sw += ((on && stand ? 1 : 0) - st.sw)*Math.min(1, dt*7);
   if(!on) st.adj *= 1 - k;
-  if(st.w < .01 && Math.abs(st.p) < 1e-3){ st.p = 0; model.position.y = st.base; return; }
+  const sag = R.sag || 0;                                         /* knees giving on a landing (WEIGHT, above) */
+  if(!sag && st.w < .01 && Math.abs(st.p) < 1e-3){ st.p = 0; model.position.y = st.base; return; }
   model.position.y = st.base; model.updateMatrixWorld(true);
   R.group.getWorldDirection(st.fwd); st.fwd.y = 0; if(st.fwd.lengthSq() < 1e-8) st.fwd.set(0, 0, 1); st.fwd.normalize();
   const g0 = R.group.getWorldPosition(_fpV[0]), gC = heightFn(g0.x, g0.z);
@@ -12579,10 +12593,10 @@ function footPlant(R, heightFn, dt, on, stand){
   }
   /* 2. the hips come down only for a foot its leg cannot reach (plus what the settle check found still in the air) */
   st.p += (drop + st.adj*st.sw - st.p)*k;
-  model.position.y = st.base + st.p; model.updateMatrixWorld(true);
+  model.position.y = st.base + st.p + sag; model.updateMatrixWorld(true);
   _fpRef.crossVectors(st.fwd, _UP);                               /* the knee's hinge: across her, so it bends forward */
   for(const L of st.legs){
-    const lift = L.d - st.p;
+    const lift = L.d - st.p - sag;
     const a = L.up.getWorldPosition(_fpV[1]), b = L.knee.getWorldPosition(_fpV[2]), c = L.foot.getWorldPosition(_fpV[3]);
     const fq = L.foot.getWorldQuaternion(_fpQ[0]).clone();       /* the foot keeps the clip's angle through the bend */
     if(Math.abs(lift) > .004){
@@ -13433,7 +13447,7 @@ function walkerUpdate(I, dt, t){
     ground = I.height(W.x, W.z);
     if(W.y < ground) W.y = ground;
   }
-  if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(W.vy < -8) auStep(false); } W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
+  if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(MOVESQ && !W.mount && W.vy < -3) W.sagV = (W.sagV || 0) + Math.max(-11, W.vy*.66); if(W.vy < -8) auStep(false); } W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
   else if(wasGrounded && W.vy <= 0 && (W.y - ground) <= stepDown){ W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
   else W.grounded = false;
 
@@ -13472,6 +13486,7 @@ function walkerUpdate(I, dt, t){
     if(riding){ if(W.current) W.current.timeScale = 1; }
     else if(moving && W.current){ W.current.timeScale = curSpeed / (jog ? STRIDE_JOG : STRIDE_WALK); } else if(W.current) W.current.timeScale = 1;
     W.mixer.update(dt);
+    if(W.grounded && !W.mount && !W.hop && !W.seated){ if(W.sag || W.sagV) sagStep(W, dt); } else W.sag = W.sagV = 0;
     footPlant(W, I.height, dt, W.grounded && !W.mount && !W.hop && !W.wet && !W.seated, !moving); }
   if(moving && !(RIDEQ && W.mount)){ AU.stepT -= dt; if(AU.stepT <= 0){ if(W.wet) auWade(); else auStep(I.cfg.key==="town"||I.cfg.key==="hub"); AU.stepT = W.wet ? .40 : .34; } } else AU.stepT = 0;
   /* her shadow stays on the ground and softens as she rises, instead of riding up with her */
@@ -13523,7 +13538,10 @@ function walkerUpdate(I, dt, t){
     if(fitOK && !hop && W.model){ W.group.updateMatrixWorld(true); seatHipsOn(W, W.group, W.mount.position.y + fit.top); }
   } else {
   W.group.position.set(W.x, W.y + Math.abs(Math.sin(t*10))*.07*W.stepK, W.z);
-  W.group.rotation.z = W.gliding ? Math.sin(t*2)*.06 : 0;
+  /* lean: the angle a runner needs at this speed and this much turn, half of it, from the feet up. Only while she runs */
+  if(MOVESQ){ const yr = da*Math.min(1, dt*15)/Math.max(dt, .004), want = moving && !W.gliding && !W.wet ? -Math.max(-LEAN_MAX, Math.min(LEAN_MAX, Math.atan(curSpeed*Math.max(-4, Math.min(4, yr))/17)*.5)) : 0;
+    W.roll = (W.roll || 0) + (want - (W.roll || 0))*Math.min(1, dt*8); if(Math.abs(W.roll) < 1e-4) W.roll = 0; }
+  W.group.rotation.z = (W.gliding ? Math.sin(t*2)*.06 : 0) + (W.roll || 0);
   }
   /* the fans spread when she glides and fold when she lands; how big they are is eased, and so is whether they are on
      her at all (the wardrobe) */
