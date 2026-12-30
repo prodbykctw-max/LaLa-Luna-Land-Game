@@ -1,0 +1,1 @@
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --tag=defc --islands=hub,green; node qa/instab.mjs --query=trees=C --tag=c --islands=hub,green; echo ==DIFF default-vs-C hub; node qa/sanityperf_diff.mjs defc c hub; echo ==DIFF green; node qa/sanityperf_diff.mjs defc c green
