@@ -1,0 +1,28 @@
+{
+  "name": "Lala Luna Land",
+  "short_name": "Lala Luna",
+  "description": "Walk the islands, find the letters, open the keep.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#1D1930",
+  "theme_color": "#1D1930",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
