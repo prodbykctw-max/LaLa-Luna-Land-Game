@@ -1,0 +1,1 @@
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --query=trees=A --tag=new --islands=town
