@@ -6,7 +6,7 @@
 import { open, argIslands, out , AIRBORNE_SRC, SUPPORTED_SRC } from './_harness.mjs';
 const res = {};
 for (const island of argIslands()) {
-  const H = await open({ island, viewport: { width: 640, height: 400 }, wait: 26000 });
+  const H = await open({ island, query: process.env.QX || undefined, viewport: { width: 640, height: 400 }, wait: 26000 });
   const r = await H.page.evaluate(([AIR_SRC, SUP_SRC]) => {
     const T = window.__T, I = T.CUR, S = I.scene, W = I.W;
     const box = new THREE.Box3(), c = new THREE.Vector3();
@@ -78,7 +78,7 @@ for (const island of argIslands()) {
     }
     // grass: read real instance heights out of the field
     let grass = null;
-    S.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.attributes.color && !grass) {
+    S.traverse(o => { if (o.isInstancedMesh && !o.userData.tree && o.geometry && o.geometry.attributes.color && !grass) {
       const gb = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position);
       const blade = gb.max.y - gb.min.y;
       const M = new THREE.Matrix4(), s = new THREE.Vector3(), q = new THREE.Quaternion(), p = new THREE.Vector3();
@@ -101,11 +101,12 @@ for (const island of argIslands()) {
     }
     return { key: I.cfg.key, floating: float.sort((a,b)=>b.gap-a.gap).slice(0, 12), floatCount: float.length,
       buried: buried.slice(0, 8), buriedCount: buried.length,
-      globes: { total: globes.length, unlit: globes.filter(g => !g.lit).length, mats: [...new Set(globes.map(g=>g.mat))] },
+      globes: { total: globes.length, unlit: globes.filter(g => !g.lit).length, list: globes.map(g => g.x + ',' + g.z), mats: [...new Set(globes.map(g=>g.mat))] },
       grass, landmarks: lm };
   }, [AIRBORNE_SRC, SUPPORTED_SRC]);
   res[island] = r;
   console.error(`[vgeo] ${island}: floating ${r.floatCount}, buried ${r.buriedCount}, globes ${r.globes.total} (${r.globes.unlit} unlit), grass max ${r.grass && r.grass.maxWorld}`);
+  if (process.env.GLOBES) console.error('[globes]', island, JSON.stringify(r.globes.list));
   await H.close();
 }
 out(res);

@@ -353,6 +353,7 @@ NPCs, beach, grotto, stones, **and now places**.
 
 `?world=` `?grass=` `?ride=` `?saddle=` `?hs=` `?hy=` `?reset=1` `?old=1` `?v3=1` (removed)
 `?fps=1` `?noink` `?noshadow` `?nobloom` `?dpr=` `?skylight=old|v1|0..1` `?skyn=` `?skyres=` `?skyacc=8`
+Trees (C is the DEFAULT, round 6): `?trees=A` = the previous crowns (also `?trees=old`); `?trees=C` still valid. QA-only: `?wtint=r,g,b` `?wdens=` `?wbark=` `?qabush=1`
 Draw-call cuts (branch `instancing`, each default ON, `=0` restores the old way, see "Draw-call pass"): `?farskip=0` `?singlepass=0` `?instmoons=0` `?instgate=0` `?instdecal=0` `?partmerge=0`
 
 ## 2.8 Commit history this session (newest first)
@@ -2227,6 +2228,106 @@ confirmed something he had been saying, and it went out without the one extra lo
 killed it. That is C8 - good news and satisfying news both get the HIGHER evidence bar, not the
 lower one - applied to a diagnosis instead of to a status.
 
+---
+
+# Tree realism: options tried, Melvin's pick, state of `?trees=C` (branch `trees-realism`)
+
+**Status (round 6): Melvin picked "Match willow green, then ship". C (ez-tree) is now the DEFAULT on branch `trees-realism`, main merged through build `2026-12-30f` (#27), BUILD not bumped. `?trees=A` restores the previous trees. Not merged to main, not deployed. Rounds 3-5 below are history.**
+
+## Options tried
+- **A** current trees (unchanged, default). **B** shading-only on A, dropped. **D** scanned glTF, dropped. **C** ez-tree (MIT) procedural broadleaf, instanced: Melvin's pick.
+- Earlier rejected attempt (collaged leaf atlas): "blobs, patterns". C uses real sprigs on real branches.
+
+## How C works
+- Flag `?trees=C` only. `vendor/eztree.min.js` (rebuild: `PATH=<esbuild dir>:$PATH sh vendor/build-eztree.sh`) loads via `document.write` only for that flag. **ez-tree is locally modified** (bark v runs with branch length; 32-bit indices) - see CREDITS.
+- `forestBuilder`: the shipped crown code (`treeA`, `crownOf` for bushes) still runs for every tree, willow and bush so the seeded `Math.random` stream, placements, colliders and seeds are identical; its geometry is cut back out (`cutBack`) and an instance of a baked variant is added instead, one `treeField` per kind (`tree`, `willow`, `bush`). Everything that makes an object runs under `withFreeRandom`; variation comes from private generators.
+- Bake (`bakeGeoC`, once per page, material-free; materials per day/night): 12 tree variants (7 oak, 5 ash), 3 weeping willows (Ash Large with downward `branch.force`, 50 ez units of trunk so the strands end at the grass), 4 many-stem bushes (Bush 1/2). Each is fitted to A's box (tree 8.0 high, 4.5 half width, crown starting at 1.6; willow 9.0 / 5.0; bush 1.25 / 1.45) with a piecewise height map and a crown width taken from the 92nd percentile of the sprigs (not the outliers).
+- Leaves: one sprig atlas `assets/trees/ez/leaf_atlas.webp` (oak | ash | aspen, `tools/bake_leaf_atlas.py`). Per sprig: in-plane spin +/-1.1 rad, mirror, size (skewed to small), shade and hue, per-species tint in vertex colour; sprigs at the crown's rim are 20% smaller (less fringe).
+- Backlight: leaf fragment shader adds light through the leaf when the camera looks toward the sun (`uSun` from `I.sunDir`, weighted by `aEx`, 0 inside the crown). Not on night islands.
+- Wind: one field for leaves, bark and both depth materials (`TREE_SWAY`, `aB` per-vertex branch weight, `aW` flutter), so shadows move with what casts them; amplitude about 3x the first version (tip about 0.3 u at full gust).
+- Depth materials now carry the alpha cut and the sway.
+- Bark: Bark001, v by length (no stretch), tint (.50,.40,.31), small emissive so shade is brown not black; trunk radius x2.7, limbs x1.9.
+- QA hooks: colliders carry `kind`; `I.bushPos` lists bush positions; `I.cItems` lists C instances; `window.__NOTREES` hides trees for the area diff.
+
+## Round 3 changes (what, and the cause found)
+- **Backlit / sun-facing wash: cause = the light-through-leaf term.** It was `pow(max(0,-dot(L,V)),3) * 1.5` (a lobe 70 degrees wide, so any view within ~50 degrees of the sun was washed, and its tint was yellow). Measured by sweeping it (`qa/treetune.mjs`): hub follow V .599 / H 73.5 and backlit V .665 / H 70.6 with the old term, .49 / 85.6 and .52 / 79.6 now. Fog, LOD colour and bark emissive were not involved (LOD is the near level at 9.5 u). Now `uTK` (window.__TWIND.uTK): x strength .30, y power 14 (a lobe about 15 degrees wide, a warm glow only on leaves facing the sun), z base fill 1, w edge dither 1.6. Backlight colour (1.0,.88,.40).
+- **Green island lightening was NOT translucency** (green follow is not sun-facing: the old term made no difference there). The same sprig reads lighter, yellower and less saturated under green's light, and the sky reflection (envMapIntensity .38) adds a white veil. Fixed with a per-island table `TREE_ISL_TINT` (leaf colour multiplier + envMapIntensity), set per frame from `I.cfg.key`: green = (.78,.86,.74), env .10; every other island = (1,1,1), .38. Measured by a 12-point sweep; gr / town / sanity were not measured (the pick found no clear tree there), so they use the default.
+- **Leaf edge:** the composer has no MSAA (alpha-to-coverage unavailable), so the alpha cut is dithered by the alpha's own slope (interleaved gradient noise, `uTK.w`). Only edge pixels go partial; the staircase is now a soft rim. Visible as fine speckle at `dpr=0.5` (the wind clip), invisible at native size.
+- **Ash:** tinted to the oak sprig's mean colour (`ASHTINT` .93/.725/.56; the old tint was yellower). Width/leaf size kept at the approved 1.12 / 1.35: **the hub-close tree is an Ash Large #3**, and widening ash (1.38 / 1.5, tried) took it from 103% to 141% of A. `?ashw=` and `?ashls=` set them for tests. The "narrow tree on green" (crown 70% of A) is **Oak Large #1**, not an ash (found with `qa/treevariant.mjs`): its bounding box is as wide as A's (364 vs 382 px) and 90% as tall, the area is lower because the crown is more open. Not changed (Oak Large #1 is also the commonest variant on every island).
+- **Willow:** bare-branch dome plus curtains. The ez limbs are kept; the leaf quads below .48 of the height are dropped and replaced by up to 210 hanging strands, each a chain of sprig cards (ash sprig, willow tint) starting at a random point ON a limb (random vertices of the branch mesh, outer limbs favoured, 0.55 u apart) and falling to .29-.36 of the height above the grass. The drooping bare limbs (rods) below 4.3 u are cut. Strand sway grows toward the tip (`aB`, `aW`). One strand list per variant, shared by both LODs (far: every 3rd, 1.7x cards). Own seeded generator (`seedOf("wc:"+seed+":"+i)`), so the bush variation and the Math.random stream are unchanged.
+- **QA:** `qa/_treepose.mjs` (shared pick + poses), `qa/treetune.mjs` (+ `.py`: knob sweeps with mean foliage H/S/V), `qa/treevariant.mjs`, `qa/willowtry.mjs`. `lineup_green_willow_close`: the most isolated willow, camera 12-16 u away on the side nearest the spawn with a clear line (colliders and bush positions checked).
+- Farm recipe used: `jobs.txt` lines like `SETS='[[0.30,14,1,1.6,0.38]]' node qa/treetune.mjs hub` (JSON numbers need a leading 0; `.55` is invalid JSON). `QX='ashw=1.2' node qa/treelineup.mjs stills C hub` adds a URL param.
+
+## Budgets (farm run t8/t5; main pass and shadow pass separate; A from t5)
+| view | A main | C main | A shadow only | C shadow only | A total | C total |
+|---|---|---|---|---|---|---|
+| hub desktop tris | 976,713 | 1,077,664 (1.10x) | 430,940 | 527,206 | 1,407,653 | 1,604,870 |
+| hub phone tris | 768,581 | 741,398 (0.965x) | 380,902 | 354,794 | 1,149,483 | 1,096,192 |
+| hub desktop / phone draw calls (main) | 296 / 288 | 320 / 299 | | | | |
+| green desktop tris (willows in view) | 1,518,044 | 1,984,777 (1.31x) | 646,918 | 1,114,495 | 2,164,962 | 3,099,272 |
+| green phone tris | 1,245,618 | 1,337,349 (1.07x) | 555,120 | 647,010 | 1,800,738 | 1,984,359 |
+Limit: phone main <= 1.5x A. Hub 0.965x, green 1.07x. Console errors, hub / green / gr / sanity / town: 0 for A and C; tree counts identical (160 / 258 / 72 / 121 / 10).
+
+## Colour, A vs C, same frames (qa/treecolour.py: green pixels that differ from the tree-hidden frame; target: hue +-3 deg, value +-.04 of A)
+| frame | A H / S / V | C H / S / V | dH / dV |
+|---|---|---|---|
+| hub close | 87.3 / .481 / .427 | 90.0 / .444 / .448 | +2.7 / +.021 ok |
+| hub follow | 87.4 / .503 / .447 | 86.3 / .413 / .472 | -1.1 / +.025 ok |
+| hub backlit | 80.8 / .412 / .477 | 79.6 / .351 / .522 | -1.2 / +.045 (.005 over) |
+| green follow | 84.2 / .493 / .446 | 84.3 / .388 / .459 | +0.1 / +.013 ok |
+Saturation is still .06-.10 below A in every frame (A's toon-lit foliage is more saturated); hue and value are the asked-for targets. Before round 3: hub follow 81.1 / .493 / .546, green follow 76.9 / .402 / .521.
+Crown screen area vs A (same frames): hub close 103%, hub follow 113%, green follow 71% (Oak Large #1, see above).
+
+## Round 4: willow leaf, bushes (Melvin: "C, after willow and bushes"; oak, ash, colour, backlight, leaf edge, wind FROZEN)
+- **Atlas is now two rows (2304 x 1536).** Bottom row = the old oak | ash | aspen row, read back and saved byte for byte (lossless, so those sprigs and their mips do not change; the old atlas was a 442 KB lossy file, this one is 1.6 MB, +1.2 MB download for C on every island: a lossy save would have re-compressed the frozen sprigs). Top row, first cell = the WILLOW sprig, drawn procedurally by `python3 tools/bake_leaf_atlas.py --willow` (no outside source): a thin twig, alternate lance leaves about 9:1 in world proportions (the card is 0.88 x 2.2 u and the sprig is drawn in those units), drooping. All leaf UVs now use v*.5 (bottom row); the willow's use .5 + v*.5.
+- **Willow strands:** cards 0.88 x 2.2 u x (.8-1.2 x phone scale), up to 520 anchors on the limbs (envelope: no strands start above `HT*(1.02 - .55 (r/HALFW)^2)`, so the top is a dome not a box), most reach the grass (72%), the rest stop at .38-.68 HT, widths vary .85-1.3, outer strands flare. The old dome leaf quads (the pale cream clumps: ash sprig cards lit by the sun at the crown top) are gone; replaced by short drooping chains from the same places, the first card arching up and out so the leaves cover the limb tops. Willow limbs use a darker bark (`WBARK` .55, `?wbark=`). Tint `WTINT` .85/.66/.42 (`?wtint=`); willow_close colour A 93.2 / .515 / .369 vs C 93.4 / .516 / .394 (H / S / V).
+- **Bushes:** `bushGeoC` replaces the ez Bush presets: 6-9 stems fanning out of one spot (thin bark tubes), 3 side twigs per stem, ~15-18 leaf cards per stem pointing every way (aspen sprig on 3 variants, oak on one), 34 darker cards packed inside (depth), 16 skirt cards at the ground; own seeded generator (`bushC:seed`), stems start at y -.05 so nothing floats. Tint `BT` .90/.80/.50 (`?btint=`). Colour vs A in bush_close (leaf pixels, diff threshold 120): A 78.6 / .562 / .430, C 80.8 / .550 / .414.
+- **The neighbour plant with big pale leaves in willow_close was not a bad variant:** the camera was standing inside the crown of tree variant #8 (Ash Large #3) 3 u away (probe: `nearHits` in the stills json, ray grid, hits nearer than 11 u). The willow_close pose search now keeps the camera and the first 60% of the line outside every crown (colliders), tries 3 distances and all 16 angles; the 36 u willow shot does the same over 36 u.
+- **`I.bushPos` was wrong before:** two forest builders (trees + their bushes, and decor) each set it and the decor one won, so the old "bush" lineup frame showed a decor clump on the hub field. Now it holds both (`f` 1 = island trees and their bushes, 2 = decor; `open` = the 14 loose ones). Every real bush stands at a tree's foot, under the crown, so no placed bush gives a clean frame: **`?qabush=1` (QA only, draws extra random numbers, never in the game)** places one extra bush on open ground off the pier, 10-44 u from the spawn, and `bush_close` uses it. Farm lines for it: `QX='qabush=1' node qa/treelineup.mjs stills A green` (and C); compose from those two runs for `lineup_green_bush_close`.
+- **Frozen check (colour table, hub / green, A vs C, round 3 -> round 4):** hub close 90.0/.444/.448 -> 89.5/.443/.450; hub follow 86.3/.413/.472 -> 86.4/.412/.471; hub backlit 79.6/.351/.522 -> 79.6/.350/.523; green follow 84.0/.388/.459 -> 84.0/.388/.460. Pixel diffs between runs are useless (A against A differs by 35k-135k pixels from water and grass), use the foliage stats. Hub close moved .5 deg: a bush stands in that frame.
+- **Budgets (farm g9, main pass / shadow pass / total tris):** hub phone A 768,581 / 380,902 / 1,149,483, C 717,912 (0.93x) / 331,308 / 1,049,220; green phone A 1,245,618 / 555,120 / 1,800,738, C 1,305,741 (1.05x) / 615,402 / 1,921,143; hub desktop A 976,713 / 430,940, C 1,024,388 (1.05x) / 473,702; green desktop A 1,518,044 / 646,918 / 2,164,962, C 1,855,681 (1.22x) / 985,399 (1.52x) / 2,841,080 (1.31x). Draw calls main: hub 296 -> 320 desktop, 288 -> 299 phone; green 790 -> 833, 758 -> 770. Console errors on hub, green, gr, sanity, town: 0 for A and C; tree counts 160 / 258 / 72 / 121 / 10 for both.
+- **Not re-run this round:** the wind clip (strand sway is the round-3 code, but the new willow was not filmed), real-device phone, night islands.
+- **Still looks off:** the 36 u willow is a solid rounded block of fringe, darker and more uniform than the oaks around it, no limbs visible; the willow top is a bit flat from the front; leaf edges are dithered speckle at low resolution; the bush is small and two-toned (the inner cards read paler than the outer ones in the proof) and tall grass hides its base; Oak Large #1 is still a more open crown than A's; atlas is 1.2 MB heavier.
+
+## Round 5: the willow, rebuilt (Melvin: "C, after willow and bushes"; code SHA b9450fb)
+- **What 97b05da rendered:** a rectangular curtain on a box (columns of strands from every point of the limbs, all falling to the grass). Fixed by changing the skeleton and the hem, not by thinning.
+- **Skeleton:** 9 long arching limbs (rise from the trunk at y 4.4-5.9, apex <= 8.3, end on a dome `yE = 1.3 + 7 sqrt(1-(rE/5.3)^2)`, so rim limbs end low: widest at about mid-height) plus 2 short crown limbs; side twigs rise only .1-.3.
+- **Strands = cascades:** per limb a tip window (1.5-2.6 u of arc), a middle window and sometimes an inner one; a strand every .26-.40 u / `WDENS` (default .72, `?wdens=`) inside a window and none between windows (limb, trunk and sky show). Twigs carry a cascade on their outer 60-70%.
+- **Hem:** 20% of strands reach the grass, the rest fall .33-.75 of the way down (x cascade length bias x taper from cascade centre), outer strands lean inward .05/u: ragged, curved, no wall.
+- **Covers and cap:** short chains along each limb's crest (first card lies along the limb) and 26 cap chains at y 8.5 over the middle, so the top is one rounded leafy mass; far LOD keeps covers at stride <= 2 and all caps.
+- Willow tint `WTINT` .80/.66/.44 (was .85/.66/.42). Cards 0.88 x 2.2 u willow sprig unchanged. Atlas still the round-3 bytes. Frozen: oak, ash, bush, wind, colour of everything but the willow.
+- **QA:** `qa/treelineup.mjs wind <A|C> green` films the most isolated willow (13 u, portrait pane, sunflowers hide its foot). Farm jobs r5a-r5e (names), composites in `qa/out/treelineup`, copies in /home/claude/tree_proof.
+- **Colour, A vs C (H / S / V):** hub close 87.3/.481/.429 vs 89.5/.445/.450; hub follow 87.4/.504/.448 vs 86.3/.413/.472; hub backlit 80.6/.409/.479 vs 79.6/.351/.523; green follow 84.0/.493/.446 vs 84.5/.388/.459 (all equal to round 4 within .3 deg / .002: frozen). Bush_close 77.4/.568/.453 vs 80.6/.554/.425. Willow (not frozen): willow_close 93.1/.514/.368 vs 84.6/.477/.408 (C is yellower by 8 deg; round 4 was 93.4); 36 u willow 96.0/.417/.418 vs 92.3/.388/.462.
+- **Budget (main / shadow tris):** hub desktop A 976,713 / 430,940, C 1,048,173 (1.07x) / 485,227; hub phone A 768,581 / 380,921, C 731,782 (0.95x) / 345,168; green desktop A 1,518,044 / 646,918, C 1,929,871 (1.27x) / 1,059,589 (1.64x); green phone A 1,245,618 / 555,120, C 1,362,218 (1.09x) / 671,879. Draw calls main: hub 296 -> 320 desktop, 288 -> 299 phone; green 790 -> 833, 758 -> 770. Limit 1.5x phone main: met.
+- **Download delta C vs A (hub, all requests):** +737,687 B = +0.70 MiB (ez-tree js 32 KB, atlas 442 KB, willow sprig 48 KB, bark 215 KB). Console errors hub / green / gr / sanity / town: 0, no failed or 4xx requests; tree counts 160 / 258 / 72 / 121 / 10.
+- **Still off:** at 36 u a small notch can show at the dome top; hue of the willow is 8 deg yellower than A's in willow_close; the leaf sprig still reads a little like a frond; Lala is not visible in the wind clip (grass); real-device phone and night islands not run.
+
+## Round 6: willow green matched, C made the default, ship proof
+- **Flags:** C is the default; `ez-tree` (`vendor/eztree.min.js`) now loads unless `?trees=A|old`.
+- **Sky light (from main) and C trees:** the bake collects only visible meshes, and C's instanced trees are hidden at that moment, so trees cast no open-sky shade. `treeField` now puts every instance's FAR level on the bake's own layer while a bake runs (`I.treeBakes`), and puts it back after.
+- **Seeded stream:** C skipped building the shipped bark and leaf meshes, and building a mesh spends seeded draws (uuids), so rocks moved and one moon on Green became unreachable. C now builds them empty and drops them. `qa/collcmp.mjs`: colliders and moons identical, A = C = default, all five islands.
+- **Willow tint:** `WTINT` = .46/.44/.27 (was .80/.66/.44). The sky light darkens A but had not darkened the willow as much, hence the large step.
+- **Colour, A vs C (H / S / V):** willow_close 93.6/.504/.338 vs 94.3/.446/.349; 36 u willow 96.0/.407/.379 vs 96.0/.355/.414; bush 77.7/.566/.444 vs 80.7/.549/.421; hub close 88.3/.467/.391 vs 90.0/.442/.426; hub follow 87.9/.481/.399 vs 86.5/.406/.450; hub backlit 80.6/.403/.473 vs 79.6/.351/.518; green follow 84.5/.488/.431 vs 84.3/.386/.441. Willow hue and value are inside 3 deg / .04. Saturation is .02-.11 lower in C in every frame. Hub follow (+.051) and backlit (+.046) value are now above the .04 target (A got darker under the sky light than C did).
+- **Seen:** in the grove view the willow reads darker than the C oaks beside it (it is matched to A's willow, not to C's oaks).
+- **framebudget at the spawn, default C vs main (tris / calls):** hub 1.32M/218 vs 1.20M/170; green 2.60M/403 vs 1.77M/316 (1.46x); gr 1.54M/303 vs 1.54M/290; sanity 2.31M/535 vs 1.94M/458 (1.19x); town 2.17M/620 vs 2.16M/610.
+- **Phone main pass tris, A -> C (qa/treelineup budget):** hub 721k -> 686k, green 1,090k -> 1,207k (1.11x), gr 923k -> 923k, sanity 723k -> 708k, town 998k -> 998k. Green desktop main 1.30x, shadow 2.01x.
+- **Load (SwiftShader, `qa/skycost.mjs`):** sky-light bake A / C: hub 21-24 s / 35 s, green 14 s / 27 s (near-level occluders would have been 78 / 66 s; runner speed varies between runs). A real GPU is UNMEASURED.
+- **Quality tiers (`STEADY`, #24):** they act on pixel ratio, sun shafts, shadow rate and bloom, so C trees follow them; C keeps its own distance LOD (near 22 u on phones, 40 u else).
+- **Proof:** console 0 errors on all five; `?trees=A` vs main pixel diffs are inside the main-vs-main noise floor on hub / green / gr / sanity, town is noisy in both; default vs `?trees=C` likewise. traversal, questpath, instcheck, reach, mobile, scale, vcheck, vaudit, camera match main (farm run r9 on the 30f merge). worldcheck exit 1 and determinism DIFFERs happen on main too.
+
+## Proof (qa/out/treelineup, gitignored; regenerate with farm jobs + `python3 qa/treecompose.py <farm dirs, comma separated> <out dir>`)
+lineup_hub_{close,follow,wide,crop,backlit}.jpg, lineup_green_{follow,wide,grove,willow,willow_close,bush}.jpg, lineup_hub_wind.mp4. Latest C frames: farm t9 (hub stills) and t8 (green stills, wind); A frames: t5 / tl5.
+
+## What still looks off in C (seen, not fixed)
+- Willow at the shot's 36 u distance still reads as a drooping dome with pale cream clumps on top; the strands are only clearly separate in the close-up (12-16 u). Strands are fairly thin and uniform; the bare limbs show through the dome top; no willow-leaf shape (the ash sprig hangs, it is not a narrow lanceolate leaf).
+- willow_close: a neighbouring plant's big pale leaves intrude at the right frame edge (the pose avoids colliders and bushes, not every instance).
+- The dither shows as light speckle on crown edges at low resolution (wind clip, dpr 0.5).
+- Backlit value is +.045 vs A (limit .04); saturation low in all frames.
+- Oak Large #1 (green follow) is a more open crown than A's tree there; oak limbs inside crowns are visible but few; trunks lean oddly on some variants; the bush is still a dark mound, A's is bluish.
+- Green desktop shadow pass is 1.7x A (1.11M tris); main pass 1.31x.
+
+## Licences
+See `CREDITS.md`. No Sketchfab model; no token stored anywhere.
 
 ## Performance pass (build `2026-11-23b`, 2026-11-23; branch sanity-perf)
 
