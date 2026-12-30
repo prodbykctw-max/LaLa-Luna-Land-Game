@@ -1,0 +1,7 @@
+node qa/treelineup.mjs stills A green
+QX='wtint=.63,.58,.44' node qa/treelineup.mjs stills C green
+QX='wtint=.554,.51,.387' node qa/treelineup.mjs stills C green
+QX='wtint=.517,.475,.36' node qa/treelineup.mjs stills C green
+QX='wtint=.479,.44,.334' node qa/treelineup.mjs stills C green
+node qa/treelineup.mjs stills A hub
+node qa/treelineup.mjs stills C hub
