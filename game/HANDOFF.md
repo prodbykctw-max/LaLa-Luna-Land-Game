@@ -588,7 +588,7 @@ rebuild of her model; its landmarks (crotch height, knee) are for this one.
 Her idle crouch had a second cause: `narrowStance` relaxed the thighs but not the knees and ankles. `STAND` now relaxes all three.
 
 
-### 4.2c Real proportions, jointed hands, standing up straight, landing recovery (build 2026-12-30d)
+### 4.2c Real proportions, jointed hands, standing up straight, landing recovery (build 2026-12-30e)
 
 **Model.** `python3 tools/lala/rebuild.py IN.glb OUT.glb` makes `assets/lala.glb` from the 2026-12-30b model (git 77f34e1a), not from its own output. Same vertex order for the first 95,073 points, so `lala-shadow.idx` still fits; the ten nails are added after them.
 - Proportions, checked against NC State's tables for women (median): shoulder joints .156 to .191 apart, upper arm .190 to .208 (real .221), elbow to fingertip .239 to .267 (real .289), hips .260 to .244 (real .233). Stopped short of the full shoulder width on purpose: all of it flared her ribs. Head untouched. `amount=0..1` dials it.
@@ -602,6 +602,10 @@ Her idle crouch had a second cause: `narrowStance` relaxed the thighs but not th
 The file lists every bone twice and both tracks share one array: change it once (`once()` in `levelHips`) or the correction doubles.
 `footPlant` must never skip a standing leg because the lift is near zero: that switch made a knee twitch 6 degrees for one frame.
 Paint and shape cleaned in `rebuild.py`: collar, boot tops, hem, the pale band and shelf at the top of her thighs.
+
+**Arms and joints (30e).** Averages from the 2012 Army survey report (NATICK/TR-15/007, women, median: span 165.7 cm, upper arm flexed 30.4, forearm flexed 26.3, wrist 15.4, stature 162.6). At that height she had a 172.6 cm span and 24 / 22.3 / 15.7 cm girths: too long and too thin. Now 165.6, 27.4, 25.1, 15.8 (relaxed, so under the flexed numbers on purpose), with biceps, triceps, shoulder, elbow and forearm shape. `tools/lala/armgirth.py` measures. This replaces the arm lengths given above.
+Her joints were off centre: hip joints twice too far apart, elbows 2 cm high, ankles 3.5 cm forward. `JNT` in `rebuild.py` puts each in the middle of its limb; `tools/lala/rigcheck.py` audits. Stretched edges 478 to 335. No twist bones: no clip twists a wrist.
+Standing, `ARM_UP` / `ARM_FORE` hang both arms the same way beside her.
 
 **Landing.** `landHit` / `landStep` / `landPose` (above `footPlant`): take it, hold it, get up; deeper and longer the harder she came down, shallower on the run. Pose only. `?land=0` is the old spring.
 

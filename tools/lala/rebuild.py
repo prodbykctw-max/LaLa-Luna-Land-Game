@@ -44,12 +44,23 @@ lum=C.mean(1); chroma=(C[:,0]-C[:,2])/np.maximum(C[:,0],1); dark=(lum<62)&(y>.84
 gold=(C[:,0]>120)&(C[:,2]<70)&(C[:,1]>.55*C[:,0]); ear=(ax>.045)&(ax<.10)&(y>.937)&(z>-.045)&(z<.06)&~hair; headskin=(y+.55*np.maximum(z,-.02)*(y>.93)>.972)
 print('hair points',hair.sum())
 # ---- 1. proportions. Real ratios: NC State anthropometry tables, women, median (shoulders 14.37, hips 13.90, upper arm 13.15, forearm and hand 17.24, hand 7.09 by 3.07 of 64.02 in)
-SH=.0175*AMT; UA=.018*AMT; FA=.022*AMT; HL=1+.05*AMT; HB=1-.09*AMT
+SH=.0175*AMT; UA=.002*AMT; FA=.015*AMT; HL=1+.05*AMT; HB=1-.09*AMT
 def body(Q,free):   # free: points that take part (hair and head don't)
     X,Y,Z=Q.T.copy(); a=np.abs(X); s=np.where(X<0,-1,1.)
     # shoulders out, the ribs under them following part of the way
     r=sm(.020,.082,a)*sm(.785,.885,Y)*free; d=SH*r
-    # arms longer: stretched along their length between the joints
+    # arms filled out. Girths against ANSUR II women, median (upper arm flexed 30.4 cm, forearm flexed 26.3, wrist 15.4, stature 162.6): she had 24, 22.3 and 15.7
+    on=free*sm(.098,.140,a)*sm(.374,.350,a)*(Y>.80)*AMT; y0=np.interp(a,[.10,.14,.18,.22,.27,.33,.39],[.894,.891,.888,.886,.887,.887,.888]); z0=np.interp(a,[.10,.14,.18,.27,.33,.36,.39],[-.013,-.013,-.011,-.009,-.001,.003,.008]); dy=Y-y0; dz=Z-z0; rr=np.hypot(dy,dz)+1e-9; up=dy/rr; fw=dz/rr
+    U=(a-.078)/.190; V=(a-.268)/.120; g_=np.interp(a,[.10,.135,.173,.211,.2395,.268,.286,.304,.328,.352,.372],[1.0,1.07,1.10,1.125,1.125,1.09,1.09,1.10,1.115,1.08,1.0])
+    lob=lambda c,p: np.maximum(0,c)**p; hump=lambda t,c,w: np.exp(-((t-c)/w)**2)
+    g_=g_+.085*hump(U,.52,.24)*lob(fw,2)            # biceps, in front
+    g_=g_+.075*hump(U,.42,.26)*lob(-fw,2)           # triceps, behind, a little higher
+    g_=g_+.070*hump(U,.20,.16)*lob(up*.8+.25*fw,2)  # the shoulder muscle running into the arm
+    g_=g_+.050*hump(U,1.0,.07)*lob(-fw,4)           # the point of the elbow
+    g_=g_+.080*hump(V,.24,.22)*lob(up*.75+fw*.65,2) # the outside of the forearm, high up
+    g_=g_+.060*hump(V,.30,.24)*lob(-up,2)           # and the inside
+    k=1+(g_-1)*on; Y=y0+dy*k; Z=z0+dz*k
+    # arms the right length: stretched along their length between the joints
     armz=free*(a>.09)*(Y>.80); d=d+armz*(UA*np.clip((a-.10)/(.268-.10),0,1)+FA*np.clip((a-.268)/(.372-.268),0,1))
     X=s*(a+d)
     # hips and thighs in. Hips about the middle of the body, each leg about its own middle
@@ -65,6 +76,11 @@ Jp={m:BM[m][:3,3].copy() for m in nm}; NB={m:BM[m].copy() for m in nm}
 for s in('Left','Right'):
     chain=['Shoulder','Arm','ForeArm','Hand']; pos=Jp[s+'Shoulder'].copy(); prev=Jp[s+'Shoulder'].copy()
     for a,b in zip(chain,chain[1:]): v=Jp[s+b]-prev; L=np.linalg.norm(v); prev=Jp[s+b].copy(); k=(L+grow[b])/L; scaleT[s+b]=k; pos=pos+v*k; NB[s+b][:3,3]=pos
+# joints in the middle of the limb they bend. As delivered: hip joints twice as far apart as a person's, elbows 2 cm high, ankles 3.5 cm forward, right shoulder lower back than the left
+el_=.268+SH+UA; JNT={'Arm':(.078+SH,.900,-.017),'ForeArm':(el_,.888,-.009),'Hand':(.390+SH+UA+FA,.888,.009),'UpLeg':(.070,.587,.002),'Leg':(.078,.377,-.006),'Foot':(.107,.120,-.016)}
+for s in('Left','Right'):
+    for b,v in JNT.items(): NB[s+b][:3,3]=np.array(v)*[1 if s=='Left' else -1,1,1]
+moved={s+b for s in('Left','Right') for b in list(JNT)+['ToeBase']}
 # ---- 2. the hands. Laid out on the left one; the right is its mirror image
 wr0=.393; wr=wr0+SH+UA+FA; px=lambda a,b:np.array([.445+(a-450)/5000,.020+(b-300)/5000])
 FING={'Index':[(393,372),(520,383),(622,391),(718,400)],'Middle':[(403,300),(545,304),(655,308),(759,312)],'Ring':[(400,228),(532,228),(634,228),(731,228)],'Pinky':[(392,166),(492,163),(576,160),(657,158)],'Thumb':[(292,372),(368,436),(446,487),(520,537)]}; FING={k:[px(*q) for q in v] for k,v in FING.items()}; names=list(FING)
@@ -139,20 +155,21 @@ for s,sx in(('Left',1),('Right',-1)):
         if fn[:,1].mean()<0: f=f[:,::-1]; fn=-fn
         vn=np.zeros_like(gp); [np.add.at(vn,f[:,c_],fn) for c_ in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12; w=np.zeros((len(gp),len(allb))); w[:,ix[f'F_{s}{k}3']]=1; vP.append(gp); vN.append(vn); vW.append(w); vI.append(f+base); base+=len(gp)
 # ---- normals: worked out again where the shape changed
-fn=np.cross(Q[I[:,1]]-Q[I[:,0]],Q[I[:,2]]-Q[I[:,0]]); vn=np.zeros((nu,3)); [np.add.at(vn,inv[I[:,c_]],fn) for c_ in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12; redo=spread(ledge,6); redo[H]=sm(.398,.408,q2[:,0]); nrm=lerp(Nn,vn[inv],redo[:,None]); nrm/=np.linalg.norm(nrm,axis=1,keepdims=True)+1e-12
+fn=np.cross(Q[I[:,1]]-Q[I[:,0]],Q[I[:,2]]-Q[I[:,0]]); vn=np.zeros((nu,3)); [np.add.at(vn,inv[I[:,c_]],fn) for c_ in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12; redo=spread(np.maximum(ledge,sm(.10,.14,ax)*sm(.376,.366,ax)*(y>.80)),6); redo[H]=sm(.398,.408,q2[:,0]); nrm=lerp(Nn,vn[inv],redo[:,None]); nrm/=np.linalg.norm(nrm,axis=1,keepdims=True)+1e-12
 Pf=np.vstack([Q]+vP); Nf=np.vstack([nrm]+vN); Uf=np.vstack([UV]+[np.tile(nuv,(len(q),1)) for q in vP]); Wf=np.vstack([Wn]+vW); If=np.vstack([I]+vI)
 o=np.argsort(-Wf,1)[:,:4]; w4=np.take_along_axis(Wf,o,1); w4/=w4.sum(1,keepdims=True); o=np.where(w4>0,o,0)
 # ---- bones: new arm lengths in the rest pose and in every clip, then thirty finger bones
 ni={n['name'].replace('mixamorig:',''):i for i,n in enumerate(nodes)}
-for b,k in scaleT.items(): nodes[ni[b]]['translation']=[v*k for v in nodes[ni[b]]['translation']]
+_par={c:i for i,n in enumerate(nodes) for c in n.get('children',[])}; newT={}
+for b in moved: pb=nodes[_par[ni[b]]]['name'].split(':')[-1]; newT[b]=(np.linalg.inv(NB[pb])@np.r_[NB[b][:3,3],1])[:3]; nodes[ni[b]]['translation']=[float(v) for v in newT[b]]
 done=set()
 for a in g.j['animations']:
     for c in a['channels']:
         b=nodes[c['target']['node']]['name'].replace('mixamorig:','')
-        if c['target']['path']=='translation' and b in scaleT:
+        if c['target']['path']=='translation' and b in newT:
             s=a['samplers'][c['sampler']]['output']
             if s in done: continue
-            done.add(s); g.put(s,g.get(s)*scaleT[b])
+            done.add(s); _t=g.get(s); g.put(s,np.tile(newT[b],(len(_t),1)).astype('<f4'))
 CURL={'Index':(14,20,12),'Middle':(18,24,14),'Ring':(22,28,16),'Pinky':(26,30,18),'Thumb':(6,10,12)}; binds=[NB[m] for m in nm]; joints=list(sk['joints'])
 def quat(R):
     t=np.trace(R); 
