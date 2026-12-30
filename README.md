@@ -101,3 +101,6 @@ allows only this site plus Google Fonts.
 - More incidental collectibles and small interactions per island
 - Second pass on terrain variety (coves, caves, hidden paths)
 - Mobile performance pass as art density increases
+
+## Phones, both ways round
+`game/fullscreen.js` is the same file in every game: the "Swipe up for full screen" screen when an iPhone is sideways and Safari is showing its bars (Android gets a tap for full screen), and the guard that stops a held finger opening menus or selecting text. Change it in one game, copy it to all. Test it on a computer with `?bars=iphone` in a short, wide window.
