@@ -621,6 +621,15 @@ He picked these from old-vs-new sheets (B arms, then "with new knees"). Both too
 - Checks: `stretch.py` 335 to 333 edges; `rigcheck.py` clean; `qa/lalaground.mjs hub` lowest point -0.012..0.002 (was -0.004..0.012); `qa/armlook.mjs` (four sides, standing) and `qa/jogshot.mjs` (side view mid-run) for the look.
 - **Credits:** the black loading splash with the CC BY list is gone. The title card has a Credits button beside Start over; it opens `#ovCredits`, a scrolling list by group (animals, items, buildings, each only when that set is on). Back and Escape return to the title, and the hub finishing its load behind the card leaves it open. `qa/creditscard.mjs` checks phone, phone on its side and desktop.
 
+### 4.2e Riding: thighs along the animal, not spread flat (build 2026-12-30g)
+
+His phone shots on the Town bull ("I fixed this same problem in yeeha rodeo"): knees 0.40 m out to each side, thighs nearly flat. Ported the seat Yeeha Rodeo settled on (`SEAT.bull` in its `src/rider.js`: thigh out .42 / forward .60 / down .70, shin in .32 / back .24).
+- `applySeated`, astride branch (`SEATQ`, `?straddle=old` is the Oct 28 knee-walk; `?seat=old` is still the older bench pose): of every thigh direction whose knee clears the animal's side, the one nearest that seat; then the shin hangs in toward the animal and swings out only until the ankle clears. Clearances: knee centre 3 cm off the hide (a thigh is soft), ankle 3 cm.
+- `mountFit` now measures the animal's width slice by slice along its body (`halfAt2(depth, along)`), so a knee forward on the shoulder clears the shoulder, not the belly under her.
+- Seat just behind the withers, not over the middle of the belly (the widest part): `SEAT_FWD` horse and cow .10 of the body length. The animal stands that far behind her (`seatBack`), for her and for riders in town; her hop lands on the seat.
+- **Bug found on the way:** `mountFit` read hidden stand-in shapes (the box body of the placeholder animal sits in a hidden group but its own `visible` is true), so the bull measured 0.41 m half-width at the shoulder where the real hide is 0.24. It now checks every parent (`shown`). `qa/ridepose.mjs` had the same blind spot and now matches.
+- `qa/ridepose.mjs` (`RIG=bull` picks the bull out of the cow herd) reports how far her legs go into the animal, and where. Bull: knees 0.40 to 0.32 m out and 0.16 m forward, feet 0.46 to 0.41, legs into the hide 1.7 cm at worst (inner thigh at the seat).
+
 ## 4.3 The 2026-09-10 v2 rebuild — what it settled, and two more rules
 
 **Her hair was never a mesh problem.** The in-game hair measured pixel-identical to Autosprite's

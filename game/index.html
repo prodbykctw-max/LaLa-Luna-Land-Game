@@ -582,7 +582,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-30f";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30g";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -13863,7 +13863,7 @@ function walkerUpdate(I, dt, t){
        height, so the saddle slid up and down under her. */
     const bob = Math.abs(Math.sin(t*7))*.09*rk;
     if(!hop){
-      W.mount.position.set(W.x, gy + bob, W.z);
+      { const [bx, bz] = seatBack(W.mount, W.group.rotation.y); W.mount.position.set(W.x + bx, gy + bob, W.z + bz); }
       W.mount.rotation.y = W.group.rotation.y - Math.PI/2;
       /* nose up on a rise, down on a fall, eased so a bump does not rock it */
       const fx = Math.sin(W.group.rotation.y)*1.3, fz = Math.cos(W.group.rotation.y)*1.3;
@@ -14267,7 +14267,7 @@ function islandUpdate(I, dt, t){
      idling, wandering or out on a delivery run. */
   (I.mounts||[]).forEach(m => {
     const r = m.rider, u = r.userData;
-    m.mount.position.set(r.position.x, r.position.y, r.position.z);
+    { const [bx, bz] = seatBack(m.mount, r.rotation.y); m.mount.position.set(r.position.x + bx, r.position.y, r.position.z + bz); }
     m.mount.rotation.y = r.rotation.y - Math.PI/2;    /* the turtle's head is its local +x, the rider faces his +z: Neri sat sideways (qa/worldcheck "mounts") */
     /* a sea turtle on land does not trot: the flippers sweep slowly and the shell rocks with them */
     const sw = Math.sin(t*1.1) * ((u.state === "walk") ? .42 : .16);
@@ -14283,7 +14283,7 @@ function islandUpdate(I, dt, t){
     const rider = I.npcs.find(g => g.userData.cfg && g.userData.cfg.post);
     if(rider){
       const hz = I.quest.horse, u = rider.userData;
-      hz.position.set(rider.position.x, rider.position.y, rider.position.z);
+      { const [bx, bz] = seatBack(hz, rider.rotation.y); hz.position.set(rider.position.x + bx, rider.position.y, rider.position.z + bz); }
       /* a rider faces his local +z, an animal's nose is its local +x: without the quarter turn Ollie rode one way and his
          horse faced another (Melvin's GR shots, Oct 27). Lala's own mount takes the same quarter turn. */
       hz.rotation.y = rider.rotation.y - Math.PI/2;
@@ -14779,7 +14779,8 @@ function interact(){
     } else {
       const h = t.obj; W.mount = h; h.userData.ridden = true; W.seated = true; W.vy = 0; W.vx = 0; W.vz = 0; W.grounded = true;
       /* she climbs on from where she stands, turning to face the way the animal faces (its nose is local +x) */
-      W.hop = {kind:"on", t:0, dur:.55, x0:W.x, z0:W.z, x1:h.position.x, z1:h.position.z, k:0, face:h.rotation.y + Math.PI/2};
+      const sf = RIDEQ && h.userData.R && h.userData.R.model ? mountFit(h) : null, sa = sf && sf.seatA || 0;   /* she lands on its seat, not its middle */
+      W.hop = {kind:"on", t:0, dur:.55, x0:W.x, z0:W.z, x1:h.position.x + Math.cos(h.rotation.y)*sa, z1:h.position.z - Math.sin(h.rotation.y)*sa, k:0, face:h.rotation.y + Math.PI/2};
       auChime([392,523,659]); toast("Riding", "Interact again to get down");
     }
   } else if(t.kind === "dock"){
@@ -14876,28 +14877,78 @@ const sBoat = makeBoat(0x8D6141, MOON, 1.16); const sRider = makeLala();
    barrel is just below that - and she straddles it: her hips on the back, thighs round the barrel, lower legs down
    its sides. The boat keeps the bench pose. */
 const SEAT_PAD = M(.11), SEAT_KNEE_OUT = M(.06);
+const SEATQ = QS.get("straddle") !== "old";   /* Dec 30 seat (thighs along the animal, seat behind the withers); ?straddle=old is the Oct 28 knee-walk */
+const SEAT_FWD = {horse:.10, cow:.10};   /* seat forward of the animal's middle, as a share of its length */
+/* the animal stands this far behind the rider, so she sits at its seat (the fit is cached once its model is in) */
+const seatBack = (h, ry) => { const a = h.userData.seatFit && h.userData.seatFit.seatA || 0; return [-Math.sin(ry)*a, -Math.cos(ry)*a]; };
+/* the riding seat Yeeha Rodeo settled on (its SEAT.bull): [out to the side, forward, down] for the thigh; [in toward the
+   animal, back, down = 1] for the shin. Starting points: each swings out only until it clears the animal's side */
+/* Yeeha Rodeo's seat on a live animal (its SEAT.horse): thigh [out, up, forward], shin [in, up, forward], how much the
+   knee gives when a shin presses; and how much of each thigh point's thickness may press into the hide (SOFT) */
+/* Yeeha Rodeo's seat on a live animal (its SEAT.horse): thigh [out, up, forward], shin [in, up, forward], how much the
+   knee gives; how much of each thigh point's thickness may press into the hide (SOFT) and each shin point's (its CLOTH:
+   bare skin above her boots gives a little, the boot does not) */
+const SEAT_YR = [[.42, -.72, .56], [-.27, -1, -.20], .10], YR_SOFT = [.40, .48, .66], YR_SHIN = [.62, .84, 1];
+/* an animal's leg bones, in the three rigs that can be ridden (cow, bull, horse): thighs, shins, feet, hooves, and the cow's lfl/lbr chains */
+const SEAT_LIMB = /thigh|shin|foot|feet|toe|hoof|forearm|hand|finger|(^|_)l[bf][lr]\d|tw[bf][LR]|LEG[BF][LR]|(Left|Right)(Arm|UpLeg|Leg)_/i;
 function mountFit(h){
   const R = h.userData.R, key = R && R.model ? "real" : "prim";
   if(h.userData.seatFit && h.userData.seatFit.key === key) return h.userData.seatFit;
   h.updateMatrixWorld(true);
   const ry = h.rotation.y, nx = Math.cos(ry), nz = -Math.sin(ry), sx = Math.sin(ry), sz = Math.cos(ry);   /* nose = local +x */
   const pts = [], v = new THREE.Vector3();
-  h.traverse(o => { if(!o.isMesh || !o.geometry || !o.visible || (o.material && o.material.userData && o.material.userData.isInk)) return;
+  const shown = o => { for(let q = o; q && q !== h.parent; q = q.parent) if(!q.visible) return false; return true; };   /* a hidden stand-in inside a hidden group is not the animal */
+  h.traverse(o => { if(!o.isMesh || !o.geometry || !shown(o) || (o.material && o.material.userData && o.material.userData.isInk)) return;
     const p = o.geometry.attributes.position; if(!p) return; const step = Math.max(1, Math.floor(p.count/6000));
     for(let i = 0; i < p.count; i += step){ v.fromBufferAttribute(p, i); if(o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld);
       const dx = v.x - h.position.x, dz = v.z - h.position.z; pts.push(dx*nx + dz*nz, v.y - h.position.y, dx*sx + dz*sz); } });
   if(!pts.length) return h.userData.seatFit = {key, top:null};
   let lo = 1e9, hi = -1e9; for(let i = 0; i < pts.length; i += 3){ lo = Math.min(lo, pts[i]); hi = Math.max(hi, pts[i]); }
   const L = hi - lo; let top = -1e9;
-  for(let i = 0; i < pts.length; i += 3) if(Math.abs(pts[i]) < L*.06 && Math.abs(pts[i + 2]) < M(.12)) top = Math.max(top, pts[i + 1]);
+  /* where along the body she sits: a rider sits just behind the withers (a bull rider right behind the hump), not over
+     the middle of the belly, which is the widest part of the animal (Dec 30) */
+  const seatA = SEATQ ? L*(SEAT_FWD[h.userData.type] || 0) : 0;
+  for(let i = 0; i < pts.length; i += 3) if(Math.abs(pts[i] - seatA) < L*.06 && Math.abs(pts[i + 2]) < M(.12)) top = Math.max(top, pts[i + 1]);
   if(top < -1e8) return h.userData.seatFit = {key, top:null};
   /* the barrel's half-width at each depth below the back, in 5 cm steps: a knee is placed against the side at the
      depth it actually reaches, not against the widest part of the belly */
   const STEP = M(.05), prof = new Array(16).fill(0);
-  for(let i = 0; i < pts.length; i += 3){ if(Math.abs(pts[i]) > L*.10) continue; const k = Math.floor((top - pts[i + 1])/STEP); if(k >= 0 && k < 16) prof[k] = Math.max(prof[k], Math.abs(pts[i + 2])); }
+  for(let i = 0; i < pts.length; i += 3){ if(Math.abs(pts[i] - seatA) > L*.10) continue; const k = Math.floor((top - pts[i + 1])/STEP); if(k >= 0 && k < 16) prof[k] = Math.max(prof[k], Math.abs(pts[i + 2])); }
   for(let k = 1; k < 16; k++) if(!prof[k]) prof[k] = prof[k - 1];
   const halfAt = d => prof[Math.max(0, Math.min(15, Math.floor(d/STEP)))];
-  return h.userData.seatFit = {key, top, halfW:Math.max(...prof.slice(0, 10)), halfAt, L};
+  /* the animal's body as a solid, the way Yeeha Rodeo measures its horse (its src/solid.js): the biggest mesh, every
+     triangle filled in, the half-width at each 5 cm along and 3.5 cm up, in the animal's own frame (x across, y up from
+     its feet, z toward its nose). solid(x, y, z, n) says how far a point is outside it (minus: inside) and which way is out */
+  let solid = null;
+  if(SEATQ){ let body = null, bn = 0;
+    h.traverse(o => { if(!o.isMesh || !o.geometry || !shown(o) || (o.material && o.material.userData && o.material.userData.isInk)) return; const g = o.geometry; if(!g.attributes.position) return;
+      if(!g.boundingSphere) g.computeBoundingSphere(); const rad = g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis(); const cnt = g.attributes.position.count; if(rad > M(.55) && cnt > bn){ body = o; bn = cnt; } });
+    if(body){ const DZ = M(.05), DY = M(.035), Z0 = lo - M(.10), NZ = Math.ceil((L + M(.20))/DZ), Y0 = top - M(1.40), NY = Math.ceil(M(1.75)/DY), X = -9;
+      const Wg = new Float32Array(NZ*NY).fill(X), g = body.geometry, P = g.attributes.position, I = g.index, NV = P.count, wv = new Float32Array(NV*3), t3 = new THREE.Vector3();
+      for(let i = 0; i < NV; i++){ t3.fromBufferAttribute(P, i); if(body.isSkinnedMesh) body.applyBoneTransform(i, t3); t3.applyMatrix4(body.matrixWorld);
+        const dx = t3.x - h.position.x, dz = t3.z - h.position.z; wv[i*3] = dx*sx + dz*sz; wv[i*3 + 1] = t3.y - h.position.y; wv[i*3 + 2] = dx*nx + dz*nz; }
+      const mark = (x, y, z) => { const k = Math.round((z - Z0)/DZ), j = Math.round((y - Y0)/DY); if(k < 0 || k >= NZ || j < 0 || j >= NY) return; const q = k*NY + j; x = Math.abs(x); if(x > Wg[q]) Wg[q] = x; };
+      /* the barrel only: the animal's own legs swing under her and are not part of the body her legs lie against (Yeeha
+         Rodeo keeps the horse's legs out of the solid as well). A point that is mostly tied to a leg bone is left out */
+      const limbB = body.isSkinnedMesh && body.skeleton ? body.skeleton.bones.map(b => SEAT_LIMB.test(b.name)) : null, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight;
+      const limb = vi => { if(!limbB || !SI || !SW) return false; let w = 0; for(let c = 0; c < 4; c++) if(limbB[SI.getComponent(vi, c)]) w += SW.getComponent(vi, c); return w > .5; };
+      const NT = I ? I.count : NV, E = M(.022);
+      for(let i = 0; i + 2 < NT; i += 3){ const va_ = I ? I.getX(i) : i, vb_ = I ? I.getX(i + 1) : i + 1, vc_ = I ? I.getX(i + 2) : i + 2; if((limb(va_) ? 1 : 0) + (limb(vb_) ? 1 : 0) + (limb(vc_) ? 1 : 0) >= 2) continue;
+        const ia = va_*3, ib = vb_*3, ic = vc_*3;
+        const ax = wv[ia], ay = wv[ia + 1], az = wv[ia + 2], bx = wv[ib], by = wv[ib + 1], bz = wv[ib + 2], cx = wv[ic], cy = wv[ic + 1], cz = wv[ic + 2];
+        const e = Math.max(Math.hypot(ax - bx, ay - by, az - bz), Math.hypot(bx - cx, by - cy, bz - cz), Math.hypot(cx - ax, cy - ay, cz - az)), n = Math.min(12, Math.ceil(e/E));
+        for(let p = 0; p <= n; p++) for(let qq = 0; qq <= n - p; qq++){ const s1 = p/n, s2 = qq/n, r = 1 - s1 - s2; mark(ax*r + bx*s1 + cx*s2, ay*r + by*s1 + cy*s2, az*r + bz*s1 + cz*s2); } }
+      /* above the back and under the belly the width keeps falling, so "how far in" stays true right over the edge */
+      for(let k = 0; k < NZ; k++){ let lo_ = -1, hi_ = -1; for(let j = 0; j < NY; j++) if(Wg[k*NY + j] > X){ if(lo_ < 0) lo_ = j; hi_ = j; }
+        if(lo_ < 0){ for(let j = 0; j < NY; j++) Wg[k*NY + j] = -M(.3); continue; }
+        for(let j = lo_; j <= hi_; j++) if(Wg[k*NY + j] === X){ let e2 = j; while(Wg[k*NY + e2] === X) e2++; const va = Wg[k*NY + j - 1], vb = Wg[k*NY + e2], s0 = j - 1; for(; j < e2; j++) Wg[k*NY + j] = va + (vb - va)*(j - s0)/(e2 - s0); }
+        for(let j = hi_ + 1; j < NY; j++) Wg[k*NY + j] = -(j - hi_ - .5)*DY*2.2; for(let j = 0; j < lo_; j++) Wg[k*NY + j] = -(lo_ - j - .5)*DY*2.2; }
+      solid = (x, y, z, nOut) => { if(z > Z0 + (NZ - 1)*DZ || z < Z0){ nOut.set(0, 1, 0); return 9; }
+        const fz = Math.max(0, Math.min(NZ - 1.001, (z - Z0)/DZ)), fy = Math.max(0, Math.min(NY - 1.001, (y - Y0)/DY)), k = fz | 0, j = fy | 0, u = fz - k, w = fy - j;
+        const va = Wg[k*NY + j], vb = Wg[k*NY + j + 1], vc = Wg[(k + 1)*NY + j], vd = Wg[(k + 1)*NY + j + 1];
+        const hh = (va*(1 - w) + vb*w)*(1 - u) + (vc*(1 - w) + vd*w)*u, hy = ((vb - va)*(1 - u) + (vd - vc)*u)/DY, hz = ((vc - va)*(1 - w) + (vd - vb)*w)/DZ, qn = 1/Math.sqrt(1 + hy*hy + hz*hz);
+        nOut.set((x < 0 ? -1 : 1)*qn, -hy*qn, -hz*qn); return (Math.abs(x) - hh)*qn; }; } }
+  return h.userData.seatFit = {key, top, halfW:Math.max(...prof.slice(0, 10)), halfAt, L, h, seatA, solid};
 }
 /* after the pose is on: lift or lower the rider so the hips sit on the back (the hips joint is a hand's width above
    the seat), whatever this rig's legs and this animal's back happen to measure */
@@ -14933,6 +14984,52 @@ function applySeated(R){
     aim(B.lu, fwd.clone().addScaledVector(side, .30).addScaledVector(up, .06)); aim(B.ru, fwd.clone().addScaledVector(side, -.30).addScaledVector(up, .06));
     aim(B.ll, fwd.clone().addScaledVector(side, .10).addScaledVector(up, -.30)); aim(B.rl, fwd.clone().addScaledVector(side, -.10).addScaledVector(up, -.30));
     if(B.lf) aim(B.lf, up.clone().addScaledVector(fwd, .55)); if(B.rf) aim(B.rf, up.clone().addScaledVector(fwd, .55));
+  } else if(R.straddle && B.lu && B.ru && B.ll && B.rl && SEATQ && R.straddle.solid){
+    /* Yeeha Rodeo's seat, ported whole (its src/rider.js legs() and src/solid.js), Dec 30, his phone shots on the Town
+       bull ("I fixed this same problem in yeeha rodeo"): start every leg from the way a person really sits astride
+       (thighs down and forward along the animal, shins in close, never the splits), then lay it against the hide: three
+       points along the thigh and three along the shin, each as thick as her leg there, are pushed out of the animal's
+       measured body until none is inside. The inside of a thigh is soft and presses on the hide; her boots do not. The
+       knee folds to 146 degrees and no more, and the toes point forward the way a rider holds them. */
+    const S = R.straddle, h = S.h, ry = h.rotation.y, nose = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)), lat = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+    const lp = new THREE.Vector3(), ln = new THREE.Vector3();
+    const solidW = (p, nOut) => { lp.subVectors(p, h.position); const x = lp.dot(lat), y = lp.y, z = lp.dot(nose); const d = S.solid(x, y, z, ln); nOut.copy(lat).multiplyScalar(ln.x).addScaledVector(up, ln.y).addScaledVector(nose, ln.z).normalize(); return d; };
+    const [TH, SH, GIVE] = SEAT_YR, T3 = [.45, .70, .95], S3 = [.35, .62, .92];
+    const nrm = new THREE.Vector3(), q = new THREE.Vector3(), c5 = new THREE.Vector3();
+    const legs = (th, sh, ft, g, r1, r2) => {
+      const A = th.getWorldPosition(new THREE.Vector3()), B0 = sh.getWorldPosition(new THREE.Vector3()), C0 = ft.getWorldPosition(new THREE.Vector3());
+      const l1 = A.distanceTo(B0), l2 = B0.distanceTo(C0);
+      const c1 = side.clone().multiplyScalar(TH[0]*g).addScaledVector(up, TH[1]).addScaledVector(fwd, TH[2]).normalize();
+      const c2 = side.clone().multiplyScalar(SH[0]*g).addScaledVector(up, SH[1]).addScaledVector(fwd, SH[2]).normalize();
+      const Bk = A.clone().addScaledVector(c1, l1), C = Bk.clone().addScaledVector(c2, l2);
+      const toe = ft.getWorldQuaternion(new THREE.Quaternion()), FOOT = [];
+      { const tb = ft.children.find(o => o.isBone); const tl = tb ? tb.getWorldPosition(new THREE.Vector3()).distanceTo(C0) : M(.14);
+        FOOT.push([fwd.clone().multiplyScalar(tl*1.45).addScaledVector(up, -M(.07)), M(.03)], [fwd.clone().multiplyScalar(tl*.7).addScaledVector(up, -M(.08)).addScaledVector(side, g*M(.04)), M(.03)],
+                  [fwd.clone().multiplyScalar(tl*.7).addScaledVector(up, -M(.08)).addScaledVector(side, -g*M(.04)), M(.03)], [fwd.clone().multiplyScalar(-M(.06)).addScaledVector(up, -M(.08)), M(.035)]); }
+      const off = (p, r, soft, gap) => solidW(p, nrm) - r*soft - gap;
+      /* Yeeha pushes each point out along the hide and lets the iterations settle. Here the knee starts deeper down the
+         side than on its horse, a shin point can start 10 cm inside, and that push (divided by how far down the shin the
+         point is) kicked the foot out sideways. Same rule, solved exactly: each bone swings out from the seat direction
+         just until all of its points clear the hide, and no further */
+      const clears = (P0, dir, len, TT, RR, soft, gap) => { for(let i = 0; i < 3; i++){ q.copy(P0).addScaledVector(dir, len*TT[i]); if(off(q, RR[i], soft === 'shin' ? YR_SHIN[i] : soft ? YR_SOFT[i] : 1, gap) < 0) return false; } return true; };
+      const swing = (P0, base, len, TT, RR, soft, gap, extra) => { const dir = new THREE.Vector3();
+        for(let t = 0; t <= 4; t += .04){ dir.copy(base).addScaledVector(side, g*t).normalize(); if(clears(P0, dir, len, TT, RR, soft, gap) && (!extra || extra(dir))) return [dir, t]; }
+        return [dir, 9]; };
+      const footClear = dir => { const Cq = Bk.clone().addScaledVector(dir, l2); for(const [fo, fr] of FOOT){ q.copy(Cq).add(fo); if(off(q, fr, 1, M(.015)) < 0) return false; } return true; };
+      /* "the knee gives way with the shin, so the shin keeps hanging down" (Yeeha's legs()): if the shin has to swing far
+         out to clear, the knee moves out a little instead, a step at a time, until the shin can hang close */
+      let td = null, sd = null;
+      for(let kg = 0; kg <= .6; kg += .05){ [td] = swing(A, c1.clone().addScaledVector(side, g*kg), l1, T3, r1, true, M(.008)); Bk.copy(A).addScaledVector(td, l1);
+        let st; [sd, st] = swing(Bk, c2, l2, S3, r2, 'shin', M(.012), footClear); if(st <= .5) break; }
+      C.copy(Bk).addScaledVector(sd, l2);
+      { const fold = td.angleTo(sd); if(fold > 2.55){ const ax = new THREE.Vector3().crossVectors(sd, td).normalize(); C.copy(sd.clone().applyAxisAngle(ax, fold - 2.55)).multiplyScalar(l2).add(Bk); } }   /* a knee folds to about 146 degrees and no more */
+      aim(th, Bk.clone().sub(A)); aim(sh, C.clone().sub(Bk));
+      /* toes forward, a little out, the way a rider holds them; not pointed out to the side */
+      aim(ft, fwd.clone().addScaledVector(side, g*.20).addScaledVector(up, -.35));
+      return { knee: Bk, ankle: C };
+    };
+    const R1 = [M(.075), M(.066), M(.056)], R2 = [M(.058), M(.052), M(.048)];
+    legs(B.lu, B.ll, B.lf, 1, R1, R2); legs(B.ru, B.rl, B.rf, -1, R1, R2);
   } else if(R.straddle && B.lu && B.ru && B.ll && B.rl){
     /* astride: each knee goes just outside the animal's barrel and a little forward, the lower leg hangs down its side */
     const hp = B.hips.getWorldPosition(new THREE.Vector3()), wp = new THREE.Vector3(), kp = new THREE.Vector3();
