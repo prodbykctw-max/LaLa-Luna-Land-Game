@@ -1,0 +1,1 @@
+echo ==OLD; GLOBES=1 QA_ROOT=$BASE node qa/vgeo.mjs; echo ==OLD-b; GLOBES=1 QA_ROOT=$BASE node qa/vgeo.mjs

@@ -1,0 +1,423 @@
+==OLD
+[vgeo] hub: floating 0, buried 1, globes 4 (4 unlit), grass max 0.93
+[globes] hub ["-7.5,-7.5","7.5,-7.5","-7.5,7.5","7.5,7.5"]
+[vgeo] green: floating 0, buried 0, globes 1 (1 unlit), grass max 0.88
+[globes] green ["264.1,-5.7"]
+[vgeo] gr: floating 0, buried 2, globes 12 (12 unlit), grass max 0.93
+[globes] gr ["-244.3,104.8","98,223.6","-70.2,-282.9","274.4,-23.2","129.9,52.7","-76.6,94.8","-100.9,7.5","-70.1,54.3","121.6,59","-4.6,243.4","-6.9,239.6","-6.9,239.6"]
+[vgeo] sanity: floating 0, buried 0, globes 6 (6 unlit), grass max 1.1
+[globes] sanity ["-141.1,193.4","196.6,34.1","-156.6,-130.3","-2.4,425.2","-3.1,420.8","-3.1,420.8"]
+[vgeo] town: floating 0, buried 1, globes 16 (16 unlit), grass max 0.88
+[globes] town ["-20.7,272.4","69.4,-118.6","-57.8,239","-58.5,-140.7","-20.4,171.8","-42.6,157.5","27.3,202.8","-28.6,165.8","20.3,201.7","26.7,202.8","16.3,196.2","-33.9,161.2","-1.3,159.2","-1.3,159.2","-0.1,154.7","-0.1,154.7"]
+{
+ "hub": {
+  "key": "hub",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [
+   {
+    "name": "BoxGeometry",
+    "x": 0,
+    "z": 292.6,
+    "gap": -0.5,
+    "h": 0.5
+   }
+  ],
+  "buriedCount": 1,
+  "globes": {
+   "total": 4,
+   "unlit": 4,
+   "list": [
+    "-7.5,-7.5",
+    "7.5,-7.5",
+    "-7.5,7.5",
+    "7.5,7.5"
+   ],
+   "mats": [
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.93,
+   "minWorld": 0.46,
+   "mean": 0.67,
+   "live": 95,
+   "count": 95
+  },
+  "landmarks": {}
+ },
+ "green": {
+  "key": "green",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [],
+  "buriedCount": 0,
+  "globes": {
+   "total": 1,
+   "unlit": 1,
+   "list": [
+    "264.1,-5.7"
+   ],
+   "mats": [
+    "MeshStandardMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.88,
+   "minWorld": 0.44,
+   "mean": 0.64,
+   "live": 94,
+   "count": 94
+  },
+  "landmarks": {}
+ },
+ "gr": {
+  "key": "gr",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [
+   {
+    "name": "BoxGeometry",
+    "x": 0,
+    "z": 272.4,
+    "gap": -0.5,
+    "h": 0.5
+   },
+   {
+    "name": "group",
+    "x": -14.4,
+    "z": 121.9,
+    "gap": -34.72,
+    "h": 7.4
+   }
+  ],
+  "buriedCount": 2,
+  "globes": {
+   "total": 12,
+   "unlit": 12,
+   "list": [
+    "-244.3,104.8",
+    "98,223.6",
+    "-70.2,-282.9",
+    "274.4,-23.2",
+    "129.9,52.7",
+    "-76.6,94.8",
+    "-100.9,7.5",
+    "-70.1,54.3",
+    "121.6,59",
+    "-4.6,243.4",
+    "-6.9,239.6",
+    "-6.9,239.6"
+   ],
+   "mats": [
+    "MeshStandardMaterial",
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.93,
+   "minWorld": 0.44,
+   "mean": 0.67,
+   "live": 95,
+   "count": 95
+  },
+  "landmarks": {}
+ },
+ "sanity": {
+  "key": "sanity",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [],
+  "buriedCount": 0,
+  "globes": {
+   "total": 6,
+   "unlit": 6,
+   "list": [
+    "-141.1,193.4",
+    "196.6,34.1",
+    "-156.6,-130.3",
+    "-2.4,425.2",
+    "-3.1,420.8",
+    "-3.1,420.8"
+   ],
+   "mats": [
+    "MeshStandardMaterial",
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 1,
+   "maxWorld": 1.1,
+   "minWorld": 0.55,
+   "mean": 0.83,
+   "live": 571,
+   "count": 571
+  },
+  "landmarks": {}
+ },
+ "town": {
+  "key": "town",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [
+   {
+    "name": "BoxGeometry",
+    "x": 0,
+    "z": 189.7,
+    "gap": -0.5,
+    "h": 0.5
+   }
+  ],
+  "buriedCount": 1,
+  "globes": {
+   "total": 16,
+   "unlit": 16,
+   "list": [
+    "-20.7,272.4",
+    "69.4,-118.6",
+    "-57.8,239",
+    "-58.5,-140.7",
+    "-20.4,171.8",
+    "-42.6,157.5",
+    "27.3,202.8",
+    "-28.6,165.8",
+    "20.3,201.7",
+    "26.7,202.8",
+    "16.3,196.2",
+    "-33.9,161.2",
+    "-1.3,159.2",
+    "-1.3,159.2",
+    "-0.1,154.7",
+    "-0.1,154.7"
+   ],
+   "mats": [
+    "MeshStandardMaterial",
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.88,
+   "minWorld": 0.48,
+   "mean": 0.67,
+   "live": 69,
+   "count": 69
+  },
+  "landmarks": {}
+ }
+}
+==OLD-b
+[vgeo] hub: floating 0, buried 1, globes 4 (4 unlit), grass max 0.91
+[globes] hub ["-7.5,-7.5","7.5,-7.5","-7.5,7.5","7.5,7.5"]
+[vgeo] green: floating 0, buried 0, globes 1 (1 unlit), grass max 0.93
+[globes] green ["264.1,-5.7"]
+[vgeo] gr: floating 0, buried 2, globes 12 (12 unlit), grass max 0.92
+[globes] gr ["-244.3,104.8","98,223.6","-70.2,-282.9","274.4,-23.2","129.9,52.7","-76.6,94.8","-100.9,7.5","-70.1,54.3","121.6,59","-4.6,243.4","-6.9,239.6","-6.9,239.6"]
+[vgeo] sanity: floating 0, buried 0, globes 6 (6 unlit), grass max 1.1
+[globes] sanity ["-141.1,193.4","196.6,34.1","-156.6,-130.3","-2.4,425.2","-3.1,420.8","-3.1,420.8"]
+[vgeo] town: floating 0, buried 1, globes 16 (16 unlit), grass max 0.92
+[globes] town ["-20.7,272.4","69.4,-118.6","-57.8,239","-58.5,-140.7","-20.5,171.7","-42.6,157.4","27.3,202.9","-28.7,165.9","20.2,201.5","26.7,202.8","16.4,196.2","-33.8,161.4","-1.3,159.2","-1.3,159.2","0,154.7","0,154.7"]
+{
+ "hub": {
+  "key": "hub",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [
+   {
+    "name": "BoxGeometry",
+    "x": 0,
+    "z": 292.6,
+    "gap": -0.5,
+    "h": 0.5
+   }
+  ],
+  "buriedCount": 1,
+  "globes": {
+   "total": 4,
+   "unlit": 4,
+   "list": [
+    "-7.5,-7.5",
+    "7.5,-7.5",
+    "-7.5,7.5",
+    "7.5,7.5"
+   ],
+   "mats": [
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.91,
+   "minWorld": 0.44,
+   "mean": 0.67,
+   "live": 95,
+   "count": 95
+  },
+  "landmarks": {}
+ },
+ "green": {
+  "key": "green",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [],
+  "buriedCount": 0,
+  "globes": {
+   "total": 1,
+   "unlit": 1,
+   "list": [
+    "264.1,-5.7"
+   ],
+   "mats": [
+    "MeshStandardMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.93,
+   "minWorld": 0.45,
+   "mean": 0.67,
+   "live": 94,
+   "count": 94
+  },
+  "landmarks": {}
+ },
+ "gr": {
+  "key": "gr",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [
+   {
+    "name": "BoxGeometry",
+    "x": 0,
+    "z": 272.4,
+    "gap": -0.5,
+    "h": 0.5
+   },
+   {
+    "name": "group",
+    "x": -14.5,
+    "z": 121.9,
+    "gap": -34.72,
+    "h": 7.4
+   }
+  ],
+  "buriedCount": 2,
+  "globes": {
+   "total": 12,
+   "unlit": 12,
+   "list": [
+    "-244.3,104.8",
+    "98,223.6",
+    "-70.2,-282.9",
+    "274.4,-23.2",
+    "129.9,52.7",
+    "-76.6,94.8",
+    "-100.9,7.5",
+    "-70.1,54.3",
+    "121.6,59",
+    "-4.6,243.4",
+    "-6.9,239.6",
+    "-6.9,239.6"
+   ],
+   "mats": [
+    "MeshStandardMaterial",
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.92,
+   "minWorld": 0.45,
+   "mean": 0.67,
+   "live": 95,
+   "count": 95
+  },
+  "landmarks": {}
+ },
+ "sanity": {
+  "key": "sanity",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [],
+  "buriedCount": 0,
+  "globes": {
+   "total": 6,
+   "unlit": 6,
+   "list": [
+    "-141.1,193.4",
+    "196.6,34.1",
+    "-156.6,-130.3",
+    "-2.4,425.2",
+    "-3.1,420.8",
+    "-3.1,420.8"
+   ],
+   "mats": [
+    "MeshStandardMaterial",
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 1,
+   "maxWorld": 1.1,
+   "minWorld": 0.55,
+   "mean": 0.83,
+   "live": 571,
+   "count": 571
+  },
+  "landmarks": {}
+ },
+ "town": {
+  "key": "town",
+  "floating": [],
+  "floatCount": 0,
+  "buried": [
+   {
+    "name": "BoxGeometry",
+    "x": 0,
+    "z": 189.7,
+    "gap": -0.5,
+    "h": 0.5
+   }
+  ],
+  "buriedCount": 1,
+  "globes": {
+   "total": 16,
+   "unlit": 16,
+   "list": [
+    "-20.7,272.4",
+    "69.4,-118.6",
+    "-57.8,239",
+    "-58.5,-140.7",
+    "-20.5,171.7",
+    "-42.6,157.4",
+    "27.3,202.9",
+    "-28.7,165.9",
+    "20.2,201.5",
+    "26.7,202.8",
+    "16.4,196.2",
+    "-33.8,161.4",
+    "-1.3,159.2",
+    "-1.3,159.2",
+    "0,154.7",
+    "0,154.7"
+   ],
+   "mats": [
+    "MeshStandardMaterial",
+    "MeshBasicMaterial"
+   ]
+  },
+  "grass": {
+   "bladeGeoHeight": 0.62,
+   "maxWorld": 0.92,
+   "minWorld": 0.47,
+   "mean": 0.66,
+   "live": 69,
+   "count": 69
+  },
+  "landmarks": {}
+ }
+}
+rc=0
