@@ -1,0 +1,1 @@
+echo ==NEW; GLOBES=1 node qa/vgeo.mjs; echo ==NEW-A; GLOBES=1 QX=trees=A node qa/vgeo.mjs
