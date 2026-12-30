@@ -1,0 +1,1 @@
+echo ==NEW console_load; node qa/console_load.mjs; echo rc=$?; echo ==OLD console_load; QA_ROOT=$BASE node qa/console_load.mjs; echo rc=$?; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
