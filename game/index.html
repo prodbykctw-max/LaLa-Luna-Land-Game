@@ -503,6 +503,8 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
      (rebuild only with vendor/build-three187.sh: it applies the four engine patches; a plain esbuild drops them). It sets window.THREE in the shape the old
      r128 global build had: THREE.GLTFLoader, THREE.SkeletonUtils.clone, THREE.EffectComposer, ... -->
 <script src="vendor/three187.min.js"></script>
+<script>/* the default trees (C) need ez-tree's generator (vendor/eztree.min.js, 32 KB); ?trees=A and ?trees=old (today's trees) do not load it */
+if(!/[?&]trees=(a|old)(&|$)/i.test(location.search)) document.write('<script src="vendor/eztree.min.js"><\/script>');</script>
 <script>
 (() => {
 "use strict";
@@ -582,7 +584,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-30g";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30i";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -1489,6 +1491,8 @@ const PHOTO = !GROUNDQ ? null : (() => {
    Palms get the same treatment with photo fronds and palm bark. */
 const TREESQ = QS.get("trees") !== "old";   /* default since 2026-10-15 (his pick); ?trees=old restores the sphere trees */
 const LEAF_CARDS = (matchMedia("(pointer:coarse)").matches || innerWidth < 820) ? 60 : 96;
+/* default (and ?trees=C): ez-tree procedural broadleaves (HANDOFF "Tree realism", option C). ?trees=A or ?trees=old: the trees as shipped before. */
+const TOPT = /^(A|OLD)$/i.test(QS.get("trees") || "") ? "A" : "C";   /* default: C (ez-tree). ?trees=A restores the shipped crowns, ?trees=old the sphere trees */
 const TREE_TEX = !TREESQ ? null : (() => {
   const L = new THREE.TextureLoader();
   const mk = (url, srgb, wrap) => { const t = L.load(url); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
@@ -1558,7 +1562,7 @@ function forestBuilder(P, night){
       }
     }
   };
-  const tree = (sc, kind, x, y, z, rotY) => {
+  const treeA = (sc, kind, x, y, z, rotY) => {
     const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), rotY), new THREE.Vector3(1,1,1));
     const willow = kind === "willow", hs = willow ? sc*1.35 : sc;
     const h = willow ? 5.4*hs : 3.6*sc, lean = (Math.random()-.5)*.14;
@@ -1585,9 +1589,27 @@ function forestBuilder(P, night){
     crownOf(center, lobes, R, willow ? LEAF_CARDS*1.3 : LEAF_CARDS, willow, m4);
     return {r: 2.0*sc, h};
   };
+  /* C: trees, willows and bushes are instances of baked variants. The shipped crown still runs (it spends exactly the draws it always did,
+     so every later placement is unmoved) and its geometry is cut back out. One field per kind. */
+  const FIELDS = {};
+  const fieldOf = (kind, x, z) => FIELDS[kind] || (FIELDS[kind] = treeField(bakeTreesC(night)[kind], TOPT + ":" + kind + ":" + x.toFixed(2) + ":" + z.toFixed(2)));
+  const GHOST = {TR: false, LF: false};      /* which of the shipped meshes the island would have built had the crowns been kept */
+  const cutBack = fn => { const keep = [TR, LF].map(B => ({B, n: Object.fromEntries(Object.keys(B).map(k => [k, B[k].length]))}));
+    const r = fn(); for(const {B, n} of keep){ if(B.pos.length > n.pos) GHOST[B === TR ? "TR" : "LF"] = true; for(const k in n) B[k].length = n[k]; } return r; };
+  const tree = (sc, kind, x, y, z, rotY) => {
+    if(TOPT !== "C") return treeA(sc, kind, x, y, z, rotY);
+    const F = fieldOf(kind === "willow" ? "willow" : "tree", x, z);
+    const r = cutBack(() => treeA(sc, kind, x, y, z, rotY));
+    F.add(sc, x, y, z, rotY);
+    return r;
+  };
+  const BUSHPOS = [];
   const bush = (sc, x, y, z) => {
+    BUSHPOS.push({x, z, sc});      /* QA: where the bushes stand, the same list for every look */
     const m4 = new THREE.Matrix4().makeTranslation(x, y, z);
-    crownOf(new THREE.Vector3(0, .25*sc, 0), [[0,0,0,1.0],[.7,-.1,.4,.75],[-.6,-.05,.5,.7],[.1,-.1,-.7,.72]], sc*1.05, 12, false, m4);
+    const run = () => crownOf(new THREE.Vector3(0, .25*sc, 0), [[0,0,0,1.0],[.7,-.1,.4,.75],[-.6,-.05,.5,.7],[.1,-.1,-.7,.72]], sc*1.05, 12, false, m4);
+    if(TOPT !== "C") return run();
+    const F = fieldOf("bush", x, z); cutBack(run); F.add(sc, x, y, z, null);
   };
   /* ---- palms (Good Riddance, Town Square) ----
      A ringed, curving trunk in photo palm bark, and a crown of arching fronds: each frond is a strip
@@ -1632,7 +1654,8 @@ function forestBuilder(P, night){
     return {r: 1.3*sc, h};
   };
   const finish = (scene, I) => {
-    const out = [];
+    const out = []; { const fi = I.bushFin = (I.bushFin || 0) + 1; BUSHPOS.forEach((b, i) => { b.f = fi; b.open = BUSHPOS.mark != null && i >= BUSHPOS.mark; }); I.bushPos = (I.bushPos || []).concat(BUSHPOS); }      /* QA: f = which builder (1 = the island's trees and their bushes, 2 = decor) */
+    for(const k in FIELDS) out.push(...FIELDS[k].finish(scene, I));
     const geoOf = B => { const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(B.nor, 3));
       g.setAttribute("uv", new THREE.Float32BufferAttribute(B.uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(B.col, 3));
@@ -1671,15 +1694,431 @@ function forestBuilder(P, night){
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking, alphaMap, alphaTest:.42});
       scene.add(mesh); out.push(mesh);
     };
-    if(TR.pos.length) barkMesh(TR, TREE_TEX.bark, TREE_TEX.barkN);
+    /* C: the shipped bark and leaf meshes are not built (their buffers were cut back), but building them spends seeded draws (a uuid is a draw) that every
+       later placement (rocks, creatures) has always counted on. Build them empty, spend the draws, and throw them away, so nothing after the trees moves. */
+    const ghost = (build, B) => { const g = {pos: [0, 0, 0], nor: [0, 1, 0], uv: [0, 0], col: [1, 1, 1], sw: [0], idx: [0, 0, 0]}; const n = out.length; build(g);
+      while(out.length > n){ const m = out.pop(); scene.remove(m); m.geometry.dispose(); m.material.dispose(); if(m.customDepthMaterial) m.customDepthMaterial.dispose(); } };
+    if(TR.pos.length) barkMesh(TR, TREE_TEX.bark, TREE_TEX.barkN); else if(GHOST.TR) ghost(g => barkMesh(g, TREE_TEX.bark, TREE_TEX.barkN));
     if(PT.pos.length) barkMesh(PT, TREE_TEX.palm, TREE_TEX.palmN);
-    if(LF.pos.length) leafMesh(LF, TREE_TEX.leaf, TREE_TEX.leafA, "realleaf");
+    if(LF.pos.length) leafMesh(LF, TREE_TEX.leaf, TREE_TEX.leafA, "realleaf"); else if(GHOST.LF) ghost(g => leafMesh(g, TREE_TEX.leaf, TREE_TEX.leafA, "realleaf"));
     if(FR.pos.length) leafMesh(FR, TREE_TEX.frond, TREE_TEX.frondA, "realfrond");
     if(out.length) (I.treeWinds || (I.treeWinds = [])).push(uni);
     DBG("real trees", TR.pos.length/3, "trunk verts", LF.pos.length/12, "leaf cards", FR.idx.length/6, "frond quads");
     return out;
   };
-  return {tree, bush, palm, finish};
+  return {tree, bush, palm, finish, markOpen: () => { BUSHPOS.mark = BUSHPOS.length; }, markQA: () => { const b = BUSHPOS[BUSHPOS.length - 1]; if(b) b.qa = true; }};
+}
+/* ===================  TREE OPTION C: INSTANCED REALISTIC TREES  ===================
+   ?trees=C: ez-tree (vendor/ez-tree, MIT, Daniel Greenheck) grows real branches and twigs with its own leaf sprigs and bark.
+   A handful of variants is baked ONCE per page (two levels of detail each) for three kinds, tree, willow and bush, then every
+   one the island placed is an INSTANCE of one of them, at the same position, scale and heading forestBuilder was given. The
+   original crown code still runs for every tree, willow and bush (its draws keep the seeded stream where it was, so no rock,
+   creature or bush moves) and its output is thrown away. Nothing here may touch the seeded Math.random: everything that makes
+   an object (a uuid is a draw) runs under withFreeRandom, and variation comes from a private generator. */
+const TREE_MOBILE = matchMedia("(pointer:coarse)").matches || innerWidth < 820;
+const TWIND = {uTime:{value:0}, uPlayer:{value:new THREE.Vector3()}, uGust:{value:1}, uSun:{value:new THREE.Vector3(0, 1, 0)},
+  uTK:{value:new THREE.Vector4(.30, 14, 1, 1.6)}, uCol:{value:new THREE.Vector3(1, 1, 1)}};      /* leaf look knobs: x light-through-leaf strength, y its sharpness (power), z base fill, w edge dither width; QA sweeps them through window.__TWIND */
+window.__TWIND = TWIND;
+/* the same sprig reads lighter and yellower under some islands' light than A's trees do (measured, A vs C mean foliage H/S/V in the follow shot): a per-island multiplier on the leaf colour */
+const TREE_ISL_TINT = {_: [1, 1, 1, .38], green: [.78, .86, .74, .10]};      /* r, g, b multiplier on the leaf colour, and the leaf's sky reflection (envMapIntensity) */
+const withFreeRandom = fn => { const r0 = Math.random; Math.random = FREE_RANDOM; try { return fn(); } finally { Math.random = r0; } };
+const WBARK = +QS.get("wbark") || .55;      /* willow limbs are darker than the oak's */
+const TREE_NEAR = TREE_MOBILE ? 22 : 40, TREE_FAR = 230;        /* world units from the camera: full detail inside NEAR, the cheap level to FAR */
+let TREE_C_GEO = null, TREE_C_TEX = null; const TREE_C_MATS = {};
+window.__TREEMATS = TREE_C_MATS;      /* QA */
+/* wind, shared by the leaf, the bark and both depth materials so a shadow moves exactly with what casts it.
+   aB: how far this point rides the branch's sway (0 at the trunk foot, 1 at a twig tip), baked per vertex; aW: the leaf's own flutter. */
+const TREE_SWAY = `#include <begin_vertex>
+  { vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+    float ph = ip.x*.21 + ip.z*.17;
+    float gust = sin(uTime*.9 + ph*.4)*.5 + .5;
+    float k = uGust*(.55 + gust), b = aB*k, w = aW*uGust*(.6 + gust);
+    transformed.x += (sin(uTime*1.25 + ph)*.30 + sin(uTime*2.3 + ph*1.7)*.09)*b;
+    transformed.z += (cos(uTime*1.05 + ph*1.3)*.25 + cos(uTime*2.0 + ph*.9)*.07)*b;
+    transformed.y += sin(uTime*1.7 + ph)*.05*b;
+    transformed.x += sin(uTime*5.7 + ph*3.1 + position.x*2.3 + position.y*1.7)*.07*w;
+    transformed.z += cos(uTime*6.3 + ph*2.3 + position.z*2.1 + position.y*1.3)*.06*w;
+    transformed.y += sin(uTime*4.9 + ph*2.7 + position.x*3.0)*.035*w; }`;
+const TREE_SWAY_DECL = "attribute float aB; attribute float aW; attribute float aEx; uniform float uTime; uniform float uGust;";
+/* leaf material: a sprig atlas (oak | ash | aspen), vertex colour carries the per-leaf, per-species tint, both faces lit with the card's own rounded normal,
+   and light THROUGH the leaf: against the sun a leaf glows (aEx keeps the inside of the crown, which the sun does not reach, dark) */
+function treeLeafMat(map, night){
+  const lm = new THREE.MeshStandardMaterial({map, alphaTest:.45, side:THREE.DoubleSide, roughness:.78, metalness:0, envMapIntensity:.38, vertexColors:true});
+  if(night) lm.color.multiplyScalar(.40);
+  lm.onBeforeCompile = sh => { sh.uniforms.uTime = TWIND.uTime; sh.uniforms.uGust = TWIND.uGust; sh.uniforms.uSun = TWIND.uSun; sh.uniforms.uTK = TWIND.uTK; sh.uniforms.uCol = TWIND.uCol;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + TREE_SWAY_DECL + "\nvarying float vEx;").replace("#include <begin_vertex>", TREE_SWAY + "\nvEx = aEx;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vEx; uniform vec3 uSun; uniform vec4 uTK; uniform vec3 uCol;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n diffuseColor.rgb *= uCol;")
+      /* the cut edge: no MSAA on the composer's targets, so a hard alpha test leaves a one-pixel staircase. The threshold is dithered by the alpha's own slope
+         (interleaved gradient noise), so only the pixels ON the edge go partial: it reads as a soft rim instead of a stair */
+      .replace("#include <alphatest_fragment>", `
+ #ifdef USE_ALPHATEST
+ { float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+   float aw = min(fwidth(diffuseColor.a), .5);
+   if(diffuseColor.a < alphaTest + (ign - .5) * aw * uTK.w) discard; }
+ #endif`)
+      .replace("#include <normal_fragment_begin>", "float faceDirection = gl_FrontFacing ? 1.0 : - 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(.10,.14,.05) * uTK.z * " + (night ? ".25" : "1.0") + ";" + (night ? "" : `
+ { vec3 Lv = normalize((viewMatrix*vec4(uSun, 0.0)).xyz); vec3 Vv = normalize(vViewPosition);
+   float bk = pow(max(0.0, -dot(Lv, Vv)), uTK.y);
+   totalEmissiveRadiance += pow(diffuseColor.rgb, vec3(.75)) * vec3(1.0, .88, .40) * bk * vEx * uTK.x; }`)); };
+  lm.customProgramCacheKey = () => "treeInstLeaf3" + (night ? "n" : "d");
+  camFadeWrap(lm);
+  return lm;
+}
+function treeBarkMat(map, nor, night, tint){
+  const m = new THREE.MeshStandardMaterial({map, normalMap:nor, roughness:.94, metalness:0, envMapIntensity:.30});
+  m.color.copy(tint).multiplyScalar(night ? .45 : .92); m.emissive.setRGB(.05, .04, .03).multiplyScalar(night ? .3 : 1);     /* shade is brown, not black */
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = TWIND.uTime; sh.uniforms.uGust = TWIND.uGust;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + TREE_SWAY_DECL).replace("#include <begin_vertex>", TREE_SWAY); };
+  m.customProgramCacheKey = () => "treeInstBark2";
+  camFadeWrap(m); return m;
+}
+/* depth material for the shadow pass: same alpha cut, same sway */
+function treeDepthMat(map){
+  const d = new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking, map, alphaTest:map ? .45 : 0});
+  d.onBeforeCompile = sh => { sh.uniforms.uTime = TWIND.uTime; sh.uniforms.uGust = TWIND.uGust;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + TREE_SWAY_DECL).replace("#include <begin_vertex>", TREE_SWAY); };
+  d.customProgramCacheKey = () => "treeInstDepth2" + (map ? "L" : "B");
+  return d;
+}
+const treeTexLoad = (url, srgb, wrap) => { const t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  t.anisotropy = 4; if(srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const CLAMP01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+/* ---- C: bake ez-tree variants (once per page) ---- */
+function bakeTreesC(night){
+  const EZ = window.EZTREE; if(!EZ) throw new Error("vendor/eztree.min.js did not load");
+  return withFreeRandom(() => {
+    if(!TREE_C_TEX) TREE_C_TEX = {atlas: treeTexLoad("assets/trees/ez/leaf_atlas.webp", true, false), bark: treeTexLoad("assets/trees/ez/bark001_diff.jpg", true, true), barkN: treeTexLoad("assets/trees/ez/bark001_nor.jpg", false, true), willow: treeTexLoad("assets/trees/ez/willow_sprig.webp", true, false)};
+    const T = TREE_C_TEX, nk = night ? 1 : 0;
+    if(!TREE_C_MATS[nk]) TREE_C_MATS[nk] = {leaf: treeLeafMat(T.atlas, night), bark: treeBarkMat(T.bark, T.barkN, night, new THREE.Color(.50, .40, .31)),
+      leafW: treeLeafMat(T.willow, night), leafWDepth: treeDepthMat(T.willow), leafDepth: treeDepthMat(T.atlas), barkDepth: treeDepthMat(null), barkW: treeBarkMat(T.bark, T.barkN, night, new THREE.Color(.50, .40, .31).multiplyScalar(WBARK))};
+    const M = TREE_C_MATS[nk];
+    if(!TREE_C_GEO) TREE_C_GEO = bakeGeoC();
+    window.__TREEGEO = TREE_C_GEO;      /* QA */
+    const dress = (list, w) => list.map(V => ({...V, parts: V.parts.map(p => ({...p, mat: p.leaf ? (w ? M.leafW : M.leaf) : (w ? M.barkW : M.bark), depth: p.leaf ? (w ? M.leafWDepth : M.leafDepth) : M.barkDepth}))}));
+    return {tree: dress(TREE_C_GEO.tree), willow: dress(TREE_C_GEO.willow, true), bush: dress(TREE_C_GEO.bush)};
+  });
+}
+/* the geometry, once: material free. cell: which sprig of the atlas (0 oak, 1 ash, 2 aspen) */
+function bakeGeoC(){
+  const EZ = window.EZTREE;
+  const LEAFTINT = [[.83, .70, .52], [.58, .57, .29], [.58, .66, .46]];       /* oak, ash, aspen: multiplied into the sprig (the sprigs are brighter and bluer than the island's greens) */
+  const ASHTINT = [.93, .725, .56], ASH_WIDE = +QS.get("ashw") || 1.12, ASH_LS = +QS.get("ashls") || 1.35;     /* ash sprig mean (.334,.476,.198) x this = the oak sprig mean (.375,.493,.213) x LEAFTINT[0] */
+  const vr = mulberry32(seedOf("treeC-variation"));
+  /* kinds: HT/HALFW is the box the baked tree is fitted to (world units per unit of tree scale sc). knots: ez height -> world height, piecewise linear,
+     so the clear trunk can be shortened to A's while the crown keeps its shape. */
+  const KIND = {
+    tree:   {HT: 8.0,  HALFW: 4.5,  ybot: 1.6,  floorTo: null},
+    willow: {HT: 9.0,  HALFW: 5.0,  ybot: null, floorTo: .06},
+    bush:   {HT: 1.25, HALFW: 1.45, ybot: .14,  floorTo: null}
+  };
+  const WILLOW = {"branch.force.direction": {x:0, y:-1, z:0}, "branch.force.strength": .16, "branch.length.0": 50, "branch.length.1": 22, "branch.length.2": 22, "branch.length.3": 20, "branch.angle.1": 50};
+  const BT = [.90, .80, .50];      /* bush leaf tint, measured against A's bush (qa/treecolour.py) */
+  const specs = {
+    tree: [["Oak Large", 1, 0, 1.3], ["Oak Large", 2, 0, 1.3], ["Oak Large", 3, 0, 1.3], ["Oak Medium", 1, 0, 1], ["Oak Medium", 7, 0, 1], ["Oak Medium", 9, 0, 1], ["Oak Small", 3, 0, .6],
+           ["Oak Large", 4, 0, 1.3], ["Ash Large", 3, 1, 1.1], ["Ash Large", 5, 1, 1.1], ["Ash Medium", 5, 1, 1], ["Ash Medium", 8, 1, 1]].map(s => ({preset: s[0], seed: s[1], cell: s[2], w: s[3], radius: [2.7, 1.9, 1.5, 1.5], leafMul: 2.4, leafMax: 140,
+             leafSize: s[2] === 1 ? ASH_LS : 1.35, wide: s[2] === 1 ? ASH_WIDE : 1, tint: s[2] === 1 ? ASHTINT : null})),      /* the ash sprig is a different green from the oak's: tinted to the oak's mean colour, and fitted wider (it came out 70% of A's crown) */
+    willow: [1, 4, 6].map((sd, i) => ({preset: "Ash Large", seed: sd, cell: 1, w: 1, radius: [2.6, 1.3, .8, .5], leafMul: 2.2, leafMax: 130, leafSize: 1.35, tint: [.92, .74, .50], set: i === 2 ? {...WILLOW, "branch.force.strength": .2, "branch.length.0": 54, "branch.length.1": 20, "branch.length.2": 20, "branch.length.3": 18, "branch.angle.1": 45} : WILLOW})),
+    bush: [{seed: 1, stems: 8, cell: 2, tint: BT}, {seed: 3, stems: 7, cell: 2, tint: BT}, {seed: 5, stems: 9, cell: 0, tint: BT}, {seed: 2, stems: 8, cell: 2, tint: BT}]
+  };
+  /* detail per level: the desktop near level is the full ez-tree mesh, the phone's is thinned (every 2nd sprig, 1.35x) */
+  const NEAR = TREE_MOBILE ? {sectionStride:2, segmentFactor:.75, leafStride:2, leafScale:1.35} : {};
+  const FARD = TREE_MOBILE ? {sectionStride:4, segmentFactor:.4, leafStride:4, leafScale:2.0, billboard:"single"} : {sectionStride:3, segmentFactor:.55, leafStride:3, leafScale:1.7, billboard:"single"};
+  /* BUSH (own builder, not an ez preset): several stems that fan up and out of one spot, side twigs, and sprig cards of a SIMPLE-leaved sprig (aspen, or oak)
+     laid along them, so the outline is made of separate leaves and there is depth (inner leaves darker, outer ones lighter, a skirt at the ground).
+     Own private generator per variant: nothing here draws from the shared streams. Units: world, per unit of bush scale; the box is HT 1.25 / HALFW 1.45. */
+  const BUSHTINT = QS.get("btint") ? QS.get("btint").split(",").map(Number) : null;
+  const bushGeoC = (sp, d) => {
+    const rg = mulberry32(seedOf("bushC:" + sp.seed)), stride = d.leafStride || 1, scl = d.leafScale || 1, far = !!d.billboard, rad = far ? 4 : 6, nseg = far ? 3 : 6;
+    const bp = [], bn = [], bu = [], bB = [], bi = [], pos = [], nor = [], uv = [], col = [], aB = [], aW = [], aEx = [], idx = [];
+    const tint = BUSHTINT || sp.tint, cell0 = sp.cell, HTb = 1.25, HWb = 1.45;
+    const tube = (pts, r0, r1, b0, b1) => { const base = bp.length / 3, n = pts.length;
+      for(let i = 0; i < n; i++){ const t = i / (n - 1), a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+        const T = new THREE.Vector3().subVectors(b, a).normalize(), A = Math.abs(T.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), X = new THREE.Vector3().crossVectors(T, A).normalize(), Y = new THREE.Vector3().crossVectors(T, X), r = r0 + (r1 - r0) * t;
+        for(let k = 0; k <= rad; k++){ const ang = k / rad * Math.PI * 2, nx = Math.cos(ang), ny = Math.sin(ang);
+          const nv = new THREE.Vector3().addScaledVector(X, nx).addScaledVector(Y, ny);
+          bp.push(pts[i].x + nv.x * r, pts[i].y + nv.y * r, pts[i].z + nv.z * r); bn.push(nv.x, nv.y, nv.z); bu.push(k / rad, t * 1.2 * (n - 1) / 3); bB.push(b0 + (b1 - b0) * t); } }
+      for(let i = 0; i < n - 1; i++) for(let k = 0; k < rad; k++){ const a = base + i * (rad + 1) + k, b = a + rad + 1; bi.push(a, b, a + 1, a + 1, b, b + 1); } };
+    /* a sprig card at P along direction D (its tip), width side R, size s; lit with a normal that leans out of the bush's centre */
+    const card = (P, D, s, br, ex, w) => {
+      const R = new THREE.Vector3().crossVectors(D, new THREE.Vector3(rg() - .5, rg() - .5, rg() - .5)).normalize(); if(R.lengthSq() < .01) R.set(1, 0, 0);
+      const O = new THREE.Vector3(P.x, Math.max(0, P.y - .35), P.z).normalize(), Nn = new THREE.Vector3().copy(O).multiplyScalar(.9).addScaledVector(new THREE.Vector3(0, 1, 0), .5).addScaledVector(R, (rg() - .5) * .5).normalize();
+      const flip = rg() < .5, hue = (rg() - .5) * .10, L = .95 * s, Wd = .74 * s, b = pos.length / 3;
+      const cs = [[0, 1], [0, 0], [1, 0], [1, 1]];
+      for(const [cu, cv] of cs){ const x = P.x + D.x * cv * L + R.x * (cu - .5) * Wd * (cv ? .9 : 1), y = P.y + D.y * cv * L + R.y * (cu - .5) * Wd * (cv ? .9 : 1), z = P.z + D.z * cv * L + R.z * (cu - .5) * Wd * (cv ? .9 : 1);
+        pos.push(x, Math.max(y, -.04), z); nor.push(Nn.x, Nn.y, Nn.z); uv.push(((flip ? 1 - cu : cu) + cell0) / 3, cv);
+        col.push(tint[0] * br * (1 + hue), tint[1] * br, tint[2] * br * (1 - hue)); aB.push(CLAMP01(.15 + .45 * (y / HTb)) * w); aW.push(.25 + .75 * cv); aEx.push(ex); }
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+    const ns = sp.stems, up = new THREE.Vector3(0, 1, 0), cards = [];
+    const rdir = (base, spread) => new THREE.Vector3(base.x + (rg() - .5) * spread, base.y + (rg() - .5) * spread * .8, base.z + (rg() - .5) * spread).normalize();
+    for(let i = 0; i < ns; i++){
+      const az = (i + rg() * .7) / ns * Math.PI * 2, tilt = .25 + rg() * .80, len = (.70 + rg() * .40) * (i % 3 === 0 ? 1.0 : .82), r0 = .03 + rg() * .012;
+      const dir = new THREE.Vector3(Math.sin(tilt) * Math.cos(az), Math.cos(tilt), Math.sin(tilt) * Math.sin(az)), org = new THREE.Vector3(Math.cos(az + 1.6) * .06 * rg(), -.05, Math.sin(az + 1.6) * .06 * rg());
+      const pts = [], N = 6; let cur = org.clone(), dd = dir.clone();
+      for(let k = 0; k <= N; k++){ pts.push(cur.clone()); dd.addScaledVector(up, -.05).normalize(); dd.x += (rg() - .5) * .08; dd.z += (rg() - .5) * .08; dd.normalize(); cur.addScaledVector(dd, len / N); }
+      tube(pts.filter((_, k) => !far || k % 2 === 0 || k === N), r0, r0 * .3, .02, .45);
+      /* leaves along the stem from a third of the way up: the farther out, the lighter and the freer. Directions spread wide (a shrub's leaves face every way, not all out like a feather) */
+      const nl = 15 + Math.floor(rg() * 4);
+      for(let k = 0; k < nl; k++){ const f = .20 + .80 * (k + rg() * .7) / nl, at = Math.min(f * N, N - .001), j = Math.floor(at), P = pts[j].clone().lerp(pts[j + 1], at - j);
+        const out = new THREE.Vector3(P.x, Math.max(0, P.y - .3) * .5, P.z).normalize(), D = rdir(dd.clone().lerp(out, .5).normalize(), 1.5);
+        cards.push({P, D, s: (.78 + rg() * .38) * (1 - .22 * (1 - f)), br: .70 + .40 * f + (rg() - .5) * .16, ex: CLAMP01(f * 1.1 - .1), w: .6}); }
+      /* three side twigs, each with leaves */
+      for(let t2 = 0; t2 < 3; t2++){ const f = .30 + .5 * rg(), at = f * N, j = Math.floor(at), P0 = pts[j].clone().lerp(pts[j + 1], at - j);
+        const sd = new THREE.Vector3(rg() - .5, .30 + rg() * .35, rg() - .5).normalize().lerp(new THREE.Vector3(P0.x, 0, P0.z).normalize(), .5).normalize(), tl = .32 + rg() * .25, tp = [P0, P0.clone().addScaledVector(sd, tl * .5), P0.clone().addScaledVector(sd, tl).addScaledVector(up, -.05)];
+        tube(far ? [tp[0], tp[2]] : tp, r0 * .5, r0 * .2, .3, .6);
+        for(let k = 0; k < 5; k++){ const P = tp[k % 3 === 0 ? 1 : 2].clone().addScaledVector(sd, k * .04), D = rdir(sd, 1.6);
+          cards.push({P, D, s: .62 + rg() * .34, br: .76 + rg() * .34, ex: CLAMP01(.3 + .6 * rg()), w: .7}); } } }
+    /* the inside: darker leaves packed through the mound so the outline has something behind it (depth) */
+    for(let k = 0; k < 34; k++){ const az = rg() * Math.PI * 2, el = Math.acos(1 - rg() * .9), rr = .25 + rg() * .55, P = new THREE.Vector3(Math.sin(el) * Math.cos(az) * rr * 1.2, .12 + Math.cos(el) * rr * .8 + .25, Math.sin(el) * Math.sin(az) * rr * 1.2);
+      cards.push({P, D: rdir(new THREE.Vector3(Math.cos(az), .4, Math.sin(az)), 1.8), s: .7 + rg() * .3, br: .50 + rg() * .22, ex: .1, w: .5}); }
+    /* a skirt at the ground, so the mound meets the grass with leaves, not with a hard rim */
+    for(let k = 0; k < 16; k++){ const az = k / 16 * Math.PI * 2 + rg() * .4, rr = .45 + rg() * .6, P = new THREE.Vector3(Math.cos(az) * rr * .65, .02 + rg() * .12, Math.sin(az) * rr * .65),
+        D = new THREE.Vector3(Math.cos(az), .35 + rg() * .55, Math.sin(az)).normalize(); cards.push({P, D, s: .62 + rg() * .30, br: .60 + rg() * .26, ex: .15, w: .5}); }
+    cards.forEach((c, i) => { if(i % stride) return; card(c.P, c.D, c.s * scl, c.br, c.ex, c.w); });
+    const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(bp, 3)); bg.setAttribute("normal", new THREE.Float32BufferAttribute(bn, 3)); bg.setAttribute("uv", new THREE.Float32BufferAttribute(bu, 2));
+    bg.setAttribute("aB", new THREE.Float32BufferAttribute(bB.map(v => v * .8), 1)); bg.setAttribute("aW", new THREE.Float32BufferAttribute(new Array(bB.length).fill(0), 1)); bg.setAttribute("aEx", new THREE.Float32BufferAttribute(new Array(bB.length).fill(0), 1)); bg.setIndex(new THREE.BufferAttribute(new Uint32Array(bi), 1)); bg.computeBoundingSphere();
+    const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); lg.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); lg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    lg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); lg.setAttribute("aB", new THREE.Float32BufferAttribute(aB, 1)); lg.setAttribute("aW", new THREE.Float32BufferAttribute(aW, 1)); lg.setAttribute("aEx", new THREE.Float32BufferAttribute(aEx, 1)); lg.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); lg.computeBoundingSphere();
+    return {branches: bg, leaves: lg}; };
+  const out = {};
+  for(const kind of ["tree", "willow", "bush"]){
+    const K = KIND[kind];
+    if(kind === "bush"){ out.bush = specs.bush.map(sp => { const lods = [NEAR, FARD].map(d => bushGeoC(sp, d));
+        return {name: "bush #" + sp.seed, w: 1, rad: K.HALFW, H: K.HT, parts: [{leaf: false, geos: lods.map(l => l.branches)}, {leaf: true, geos: lods.map(l => l.leaves)}]}; }); continue; }
+    out[kind] = specs[kind].map(sp => {
+      const t = new EZ.Tree(); t.options.copy(EZ.TreePreset[sp.preset]); t.options.seed = sp.seed;
+      const o = t.options; for(const k in o.branch.radius) o.branch.radius[k] *= sp.radius[+k] ?? 1.5;
+      o.leaves.size *= sp.leafSize; o.leaves.count = Math.min(Math.round(o.leaves.count * sp.leafMul), sp.leafMax);
+      for(const [path, val] of Object.entries(sp.set || {})){ const p = path.split("."); let c = o; for(let i = 0; i < p.length - 1; i++) c = c[p[i]]; c[p[p.length - 1]] = val; }
+      const lods = [NEAR, FARD].map(d => t.createGeometry(d));
+      const L0 = lods[0].leaves, pa0 = L0.attributes.position;
+      /* where the crown's mass is: the leaf base heights, lowest tenth to the top */
+      const ys = []; for(let i = 0; i < pa0.count; i += 4) ys.push((pa0.getY(i + 1) + pa0.getY(i + 2)) / 2); ys.sort((a, b) => a - b);
+      const top = ys[ys.length - 1], q10 = ys[Math.floor(ys.length * .10)], ymin = ys[0];
+      L0.computeBoundingBox(); const bb = L0.boundingBox;
+      const rs = []; for(let i = 0; i < pa0.count; i += 4) rs.push(Math.hypot((pa0.getX(i + 1) + pa0.getX(i + 2)) / 2, (pa0.getZ(i + 1) + pa0.getZ(i + 2)) / 2)); rs.sort((a, b) => a - b);
+      const hw = rs[Math.floor(rs.length * .92)] * 1.2, kxz = K.HALFW * (sp.wide || 1) / hw, ctop = bb.max.y;
+      /* knots: ez height -> world height. Trees and bushes: the bare trunk is shortened so the crown starts where A's does. Willows: strands that hang below the
+         ground line are squashed toward it instead of going under the grass. */
+      let kn;
+      if(K.ybot != null) kn = [[0, 0], [Math.max(q10, 1), K.ybot], [ctop, K.HT]];
+      else kn = [[-60, .05], [0, .07], [ctop, K.HT]];      /* the hanging strands that dip below the trunk's foot are squashed onto the grass line */
+      const ymap = y => { let i = 0; while(i < kn.length - 2 && y > kn[i + 1][0]) i++; const a = kn[i], b = kn[i + 1]; return a[1] + (y - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); };
+      const dmap = y => { let i = 0; while(i < kn.length - 2 && y > kn[i + 1][0]) i++; const a = kn[i], b = kn[i + 1]; return (b[1] - a[1]) / (b[0] - a[0]); };
+      const HT = K.HT, wB = (x, y, z) => { const r = CLAMP01(Math.hypot(x, z) / K.HALFW), h = CLAMP01(y / HT);
+        if(kind === "tree") return Math.pow(CLAMP01((h - .2) / .8), 1.3) * (.3 + .7 * r);
+        if(kind === "willow") return CLAMP01(.15 + .55 * r + .45 * (1 - h)) * (r < .1 && h < .45 ? .25 : 1);
+        return CLAMP01(h) * .75 * (.4 + .6 * r); };
+      const wE = (x, y, z) => { const dy = (y - .58 * HT) * (kind === "willow" ? .4 : .9), o = CLAMP01(Math.hypot(x, dy, z) / (K.HALFW * 1.05)); return o * o * (3 - 2 * o) * CLAMP01((o - .3) / .3 + .15); };
+      const tint = sp.tint || LEAFTINT[sp.cell], cell0 = sp.cell, N3 = 3;
+      const doLeaves = g => {
+        const pa = g.attributes.position, ua = g.attributes.uv, n = pa.count / 4, col = new Float32Array(pa.count * 3), aB = new Float32Array(pa.count), aW = new Float32Array(pa.count), aEx = new Float32Array(pa.count);
+        const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nm = new THREE.Vector3(), base = new THREE.Vector3(), q = new THREE.Quaternion(), v = new THREE.Vector3(), nb = new THREE.Vector3();
+        const nra = g.attributes.normal;
+        for(let i = 0; i < n; i++){ const i0 = i * 4;
+          a.fromBufferAttribute(pa, i0 + 1); b.fromBufferAttribute(pa, i0 + 2); c.fromBufferAttribute(pa, i0);
+          base.copy(a).add(b).multiplyScalar(.5); nm.crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
+          /* each sprig: spun in its own plane (wide, so no common direction reads as a fringe), mirrored, sized and shaded on its own */
+          const spin = (vr() - .5) * 2.2, flip = vr() < .5, szr = vr(), sz = (.72 + szr * szr * .70), br = .82 + vr() * .26, hue = (vr() - .5) * .10;
+          q.setFromAxisAngle(nm, spin);
+          nb.set(base.x * kxz, ymap(base.y), base.z * kxz);
+          const ex = wE(nb.x, nb.y, nb.z), dy = dmap(base.y), us = Math.max(.35 * kxz, Math.min(1.5 * kxz, Math.sqrt(kxz * Math.max(dy, .2 * kxz)))), edge = 1 - .22 * CLAMP01((ex - .8) / .2);
+          const cw = wB(nb.x, nb.y, nb.z);
+          for(let k = 0; k < 4; k++){ v.fromBufferAttribute(pa, i0 + k).sub(base).applyQuaternion(q);
+            /* width across the sprig and its length scale apart, in the leaf's own frame: x of the quad is the width */
+            v.multiplyScalar(sz * edge * us); pa.setXYZ(i0 + k, nb.x + v.x, nb.y + v.y, nb.z + v.z);
+            const u = flip ? 1 - ua.getX(i0 + k) : ua.getX(i0 + k); ua.setX(i0 + k, (u + cell0) / N3);
+            const ci = (i0 + k) * 3; col[ci] = tint[0] * br * (1 + hue); col[ci + 1] = tint[1] * br; col[ci + 2] = tint[2] * br * (1 - hue);
+            aB[i0 + k] = cw; aW[i0 + k] = Math.max(0, ua.getY(i0 + k)) * .9; aEx[i0 + k] = ex;
+          }
+          /* the shading normals: scale like a position would, so the crown's rounding survives the fit */
+          for(let k = 0; k < 4; k++){ v.fromBufferAttribute(nra, i0 + k); v.set(v.x / kxz, v.y / Math.max(dy, .2 * kxz), v.z / kxz).normalize(); nra.setXYZ(i0 + k, v.x, v.y, v.z); }
+        }
+        g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setAttribute("aB", new THREE.BufferAttribute(aB, 1)); g.setAttribute("aW", new THREE.BufferAttribute(aW, 1)); g.setAttribute("aEx", new THREE.BufferAttribute(aEx, 1));
+        pa.needsUpdate = ua.needsUpdate = nra.needsUpdate = true; g.computeBoundingSphere();
+      };
+      const doBranches = g => {
+        const pa = g.attributes.position, ua = g.attributes.uv, na = g.attributes.normal, n = pa.count, aB = new Float32Array(n), aW = new Float32Array(n), aEx = new Float32Array(n), v = new THREE.Vector3();
+        for(let i = 0; i < n; i++){ const y0 = pa.getY(i), dy = Math.max(dmap(y0), .2 * kxz), x = pa.getX(i) * kxz, z = pa.getZ(i) * kxz, y = ymap(y0);
+          pa.setXYZ(i, x, y, z); ua.setY(i, ua.getY(i) * dy / kxz);
+          v.fromBufferAttribute(na, i); v.set(v.x / kxz, v.y / dy, v.z / kxz).normalize(); na.setXYZ(i, v.x, v.y, v.z);
+          aB[i] = wB(x, y, z); }
+        g.setAttribute("aB", new THREE.BufferAttribute(aB, 1)); g.setAttribute("aW", new THREE.BufferAttribute(aW, 1)); g.setAttribute("aEx", new THREE.BufferAttribute(aEx, 1));
+        pa.needsUpdate = ua.needsUpdate = na.needsUpdate = true; g.computeBoundingSphere();
+      };
+      lods.forEach(l => { doBranches(l.branches); doLeaves(l.leaves); });
+      /* WILLOW: its own skeleton. ez-tree's willow limbs are cut away except the trunk; in their place arch 8-10 long limbs that rise from the trunk's top,
+         curve over and fall (a cubic Bezier each, with side twigs), and the strands of sprigs hang FROM THOSE LIMBS' OUTER LENGTHS. So the outline is the
+         limbs' own arches, the strands bunch into cascades along each limb with gaps between limbs (trunk, limbs and sky show through), and the hem is
+         uneven: a strand stops where its cascade's length and its distance from the trunk say, some at the grass, many a third to a half up. Private seeded
+         generator per variant; the bake's `vr` and the page's random stream are not touched. */
+      let SK = null;
+      if(kind === "willow") lods.forEach((l, li) => {
+        const d = [NEAR, FARD][li], stride = d.leafStride || 1, scl = d.leafScale || 1, sides = li ? 4 : (TREE_MOBILE ? 5 : 6);
+        const g = l.leaves, wr0 = mulberry32(seedOf("willow-skel:" + sp.seed)), SM = (a, b, x) => { const t = CLAMP01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+        /* the trunk: the thick, low part of ez's branch mesh (everything thinner or further out is dropped) */
+        const bg = l.branches, bpp = bg.attributes.position, bi = bg.index, trR = y => Math.max(.35, 1.05 - .10 * y) + .75, ni = [];
+        for(let t = 0; t < bi.count; t += 3){ let ok = true; for(let k = 0; k < 3; k++){ const v = bi.getX(t + k), y = bpp.getY(v); if(y > 7.6 || Math.hypot(bpp.getX(v), bpp.getZ(v)) > trR(y)){ ok = false; break; } }
+          if(ok) ni.push(bi.getX(t), bi.getX(t + 1), bi.getX(t + 2)); }
+        const TOP = 7.6, axis = y => { let sx = 0, sz = 0, n = 0; for(const v of ni){ const vy = bpp.getY(v); if(Math.abs(vy - y) < .6){ sx += bpp.getX(v); sz += bpp.getZ(v); n++; } } return n ? [sx / n, sz / n] : [0, 0]; };
+        if(!SK){
+          const curves = [], pushCurve = (P0, hx, hz, R, yA, yE, rad0, rad1, twig, cf, wr) => {
+            const S = [0, R * .12, R * .60, R], Y = [P0[1], P0[1] + (yA - P0[1]) * 1.5, yA + (yA - P0[1]) * .12, yE], px = -hz, pz = hx, ph = wr() * 6.28, am = R * (twig ? .05 : .035) * (wr() < .5 ? 1 : -1), N = 28, pts = [];
+            for(let i = 0; i <= N; i++){ const t = i / N, m = 1 - t, b0 = m * m * m, b1 = 3 * m * m * t, b2 = 3 * m * t * t, b3 = t * t * t, s = b0 * S[0] + b1 * S[1] + b2 * S[2] + b3 * S[3], y = b0 * Y[0] + b1 * Y[1] + b2 * Y[2] + b3 * Y[3], w = Math.sin(t * 3.2 + ph) * am * t;
+              pts.push([P0[0] + hx * s + px * w, y, P0[2] + hz * s + pz * w]); }
+            let ymax = -1e9; for(const q of pts) ymax = Math.max(ymax, q[1]);
+            const c = {pts, rad0, rad1, twig, cf, ymax}; curves.push(c); return c; };
+          const nL = 9, phi = wr0() * 6.28, WDENS = +QS.get("wdens") || .72;
+          for(let j = 0; j < nL + 2; j++){     /* nine long limbs, then two short ones that crown the middle (the apex of the dome) */
+            const crown = j >= nL, u = (j + .5 + (wr0() - .5) * .8) / nL, th = crown ? wr0() * 6.2832 : u * 6.2832 + .30 * Math.sin(3 * u * 6.2832 + phi), rank = crown ? 0 : ((j * 4 + 1) % nL) / (nL - 1),
+              rE = crown ? K.HALFW * (.40 + .14 * wr0()) : K.HALFW * (.80 + .32 * rank) * (.94 + .10 * wr0());
+            /* the limb ends on a dome (the farther out, the lower), so the arches nest: a rounded outline, widest low down */
+            const yE = 1.3 + 7.0 * Math.sqrt(Math.max(0, 1 - Math.pow(rE / (K.HALFW * 1.06), 2))) + (wr0() - .5) * .4;
+            const y0 = 4.4 + 1.5 * wr0(), ax = axis(y0), hx = Math.cos(th), hz = Math.sin(th), yA = Math.min(8.3, Math.max(y0 + 1.3, yE + 1.0 + .26 * rE + (wr0() - .5) * .4));
+            const cf = wr0(), lw = mulberry32(seedOf("willow-limb:" + sp.seed + ":" + j));
+            const P0 = [ax[0] + hx * .12, y0, ax[1] + hz * .12], R = Math.max(1.5, rE - Math.hypot(P0[0], P0[2]));
+            const lc = pushCurve(P0, hx, hz, R, yA, yE, .17, .03, false, cf, lw);
+            const nt = 2 + (lw() < .6 ? 1 : 0);
+            for(let k = 0; k < nt; k++){ const tt = [.42, .62, .80][k] + (lw() - .5) * .06, q = lc.pts[Math.round(tt * 28)], sg = (k & 1) ? 1 : -1, rot = sg * (.65 + lw() * .55), c0 = Math.cos(rot), s0 = Math.sin(rot);
+              const h2x = hx * c0 - hz * s0, h2z = hx * s0 + hz * c0, R2 = (.20 + .22 * lw()) * K.HALFW;
+              pushCurve(q, h2x, h2z, R2, q[1] + .08 + .22 * lw(), q[1] - (1.1 + 1.7 * lw()), .07, .02, true, cf, lw); }
+          }
+          /* anchors. CASCADES: along a main limb a few windows of arc length (the tip one always, a middle one, sometimes an inner one near the crest), a strand
+             every .26-.40 u inside each window and NOTHING between windows, so the limb and the sky show between cascades. Twigs carry a short cascade at their
+             outer end, some bare. COVERS: short chains along the limb's crest, first card laid along the limb, so the leaves cover the arch (a rounded top). */
+          const anchors = [], covers = [];
+          curves.forEach((c, ci) => { const ar = mulberry32(seedOf("willow-anc:" + sp.seed + ":" + ci)), n = c.pts.length, cl = [0];
+            for(let i = 1; i < n; i++) cl.push(cl[i - 1] + Math.hypot(c.pts[i][0] - c.pts[i - 1][0], c.pts[i][1] - c.pts[i - 1][1], c.pts[i][2] - c.pts[i - 1][2]));
+            const Lt = cl[n - 1], at = s => { let i = 1; while(i < n - 1 && cl[i] < s) i++; const f = CLAMP01((s - cl[i - 1]) / Math.max(1e-4, cl[i] - cl[i - 1])), a = c.pts[i - 1], b = c.pts[i];
+              return {x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, z: a[2] + (b[2] - a[2]) * f, tx: b[0] - a[0], ty: b[1] - a[1], tz: b[2] - a[2]}; };
+            const wins = [];
+            if(c.twig){ wins.push([Lt * (.30 + .15 * ar()), Lt, .55 + .5 * ar()]); }
+            else{ const tw = 1.5 + 1.1 * ar(); wins.push([Lt - tw, Lt, .95 + .45 * ar()]);
+              const mc = Lt * (.60 + .06 * ar()), mw = 1.0 + 1.0 * ar(); wins.push([mc - mw / 2, mc + mw / 2, .55 + .6 * ar()]);
+              if(ar() < .6){ const ic = Lt * (.38 + .05 * ar()); wins.push([ic - .5, ic + .5, .35 + .45 * ar()]); } }
+            wins.forEach(([s0, s1, lb]) => { const cc = (s0 + s1) / 2, half = Math.max(.4, (s1 - s0) / 2); let s = s0 + .2 * ar();
+              while(s <= s1){ const q = at(s); anchors.push({x: q.x + (ar() - .5) * .2, y: q.y + (ar() - .5) * .1, z: q.z + (ar() - .5) * .2, r: Math.hypot(q.x, q.z), cf: c.cf, tw: c.twig, ci, lb, off: Math.abs(s - cc) / half, tip: s1 >= Lt - .01});
+                s += (.26 + .14 * ar()) / WDENS; } });
+            { let s = Lt * .08 + .2 * ar(); const se = Lt * (c.twig ? .80 : .74); while(s < se){ const q = at(s), l = Math.hypot(q.tx, q.ty, q.tz) || 1; if(c.twig ? q.ty / l < .40 : q.ty / l < .93) covers.push({x: q.x, y: q.y, z: q.z, tx: q.tx / l, ty: q.ty / l, tz: q.tz / l, r: Math.hypot(q.x, q.z), ci}); s += (.40 + .20 * ar()) / WDENS; } } });
+          /* the cap: chains hung from the dome's own top (a few in a ring, a few over the middle), so the crown is one rounded mass and not two humps with a dip between */
+          const cw = mulberry32(seedOf("willow-cap:" + sp.seed));
+          for(let k = 0; k < 26; k++){ const a = cw() * 6.2832, rr = 2.3 * Math.sqrt(cw()), ux = Math.cos(a), uz = Math.sin(a); covers.push({x: ux * rr, y: 8.5 - .10 * rr * rr + (cw() - .5) * .3, z: uz * rr, tx: ux, ty: 0, tz: uz, r: rr, ci: -1, cap: true}); }
+          SK = {curves, anchors, covers};
+        }
+        /* the limbs as tubes, merged into the branch mesh next to the trunk */
+        { const bp = [], bn = [], bu = [], bB = [], bW = [], bE = [], bidx = [], v3 = new THREE.Vector3(), rg = new THREE.Vector3(), up = new THREE.Vector3();
+          for(const c of SK.curves){ const n = c.pts.length, base = bp.length / 3; let len = 0;
+            for(let i = 0; i < n; i++){ const q = c.pts[i], a = c.pts[Math.max(0, i - 1)], b = c.pts[Math.min(n - 1, i + 1)]; if(i) len += Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]);
+              v3.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(); rg.crossVectors(v3, Math.abs(v3.y) > .95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(); up.crossVectors(rg, v3).normalize();
+              const rad = c.rad0 + (c.rad1 - c.rad0) * Math.pow(i / (n - 1), .8);
+              for(let k = 0; k <= sides; k++){ const an = k / sides * 6.2832, cx = Math.cos(an), sx = Math.sin(an);
+                bn.push(rg.x * cx + up.x * sx, rg.y * cx + up.y * sx, rg.z * cx + up.z * sx); bp.push(q[0] + (rg.x * cx + up.x * sx) * rad, q[1] + (rg.y * cx + up.y * sx) * rad, q[2] + (rg.z * cx + up.z * sx) * rad);
+                bu.push(k / sides, len * .9); bB.push(CLAMP01(.15 + .45 * i / (n - 1))); bW.push(0); bE.push(0); } }
+            for(let i = 0; i < n - 1; i++) for(let k = 0; k < sides; k++){ const a = base + i * (sides + 1) + k, b = a + 1, c2 = a + sides + 1, d2 = c2 + 1; bidx.push(a, c2, b, b, c2, d2); } }
+          const nb = bpp.count, vtx = nb + bp.length / 3, f = (src, extra, comp) => { const o = new Float32Array(vtx * comp); o.set(src.array.subarray(0, nb * comp)); o.set(extra, nb * comp); return new THREE.BufferAttribute(o, comp); };
+          const ng2 = new THREE.BufferGeometry();
+          ng2.setAttribute("position", f(bg.attributes.position, bp, 3)); ng2.setAttribute("normal", f(bg.attributes.normal, bn, 3)); ng2.setAttribute("uv", f(bg.attributes.uv, bu, 2));
+          ng2.setAttribute("aB", f(bg.attributes.aB, bB, 1)); ng2.setAttribute("aW", f(bg.attributes.aW, bW, 1)); ng2.setAttribute("aEx", f(bg.attributes.aEx, bE, 1));
+          const all = ni.concat(bidx.map(x => x + nb)); ng2.setIndex(new THREE.BufferAttribute(new Uint32Array(all), 1)); ng2.computeBoundingSphere(); l.branches = ng2; }
+        const anchorsL = SK.anchors;
+        const pos = [], nor = [], uv = [], col = [], aB = [], aW = [], aEx = [], idx = [];
+        const WTINT = QS.get('wtint') ? QS.get('wtint').split(',').map(Number) : [.46, .44, .27];
+        const V = new THREE.Vector3(), Dk = new THREE.Vector3(), O = new THREE.Vector3(), O0 = new THREE.Vector3(), P0 = new THREE.Vector3(), R = new THREE.Vector3(), P = new THREE.Vector3(), UPv = new THREE.Vector3(0, 1, 0), Nn = new THREE.Vector3();
+        /* one hanging chain of willow-sprig cards from a point P0, falling to floorY. Card: WCW x WCL world units (the proportions the sprig was drawn in, so its
+           leaves stay about 9:1), the sprig's base at the top of the chain, its tip hanging down. Overlap 38%. lean: sideways drift per unit of fall (outward +,
+           inward -); tan: a unit vector the first card follows (a cover chain lies along its limb before it falls). */
+        const WCW = .88, WCL = 2.2;
+        const chain = (P0, O0, wr, floorY, sz, wm, lean, tan) => {
+          const ph = wr() * 6.28; O.copy(O0); P.copy(P0); const total = Math.max(.1, P0.y - floorY); let k = 0, travelled = 0;
+          while(P.y > floorY && k < 12){
+            const t0 = Math.min(1, travelled / total), lat = Math.sin(k * 1.3 + ph) * .13;
+            if(tan && k === 0) Dk.set(tan.x * .8, Math.min(tan.y, .1) * .8 - .30, tan.z * .8).normalize();        /* a cover chain's first card lies along its limb and drops: the leaves cover the arch */
+            else if(tan && k === 1) Dk.set(tan.x * .35, tan.y * .35 - .85, tan.z * .35).normalize();
+            else Dk.set(O.x * lean + (-O.z) * lat, -1, O.z * lean + O.x * lat).normalize();
+            const Lc = WCL * sz, w = WCW * sz * wm, step = Lc * .62;
+            R.crossVectors(Dk, O); if(R.lengthSq() < 1e-4) R.set(1, 0, 0); R.normalize();
+            R.applyAxisAngle(Dk, ((k & 1) ? 1.25 : 0) + (wr() - .5) * .9);
+            const flip = wr() < .5, br = .80 + wr() * .26, hue = (wr() - .5) * .10, t1 = Math.min(1, (travelled + Lc) / total);
+            const b = pos.length / 3; Nn.copy(O).multiplyScalar(.75).addScaledVector(UPv, .30).addScaledVector(R, (wr() - .5) * .4).normalize();
+            const cs = [[0, 1], [0, 0], [1, 0], [1, 1]];        /* tip-left, base-left, base-right, tip-right: the sprig's base is v = 0, its tip v = 1, which here points down */
+            for(const [cu, cv] of cs){ V.copy(P).addScaledVector(Dk, cv * Lc).addScaledVector(R, (cu - .5) * w * (cv ? .85 : 1)); if(V.y < .05) V.y = .05;
+              pos.push(V.x, V.y, V.z); nor.push(Nn.x, Nn.y, Nn.z); uv.push(flip ? 1 - cu : cu, cv);        /* the willow sprig has a texture of its own */
+              col.push(WTINT[0] * br * (1 + hue), WTINT[1] * br, WTINT[2] * br * (1 - hue));
+              const tt = t0 + (t1 - t0) * cv; aB.push(CLAMP01(.30 + .80 * tt)); aW.push(.25 + .75 * tt * cv); aEx.push(wE(V.x, V.y, V.z)); }
+            idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+            P.addScaledVector(Dk, step); travelled += step; k++; }
+        };
+        /* hem: each cascade has a length bias, a strand is longest at its cascade's centre, a fifth reach the grass, the rest fall about 45-70% of the way down
+           (times the bias), so the hem is ragged, and the outer strands drift inward as they fall (a barrel, not a wall). */
+        anchorsL.forEach((an, ai) => { if(ai % stride) return; const wr = mulberry32(seedOf('wc:' + sp.seed + ':' + ai)), ra = Math.min(1, an.r / K.HALFW);
+          const grass = wr() < .20, frac = grass ? 1 : Math.min(.96, (.33 + .42 * wr()) * an.lb * (1 - .30 * an.off));
+          let fl = an.y - frac * (an.y - .06); fl = Math.min(fl, an.y - 1.0); if(fl < .06) fl = .06;
+          const sz = (.80 + wr() * .40) * scl, wm = .85 + wr() * .45, rl = wr() * 6.28, lean = -.05 * SM(.35, 1.0, ra) + (wr() - .5) * .10;
+          O0.set(an.x, 0, an.z); if(O0.lengthSq() < .01) O0.set(Math.cos(rl), 0, Math.sin(rl)); O0.normalize();
+          chain(P0.set(an.x, an.y, an.z), O0, wr, fl, sz, wm, lean, null);
+          if(wr() < .5){ const sx = (wr() - .5) * .5, sz2 = (wr() - .5) * .5; chain(P0.set(an.x + sx, an.y - .15, an.z + sz2), O0, wr, Math.max(.06, Math.min(an.y - 1.0, fl + (an.y - fl) * (.25 + .4 * wr()))), sz * .85, wm, lean, null); } });
+        SK.covers.forEach((cv, ci) => { if(ci % Math.min(stride, 2) && !cv.cap) return; const wr = mulberry32(seedOf('wv:' + sp.seed + ':' + ci));
+          O0.set(cv.x, 0, cv.z); if(O0.lengthSq() < .01) O0.set(1, 0, 0); O0.normalize();
+          chain(P0.set(cv.x, cv.y, cv.z), O0, wr, cv.y - (1.6 + 1.2 * wr()), (.80 + wr() * .35) * scl, .9 + wr() * .3, .12, {x: cv.tx, y: cv.ty, z: cv.tz}); });
+        const ng = new THREE.BufferGeometry();
+        ng.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ng.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); ng.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        ng.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); ng.setAttribute("aB", new THREE.Float32BufferAttribute(aB, 1)); ng.setAttribute("aW", new THREE.Float32BufferAttribute(aW, 1)); ng.setAttribute("aEx", new THREE.Float32BufferAttribute(aEx, 1));
+        ng.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); ng.computeBoundingSphere(); l.leaves = ng;
+        (window.__WILLOWQA = window.__WILLOWQA || []).push({seed: sp.seed, li, limbs: SK.curves.length, anchors: anchorsL.length, cards: pos.length / 12});
+      });
+      return {name: kind + " " + sp.preset + " #" + sp.seed, w: sp.w, rad: K.HALFW, H: K.HT,
+        parts: [{leaf: false, geos: lods.map(l => l.branches)}, {leaf: true, geos: lods.map(l => l.leaves)}]};
+    });
+  }
+  return out;
+}
+/* ---- the instanced field: placements in, InstancedMeshes out, level of detail per frame ---- */
+function treeField(variants, tag){
+  const items = [], rnd = mulberry32(seedOf("treefield:" + tag));
+  const tw = variants.reduce((a, V) => a + (V.w || 1), 0);
+  const add = (sc, x, y, z, ry) => { let r = rnd() * tw, v = 0; while(v < variants.length - 1 && r >= (variants[v].w || 1)){ r -= variants[v].w || 1; v++; } const j = .85 + rnd()*.30; if(ry == null) ry = rnd() * Math.PI * 2;
+    items.push({v, sc: sc * j, x, y, z, ry, tint: new THREE.Color(1, 1, 1).multiplyScalar(.88 + rnd()*.2).offsetHSL((rnd()-.5)*.035, (rnd()-.5)*.1, 0)}); };
+  const finish = (scene, I) => withFreeRandom(() => {
+    const groups = variants.map((V, vi) => { const own = items.filter(it => it.v === vi); if(!own.length) return null;
+      const lv = [0, 1].map(l => V.parts.map(pt => { const m = new THREE.InstancedMesh(pt.geos[l], pt.mat, own.length);
+        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+        m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.dyn = 1; m.userData.tree = 1; m.count = 0; m.visible = false;
+        m.customDepthMaterial = pt.depth;
+        scene.add(m); return m; }));
+      return {V, own, lv, list:[[], []]}; }).filter(Boolean);
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), Sv = new THREE.Vector3(), P = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), PM = new THREE.Matrix4(), FR = new THREE.Frustum(), SP = new THREE.Sphere();
+    for(const g of groups) g.own.forEach(it => { Q.setFromAxisAngle(UP, it.ry); it.m = new THREE.Matrix4().compose(P.set(it.x, it.y, it.z), Q, Sv.set(it.sc, it.sc, it.sc)); });
+    const update = cam => {
+      if(I._treeBaking) return;      /* the sky-light bake has every instance on show (see bakeOn below) */
+      if(window.__NOTREES){ for(const g of groups) for(const l of g.lv) for(const m of l) m.visible = false; return; }   /* QA: a frame without the trees, to measure their screen area */
+      PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR.setFromProjectionMatrix(PM);
+      const cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
+      for(const g of groups){ g.list[0].length = 0; g.list[1].length = 0;
+        for(const it of g.own){ const r = g.V.H * it.sc * .62 + (g.V.H < 3 ? g.V.rad * it.sc * .5 : 0), dx = it.x - cx, dy = it.y + g.V.H*it.sc*.45 - cy, dz = it.z - cz, d = Math.sqrt(dx*dx + dy*dy + dz*dz) - r;
+          if(d > TREE_FAR) continue;
+          SP.center.set(it.x, it.y + g.V.H*it.sc*.5, it.z); SP.radius = r + 14;      /* the margin keeps the shadow of a tree just off screen */
+          if(!FR.intersectsSphere(SP)) continue;
+          g.list[d < TREE_NEAR ? 0 : 1].push(it); }
+        for(let l = 0; l < 2; l++){ const li = g.list[l];
+          for(const m of g.lv[l]){ m.count = li.length; m.visible = li.length > 0;
+            for(let i = 0; i < li.length; i++){ m.setMatrixAt(i, li[i].m); m.setColorAt(i, li[i].tint); }
+            m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } } }
+    };
+    (I.cItems || (I.cItems = {}))[tag] = items;      /* QA: where the instances stand */
+    /* SKY LIGHT: the bake finds its occluders among visible meshes at the moment it starts, and these meshes are hidden / thinned per frame by `update`, so
+       they would never be found and trees would cast no open-sky shade. While a bake runs, every instance of the far level (a third of the triangles, same outline: the near level made the bake 3 to 4 times as long as A's) is put on show on the bake's own
+       layer only (the game's camera does not draw them), and put back when it ends. */
+    const bakeOn = () => { I._treeBaking = true; for(const g of groups) g.lv.forEach((ms, l) => ms.forEach(m => { const ud = m.userData; if(!ud.bk) ud.bk = {v: m.visible, c: m.count, mask: m.layers.mask};
+      if(l === (window.__TREEOCC ?? 1)){ m.count = g.own.length; for(let i = 0; i < g.own.length; i++) m.setMatrixAt(i, g.own[i].m); m.instanceMatrix.needsUpdate = true; m.visible = true; m.layers.set(SL_OCC); } else m.visible = false; })); };
+    const bakeOff = () => { for(const g of groups) g.lv.forEach(ms => ms.forEach(m => { const b = m.userData.bk; if(!b) return; m.visible = b.v; m.count = b.c; m.layers.mask = b.mask; delete m.userData.bk; })); I._treeBaking = false; };
+    (I.treeBakes || (I.treeBakes = [])).push({on: bakeOn, off: bakeOff});
+    (I.treeLods || (I.treeLods = [])).push(update);
+    if(!(I.treeWinds || (I.treeWinds = [])).includes(TWIND)) I.treeWinds.push(TWIND);
+    DBG("tree field", tag, items.length, "instances", groups.length, "variants");
+    return groups.flatMap(g => g.lv.flat());
+  });
+  return {add, finish, count: () => items.length};
 }
 /* ===================  REAL ROCK  ===================
    Boulders were dodecahedrons - twelve flat faces and an ink outline, a cartoon rock - and the
@@ -10497,7 +10936,7 @@ function skyDepthDraw(scene, cam, layer, list, rt){
 }
 /* who occludes and who is ground. Mirrors mergeStatics' list of things that move or are taken: those are not scenery. */
 function skyCollect(I){
-  const scene = I.scene; scene.updateMatrixWorld(true);
+  const scene = I.scene; (I.treeBakes || []).forEach(b => b.on()); scene.updateMatrixWorld(true);
   (I._skyOcc || []).forEach(o => { o.layers.disable(SL_OCC); o.layers.disable(SL_GND); });
   const skip = new Set([I.pickup, I.letterMesh, I.letterBeam, I.boat, I.door, I.W && I.W.group, I.sea, I.seaBed, I.moon, I.rain, I.bow, I.beam && I.beam.target, I.sky && I.sky.mesh,
                         I.quest && I.quest.horse].filter(Boolean));
@@ -10673,7 +11112,7 @@ function* skyBakeSteps(I){
   }catch(e){ DBG("SKYBAKE failed", key, e && e.message, e && e.stack && e.stack.split("\n")[1]); }
   finally{
     [groundRT, accA, accB, finalRT].forEach(t => t && t.dispose());
-    I.skyBusy = false;
+    I.skyBusy = false; (I.treeBakes || []).forEach(b => b.off());
   }
 }
 /* Drive a bake from the frame loop for an island that is already built (late models, the debounce below). Resolves when done. */
@@ -11529,14 +11968,20 @@ function* buildIslandSteps(cfg){   /* the island build, one top-level step per y
     const kind = cfg.trees.palm ? "palm" : (cfg.trees.willow && i % 5 === 0 ? "willow" : "tree");
     if(FOREST){ const ry = Math.random()*Math.PI*2, rt = kind === "palm" ? FOREST.palm(sc, x, y, z, ry) : FOREST.tree(sc, kind, x, y, z, ry); crownMarker(x, y + rt.h, z, (kind === "palm" ? 2.6 : 2.2)*sc); }
     else { const t = makeTree(sc, kind); t.g.position.set(x,y,z); t.g.rotation.y = Math.random()*Math.PI*2; scene.add(t.g); }
-    I.colliders.push({x, z, r:(kind==="palm" ? .5 : .55)*sc, camR:(kind==="palm" ? .6 : 1.7)*sc});
+    I.colliders.push({x, z, r:(kind==="palm" ? .5 : .55)*sc, camR:(kind==="palm" ? .6 : 1.7)*sc, kind});
     if(Math.random() < .55){ const a = Math.random()*Math.PI*2, d = (1.6+Math.random()*1.4)*sc, bx = x+Math.cos(a)*d, bz = z+Math.sin(a)*d;
       if(inside(bx,bz)){ const bs = .7+Math.random()*.7; if(FOREST) FOREST.bush(bs, bx, height(bx,bz), bz); else { const b = makeBush(bs); b.position.set(bx, height(bx,bz)+.25, bz); scene.add(b); bushes.push(b); } } }
   }
   /* loose bushes in the open */
   yield;
+  if(FOREST) FOREST.markOpen();      /* QA: bushes from here on stand in the open */
   for(let i=0;i<14;i++){ const s = sample(10, 60, true); if(!s) continue; const bs = .8+Math.random()*.9;
     if(FOREST) FOREST.bush(bs, s[0], height(s[0],s[1]), s[1]); else { const b = makeBush(bs); b.position.set(s[0], height(s[0],s[1])+.25, s[1]); scene.add(b); bushes.push(b); } }
+  /* QA ONLY (?qabush=1): one extra bush on open ground 10-44 u from the spawn, off the pier, so a proof frame can show a bush as the subject. Draws extra random numbers, so it is never on in the game. */
+  if(FOREST && QS.get("qabush")){ const sp0 = cfg.spawn; let qb = null, qs = -1e9;
+    for(let rr = 10; rr <= 44; rr += 2) for(let k = 0; k < 32; k++){ const a = k / 32 * Math.PI * 2, x = sp0[0] + Math.cos(a) * rr, z = sp0[1] + Math.sin(a) * rr; if(!inside(x, z) || (Math.abs(x - cfg.dock[0]) < 12 && Math.abs(z - cfg.dock[1]) < DOCK_LEN / 2 + 12)) continue; const y = height(x, z); if(y < .5) continue;
+      let m = 1e9; for(const c of I.colliders) m = Math.min(m, Math.hypot(c.x - x, c.z - z) - (c.camR || 1) * 2.6); const sc2 = Math.min(m, 9) - .12 * rr; if(sc2 > qs){ qs = sc2; qb = [x, y, z]; } }
+    if(qb){ FOREST.bush(1.15, qb[0], qb[1], qb[2]); FOREST.markQA(); } }
   yield;
   if(FOREST) I.forest = FOREST.finish(scene, I);
   yield;
@@ -14110,7 +14555,8 @@ function islandUpdate(I, dt, t){
   if(RAINQ && (I.wetScanT = (I.wetScanT == null ? 1 : I.wetScanT) - dt) <= 0){ I.wetScanT = 3; wetAll(I.scene); }
   if(I.sun){ const so = I.sunOff || [-25,40,15]; I.sun.position.set(W.x+so[0], W.y+so[1], W.z+so[2]); I.sun.target.position.set(W.x, W.y, W.z); }
   if(LIGHTQ) lightKey(I);   /* LIGHTQ hook */
-  if(I.treeWinds) for(const u of I.treeWinds){ u.uTime.value = t; u.uPlayer.value.set(W.x, W.y, W.z); }
+  if(I.treeWinds) for(const u of I.treeWinds){ u.uTime.value = t; u.uPlayer.value.set(W.x, W.y, W.z); if(u.uSun && I.sunDir) u.uSun.value.copy(I.sunDir); if(u.uCol && !window.__TCOLQA){ const tc = TREE_ISL_TINT[I.cfg.key] || TREE_ISL_TINT._; u.uCol.value.set(tc[0], tc[1], tc[2]); for(const k in TREE_C_MATS) TREE_C_MATS[k].leaf.envMapIntensity = tc[3] * (k === '1' ? 1 : 1); } }
+  if(I.treeLods) for(const f of I.treeLods) f(camera);
   if(I.windMats) I.windMats.forEach(m => { const u = m.uniforms || m.userData.uniforms; if(u){ u.uTime.value = t; u.uPlayer.value.set(W.x, W.y, W.z); } });
   if(I.mist) I.mist.forEach(m => { m.position.x = m.userData.x0 + Math.sin(t*.25+m.userData.ph)*2.5; m.rotation.y = Math.atan2(camera.position.x-m.position.x, camera.position.z-m.position.z); });
   I.sea.userData.mat.uniforms.t.value = t;
