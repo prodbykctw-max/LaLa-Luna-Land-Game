@@ -2029,7 +2029,7 @@ function treeField(variants, tag){
     const groups = variants.map((V, vi) => { const own = items.filter(it => it.v === vi); if(!own.length) return null;
       const lv = [0, 1].map(l => V.parts.map(pt => { const m = new THREE.InstancedMesh(pt.geos[l], pt.mat, own.length);
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
-        m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.dyn = 1; m.count = 0; m.visible = false;
+        m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.dyn = 1; m.userData.tree = 1; m.count = 0; m.visible = false;
         m.customDepthMaterial = pt.depth;
         scene.add(m); return m; }));
       return {V, own, lv, list:[[], []]}; }).filter(Boolean);
