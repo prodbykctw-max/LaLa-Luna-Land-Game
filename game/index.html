@@ -516,7 +516,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-30a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30b";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -5031,6 +5031,11 @@ const KNEE_RE  = /(Left|Right)Leg$/i;
    that walking is made of) and the twist of the shin are both left alone, so stride survives.
    ?knee=1 leaves the clips as captured. */
 const KNEE = (() => { const v = parseFloat(QS.get("knee")); return isNaN(v) ? 0.25 : Math.max(0, Math.min(1, v)); })();
+/* Relaxing her standing thighs toward bind and NOT her knees and ankles left her in a half crouch: thighs upright, knees bent
+   about 45 degrees, shins slanting back under her. All three joints relax together now (STAND is how much of the captured bend
+   stays), and her hips come up by as much as the straighter legs are longer. ?stand=old for the crouch. */
+const STAND = QS.get("stand") === "old" ? null : (() => { const v = parseFloat(QS.get("stand")); return isNaN(v) ? 0.22 : Math.max(0, Math.min(1, v)); })();
+const ANKLE_RE = /(Left|Right)Foot$/i;
 const _knE = new THREE.Euler(0, 0, 0, "ZXY");
 const _knA = new THREE.Quaternion(), _knB = new THREE.Quaternion();
 /* Scale the world-Z (frontal-plane) part of a parent-frame rotation. Conjugating by the parent's
@@ -5071,9 +5076,17 @@ function narrowStance(model, clips){
     const f = fix[o.name]; if(!f) return;
     o.quaternion.premultiply(f); n++;   /* the bind pose, for anything that reads it */
   });
-  const q = new THREE.Quaternion();
+  const q = new THREE.Quaternion(), ankle = {};
+  model.traverse(o => { if(o.isBone && ANKLE_RE.test(o.name)) ankle[o.name] = {o, bind: o.quaternion.clone()}; });
+  /* how low the lower ankle hangs under the hips, with a clip's own rotations on the legs */
+  const hangs = (clip, t) => { let low = Infinity; const keep = [];
+    model.traverse(o => { if(!o.isBone) return; const tr = clip.tracks.find(x => x.name === o.name + ".quaternion"); if(!tr) return; keep.push([o, o.quaternion.clone()]); const i = Math.min(tr.times.length - 1, Math.round(t*(tr.times.length - 1)))*4; o.quaternion.fromArray(tr.values, i); });
+    model.updateMatrixWorld(true); const v = new THREE.Vector3(), h = new THREE.Vector3(); let hip = null; model.traverse(o => { if(o.isBone && /Hips$/i.test(o.name) && !hip) hip = o; }); hip.getWorldPosition(h);
+    for(const k in ankle) low = Math.min(low, ankle[k].o.getWorldPosition(v).y - h.y);
+    for(const [o, a] of keep) o.quaternion.copy(a); model.updateMatrixWorld(true); return {low, hip}; };
   for(const clip of (clips || [])){
     if(clip.userData && clip.userData.stanced) continue;
+    const standing = STAND != null && /idle|breath|stand/i.test(clip.name), was = standing ? [0, .25, .5, .75].map(t => hangs(clip, t).low) : null;
     const relax = (SPLAY < 1) && /idle|breath|stand/i.test(clip.name);
     for(const t of clip.tracks){
       const m = t.name.match(/^(.*)\.quaternion$/); if(!m) continue;
@@ -5083,10 +5096,12 @@ function narrowStance(model, clips){
         for(let i = 0; i < n2; i++){
           q.set(v2[i*4], v2[i*4+1], v2[i*4+2], v2[i*4+3]).multiply(kn.bindInv);
           dampSideways(q, kn.pw, kn.pwi, KNEE).multiply(kn.bind);
+          if(standing) q.slerp(kn.bind, 1 - STAND);
           v2[i*4] = q.x; v2[i*4+1] = q.y; v2[i*4+2] = q.z; v2[i*4+3] = q.w;
         }
         continue;
       }
+      if(standing && ankle[m[1]]){ const v3 = t.values, b3 = ankle[m[1]].bind; for(let i = 0; i < v3.length; i += 4) q.fromArray(v3, i).slerp(b3, 1 - STAND).toArray(v3, i); continue; }
       const f = fix[m[1]]; if(!f) continue;
       const b = bindQ[m[1]];
       const v = t.values, k = v.length / 4;
@@ -5095,11 +5110,14 @@ function narrowStance(model, clips){
         /* keep SPLAY of the captured pose, the rest comes back to bind. Written as one slerp on q
            itself: q.copy(b).slerp(q, ...) reads naturally but slerps the value against ITSELF,
            which silently replaced the whole idle leg pose with bind. */
-        if(relax && b) q.slerp(b, 1 - SPLAY);
+        if(relax && b) q.slerp(b, 1 - (standing ? STAND : SPLAY));
         q.premultiply(f);
         v[i*4] = q.x; v[i*4+1] = q.y; v[i*4+2] = q.z; v[i*4+3] = q.w;
       }
     }
+    if(standing){ let up = 0, hip = null; [0, .25, .5, .75].forEach((t, i) => { const r = hangs(clip, t); hip = r.hip; up += (was[i] - r.low)/4; });
+      const tr = clip.tracks.find(x => x.name === hip.name + ".position");
+      if(tr && Number.isFinite(up)){ const d = hip.parent.worldToLocal(new THREE.Vector3(0, up, 0)).sub(hip.parent.worldToLocal(new THREE.Vector3())); for(let i = 0; i < tr.values.length; i += 3){ tr.values[i] += d.x; tr.values[i+1] += d.y; tr.values[i+2] += d.z; } } }
     (clip.userData = clip.userData || {}).stanced = true;
   }
   return n;
