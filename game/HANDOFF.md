@@ -573,6 +573,19 @@ measured against world X stops being a frontal-plane angle and the numbers flip 
 reason. `qa/silo.html` (orthographic, single largest mesh, optional clip + time + view + narrow) and
 `qa/legcmp.mjs` (in game, clay and textured, front and rear) are the tools for this.
 
+## 4.2b Her legs looked melted when she moved: the skin was tied to both legs (2026-12-30)
+
+The sculpt was never the problem. Standing in the bind pose her legs are clean. The service's automatic rig had tied 25,538 of
+her 28,263 leg vertices partly to the OPPOSITE leg, 6,404 of them by more than a tenth, so every step dragged pieces of one leg
+after the other: flaps under the shorts, bites out of the boots, a shin that collapsed. **Before reshaping a body that looks wrong
+in motion, render it in the bind pose. If it is right there, fix the weights, not the mesh.**
+
+`tools/lala/reskin.py IN.glb OUT.glb` rebuilds the leg weights from where each point sits (own leg only, blends at the hip, knee
+and ankle). Positions, UVs, texture, clips and vertex order are untouched, so `lala-shadow.idx` stays valid. Run it again after any
+rebuild of her model; its landmarks (crotch height, knee) are for this one.
+
+Her idle crouch had a second cause: `narrowStance` relaxed the thighs but not the knees and ankles. `STAND` now relaxes all three.
+
 ## 4.3 The 2026-09-10 v2 rebuild — what it settled, and two more rules
 
 **Her hair was never a mesh problem.** The in-game hair measured pixel-identical to Autosprite's
