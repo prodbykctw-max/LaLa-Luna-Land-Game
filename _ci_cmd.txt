@@ -1,0 +1,1 @@
+echo ==NEW worldcheck; node qa/worldcheck.mjs; echo rc=$?; echo ==OLD worldcheck; QA_ROOT=$BASE node qa/worldcheck.mjs; echo rc=$?; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
