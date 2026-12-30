@@ -574,6 +574,19 @@ measured against world X stops being a frontal-plane angle and the numbers flip 
 reason. `qa/silo.html` (orthographic, single largest mesh, optional clip + time + view + narrow) and
 `qa/legcmp.mjs` (in game, clay and textured, front and rear) are the tools for this.
 
+## 4.2b Her legs looked melted when she moved: the skin was tied to both legs (2026-12-30)
+
+The sculpt was never the problem. Standing in the bind pose her legs are clean. The service's automatic rig had tied 25,538 of
+her 28,263 leg vertices partly to the OPPOSITE leg, 6,404 of them by more than a tenth, so every step dragged pieces of one leg
+after the other: flaps under the shorts, bites out of the boots, a shin that collapsed. **Before reshaping a body that looks wrong
+in motion, render it in the bind pose. If it is right there, fix the weights, not the mesh.**
+
+`tools/lala/reskin.py IN.glb OUT.glb` rebuilds the leg weights from where each point sits (own leg only, blends at the hip, knee
+and ankle). Positions, UVs, texture, clips and vertex order are untouched, so `lala-shadow.idx` stays valid. Run it again after any
+rebuild of her model; its landmarks (crotch height, knee) are for this one.
+
+Her idle crouch had a second cause: `narrowStance` relaxed the thighs but not the knees and ankles. `STAND` now relaxes all three.
+
 ## 4.3 The 2026-09-10 v2 rebuild — what it settled, and two more rules
 
 **Her hair was never a mesh problem.** The in-game hair measured pixel-identical to Autosprite's
@@ -2356,6 +2369,13 @@ Pitfall: `?go=<island>` stays on the hub for islands not built at startup; the Q
 | vcheck, vmat, vaudit | errors 0, identical counts | identical |
 Two things the regression found and this branch fixed: (1) vgeo read each merged `basicBatch` (a union of many small meshes the audit used to skip one by one) as a floating object: it now skips `basicBatch`; (2) determinism read Lala's shadow copy, which attaches when assets/lala-shadow.idx arrives, as a layout difference between loads (hub and gr DIFFERed 2 of 3): it now skips `shadowProxy`. Neither is a game change. The warm pre-pass also logged "KHR_parallel_shader_compile extension not supported" on SwiftShader (3 console warnings instead of 2): it now only runs where the extension exists.
 
+## Speed pass, build 2026-12-30b (branch `perf/draws-and-steady`)
+
+One update made of three parts, replacing #17 and #21:
+- the draw-call pass below (#17), brought up to date with main
+- automatic quality steps for slow devices (#21): `STEADY`, `?steady=0` turns it off (the QA harness always does)
+- hidden Town fans stop animating (`rigStill` / `rigThaw`, `?hidstop=0` restores the old way). A fan past 46 u is drawn by the proxy bank, but its rig kept its mixer and bones going: 34 of 34 at the Town spawn. Now 0. Proof: `node qa/hidstop.mjs`
+
 ## Draw-call pass (branch `instancing`, merged with main build `2026-11-25a`; BUILD not bumped)
 
 Why: Melvin reported the whole game lagging and approved cutting draw calls by drawing identical copies together, with NO visible change. Everything below is SwiftShader on the QA farm (farm jobs `proof1` and `flags1`, head a56eadd, base = main at 2026-11-25a via `QA_ROOT=$BASE`): call, triangle, pixel and regression results transfer to a real GPU, milliseconds do not. A real-GPU frame-time check on Melvin's laptop is still UNMEASURED.
@@ -2583,3 +2603,21 @@ pass, after this change:
 - `I.moons`: one geometry, one material, 21-35 per island, plus the same again for their rings.
 - `-:ShapeGeometry` on hub/green/gr/town: one geometry, N materials that differ only in colour.
 - Town `I.buildings`: 284 separate meshes.
+
+### 4.60 — The surface pass that toon() threw away (build `2026-12-25a`, `?surface=new`, DEFAULT OFF until he picks)
+
+From the reel DhVKMwOzeMP (@ali.builds.things, twelve realism techniques) and the `realistic-3d-look` skill.
+`toon()` = `toonRim(stdMat(..))`, and `toonRim` assigns a fresh `userData.patches`, so the triplanar detail patch
+stdMat had just added is dropped. Town: 800 standard materials, 561 "rim" only, 31 with "det" (`qa/matbreak.mjs`).
+Do not read that as "4% of the world": most of the rest are hidden stand-ins, moving creatures, or have textures.
+
+`surfaceNew(I, scene)` adds value variation, grain and roughness to still, opaque, unlit meshes, and sun through leaf
+cards. It runs at the head of `skyBakeSteps`, because Town's real houses land after the build. Swept: town 213, hub 36,
+green 33, gr 33, plus 4-5 leaf materials each. `#lookSwap` (only with the flag) flips old/new live through one uniform.
+
+A first version was thrown away before it shipped. It REPLACED `onBeforeCompile` and the cache key instead of chaining
+them: camFadeWrap was lost (a tree in front of the lens stopped dissolving) and unlike shaders shared the key
+"own_det". `console_load` passed it with 0 errors on all five islands. Chain like camFadeWrap/skyPatch, always.
+
+Same-frame old vs new (`qa/surfnew.mjs`, pixels changed by > 8): town house 13.7%, town gate 6.7%, town spawn 2.1%,
+hub spawn 1.7%, green and gr spawn about 0.1%. It is a Town and built-things change, not a meadow change.

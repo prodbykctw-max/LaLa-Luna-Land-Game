@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'KCTW Hand';src:url(assets/kctw-hand.woff2) format('woff2');font-weight:100 900;unicode-range:U+2039,U+203A,U+2190,U+2191,U+2192,U+2193,U+2197,U+21BA,U+21BB,U+21C4,U+21C5,U+23F8,U+25A0,U+25B2,U+25B4,U+25B6,U+25B8,U+25BA,U+25BC,U+25BE,U+25C0,U+25C2,U+25C4,U+25C8,U+25CB,U+25CE,U+25CF,U+2605,U+2665,U+2699,U+26A0,U+2709,U+2713,U+2714,U+2715,U+2716,U+2717,U+2726,U+2736,U+27F2,U+27F3,U+27F6,U+27F7,U+2B06,U+2B07,U+E000,U+E001,U+E002,U+E003,U+E004,U+E005,U+E006,U+E007,U+E008,U+E009,U+E00A,U+E00B,U+E00C,U+E00D,U+E00E,U+E00F,U+E010,U+E011,U+E012,U+E013,U+E014,U+E015,U+E016,U+E017,U+E018,U+E019,U+E01A,U+E01B,U+E01C,U+E01D,U+E01E,U+E01F,U+E020,U+E021,U+E022,U+E023,U+E024,U+E025,U+E026,U+E027,U+E028,U+E029,U+E02A,U+E02B,U+E02C,U+E02D,U+E02E,U+E02F,U+E030,U+E031,U+E032,U+E033,U+E034,U+E035,U+E036,U+E037,U+E038,U+E039,U+E03A,U+E03B,U+E03C,U+E03D,U+E03E,U+E03F,U+E040,U+E041,U+E042,U+E043,U+E044,U+E045,U+E046,U+E047,U+E048,U+E049,U+E04A,U+E100,U+1F50A}
+
 :root{--night:#12101C;--moon:#FFF6D6;--bone:#F7F1E6;--coral:#F08A5D;
       --meadow:#6FBF92;--tide:#5C9FD4;--bruise:#9B84DC;--ink:#241E2E}
 /* ===================  NOTHING IN A GAME IS SELECTABLE TEXT  ===================
@@ -27,7 +29,7 @@
 *{margin:0;padding:0;box-sizing:border-box;
   -webkit-touch-callout:none;-webkit-user-select:none;-ms-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--night);overscroll-behavior:none}
-body{font-family:"DM Mono",ui-monospace,monospace;color:var(--bone);
+body{font-family:"KCTW Hand","DM Mono",ui-monospace,monospace;color:var(--bone);
      -webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;
      -webkit-touch-callout:none}
 canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -47,26 +49,26 @@ body.dark #grain{opacity:.16}
 #hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:18px 20px;
  display:flex;flex-direction:column;justify-content:space-between}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.lbl{font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.42}
-.place{font-family:"Instrument Serif",serif;font-style:italic;font-size:23px;color:var(--moon);margin-top:4px}
+.lbl{font-size:13px;letter-spacing:.01em;opacity:.42}
+.place{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:23px;color:var(--moon);margin-top:4px}
 #letters{display:flex;gap:6px;justify-content:flex-end}
 .glyph{width:26px;height:30px;display:grid;place-items:center;border-radius:3px;
- font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;
+ font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:19px;
  border:1px solid rgba(247,241,230,.2);color:rgba(247,241,230,.22);transition:background-color .4s,color .4s,border-color .4s,box-shadow .4s}
-.glyph.on{background:var(--moon);color:var(--ink);border-color:var(--moon);box-shadow:0 0 20px rgba(255,246,214,.45)}
-.sub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;margin-top:8px;text-align:right}
-#weather{font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.42;margin-top:6px}
+.glyph.on{background:var(--moon);color:var(--ink);border-color:var(--moon);box-shadow:none}
+.sub{font-size:13px;letter-spacing:.01em;opacity:.4;margin-top:8px;text-align:right}
+#weather{font-size:13px;letter-spacing:.01em;opacity:.42;margin-top:6px}
 .hide{display:none!important}
 #prompt{align-self:center;margin-bottom:120px;opacity:0;transition:opacity .25s;text-align:center}
 #prompt.on{opacity:1}
 /* Near something you can use, the only cue is the control itself lighting up: the Interact button on a
    phone, a small glowing E key on a computer. No star, no sparks, no caption. */
-#prompt .k{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;
+#prompt .k{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px 7px 10px 6px;
  font-size:14px;font-weight:700;color:#FFF6DC;border:1px solid rgba(255,232,170,.75);background:rgba(255,236,190,.12);
- text-shadow:0 0 8px rgba(255,220,150,.9)}
+ text-shadow:none}
 /* the glow pulses on its own layer (opacity only) so it never forces the blurred glass to repaint */
 #prompt .k::after,#act::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
- box-shadow:0 0 24px rgba(255,214,140,.85), inset 0 0 14px rgba(255,236,190,.28);opacity:0}
+ box-shadow:none;opacity:0}
 #prompt.on .k::after,#act.live::after{animation:cueGlow 1.8s ease-in-out infinite}
 body.touch #prompt{display:none}
 @keyframes cueGlow{0%,100%{opacity:.45}50%{opacity:1}}
@@ -74,7 +76,7 @@ body.touch #prompt{display:none}
 
 #stick{position:fixed;left:22px;bottom:30px;width:156px;height:156px;border-radius:50%;
  border:2px solid rgba(255,246,214,.55);background:rgba(18,16,28,.42);
- box-shadow:0 0 0 6px rgba(255,246,214,.08), inset 0 0 26px rgba(255,246,214,.08);
+ box-shadow:none;
  z-index:7;display:none;touch-action:none}
 #stick::before,#stick::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,246,214,.22)}
 #stick::before{width:2px;height:60%;margin:-30% 0 0 -1px}
@@ -90,24 +92,24 @@ body.touch #prompt{display:none}
    which the centring counts as part of the label, so every uppercase label sits half a space off.
    qa/uicenter.mjs measures all of this and fails past 1.5px. */
 .rbtn{position:fixed;right:26px;border-radius:50%;z-index:7;display:none;margin:0;padding:0;
- place-items:center;font-family:"DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;
+ place-items:center;font-family:"KCTW Hand","DM Mono",monospace;letter-spacing:.01em;
  transition:opacity .2s,color .2s,background-color .2s,border-color .2s,text-shadow .2s,box-shadow .2s,transform .2s;cursor:pointer}
-.rbtn > span,.rbtn > .albl{grid-area:1/1;text-indent:.16em}
-#act{bottom:150px;width:78px;height:78px;font-size:10px;position:fixed;
+.rbtn > span,.rbtn > .albl{grid-area:1/1;text-indent:0}
+#act{bottom:150px;width:78px;height:78px;font-size:12px;position:fixed;
  border:2px solid rgba(255,246,214,.55);background:rgba(18,16,28,.42);color:var(--moon);opacity:.45}
-#act.live{opacity:1;color:#FFF6DC;border-color:rgba(255,232,170,.9);text-shadow:0 0 8px rgba(255,220,150,.9)}
-#jmp{bottom:40px;width:96px;height:96px;font-size:11px;
+#act.live{opacity:1;color:#FFF6DC;border-color:rgba(255,232,170,.9);text-shadow:none}
+#jmp{bottom:40px;width:96px;height:96px;font-size:15px;
  border:2px solid rgba(111,191,146,.85);background:rgba(111,191,146,.28);color:var(--bone);opacity:1;
  box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #jmp:active{background:rgba(111,191,146,.6)}
 #cueLine{align-self:center;margin-bottom:10px;font:700 12px/1 "DM Mono",ui-monospace,monospace;
- letter-spacing:.22em;text-transform:uppercase;color:#DFF7E6;opacity:0;transition:opacity .18s;
- text-shadow:0 0 14px rgba(143,227,180,.9),0 1px 4px rgba(0,0,0,.7)}
+ letter-spacing:.01em;color:#DFF7E6;opacity:0;transition:opacity .18s;
+ text-shadow:0 1px 4px rgba(0,0,0,.7)}
 #cueLine.on{opacity:1}
-#questLine{margin-top:6px;font:600 11px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;
-  text-transform:uppercase;color:#FFE08A;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+#questLine{margin-top:6px;font:600 11px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em;
+  color:#FFE08A;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 #questLine:empty{display:none}
-#build{position:fixed;right:8px;bottom:4px;z-index:6;font:9px/1 "DM Mono",monospace;letter-spacing:.12em;opacity:.28;color:var(--bone);pointer-events:none}
+#build{position:fixed;right:8px;bottom:4px;z-index:6;font:9px/1 "DM Mono",monospace;letter-spacing:.01em;opacity:.28;color:var(--bone);pointer-events:none}
 #cstick{position:fixed;width:156px;height:156px;border-radius:50%;border:2px solid rgba(255,246,214,.35);background:rgba(18,16,28,.28);
  z-index:7;display:none;touch-action:none;pointer-events:none}
 #cstick.on{display:block}
@@ -120,34 +122,34 @@ body.touch #prompt{display:none}
 body.walk.touch .rbtn{display:grid} body.walk.touch #stick{display:block}
 body.desktop #recenter{display:none}
 .topbtn{position:fixed;top:16px;z-index:7;background:none;border:1px solid rgba(247,241,230,.22);
- color:var(--bone);opacity:.5;border-radius:999px;padding:7px 14px;font-size:9px;letter-spacing:.2em;margin:0;
- text-transform:uppercase;font-family:"DM Mono",monospace;cursor:pointer;display:none}
+ color:var(--bone);opacity:.85;border-radius:12px 9px 13px 8px;padding:7px 12px;font-size:12px;letter-spacing:.01em;margin:0;
+ font-family:"KCTW Hand","DM Mono",monospace;cursor:pointer;display:none}
 #mute{left:50%;transform:translateX(calc(-100% - 5px))}
 #secretsBtn{left:50%;transform:translateX(5px)}
 #travelBtn{left:50%;transform:translateX(92px)}
 body.walk .topbtn{display:block}
 /* liquid-glass surfaces: frosted blur, refracted rim highlight, soft inner glow */
-.glass{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
- border:1px solid rgba(255,255,255,.35);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 18px rgba(255,255,255,.08), 0 8px 28px rgba(10,8,20,.28)}
-#stick,#act,.topbtn,.pick{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
- border:1px solid rgba(255,255,255,.38);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12), inset 0 0 18px rgba(255,255,255,.08), 0 8px 28px rgba(10,8,20,.28)}
-#jmp{background:linear-gradient(135deg,rgba(111,191,146,.55),rgba(111,191,146,.22) 50%,rgba(140,220,170,.45));
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(220,255,235,.6);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 18px rgba(255,255,255,.12), 0 8px 28px rgba(10,8,20,.3)}
-#nub{background:linear-gradient(160deg,rgba(255,250,236,.85),rgba(255,246,214,.5));border:1px solid rgba(255,255,255,.9);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 18px rgba(0,0,0,.35)}
-#prompt .k{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.45);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.glass{background:#1D1930;
+ 
+ border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
+#stick,#act,.topbtn,.pick{background:rgba(24,20,38,.78);
+ 
+ border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
+#jmp{background:rgba(74,140,104,.92);
+ border:1px solid rgba(220,255,235,.6);
+ box-shadow:none}
+#nub{background:rgba(255,246,214,.82);border:1px solid rgba(255,255,255,.9);
+ box-shadow:none}
+#prompt .k{background:rgba(255,255,255,.14);border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
 .ov{background:rgba(18,16,28,.72)}
-.ov .card{padding:34px 36px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09));
- -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.28);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 30px rgba(255,255,255,.05), 0 20px 60px rgba(10,8,20,.45)}
-.pick{border-radius:14px}
-.glyph.on{box-shadow:0 0 20px rgba(255,246,214,.45), inset 0 1px 0 rgba(255,255,255,.9)}
+.ov .card{padding:34px 36px;border-radius:24px 18px 25px 15px;background:#1D1930;
+ border:2px solid rgba(255,246,214,.55);
+ box-shadow:none}
+.pick{border-radius:15px 11px 16px 10px}
+.glyph.on{box-shadow: inset 0 1px 0 rgba(255,255,255,.9)}
 @media (max-width:640px){
   /* These were 8px uppercase with .2em tracking on a 390-wide screen - the three chips that carry
      Sound, Secrets and Travel. The tap target was already 44px; the LETTERS were the problem. */
@@ -164,12 +166,12 @@ body.walk .topbtn{display:block}
 }
 /* was bottom:200px, chosen to clear a touch joystick that should never have been on
    desktop at all. With the stick correctly gated to .touch this sits where it belongs. */
-#khint{position:fixed;left:26px;bottom:26px;z-index:7;font-size:9px;letter-spacing:.16em;
- text-transform:uppercase;opacity:.32;display:none;line-height:1.9}
+#khint{position:fixed;left:26px;bottom:26px;z-index:7;font-size:9px;letter-spacing:.01em;
+ opacity:.32;display:none;line-height:1.9}
 body.walk.desktop #khint{display:block}
 
 .ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:26px;
- background:rgba(18,16,28,.88);backdrop-filter:blur(8px);text-align:center;overflow:auto;
+ background:rgba(18,16,28,.88);text-align:center;overflow:auto;
  transition:opacity .32s ease,visibility 0s linear 0s}
 .ov .card{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
 /* A card used to appear and disappear on one frame (display:none). Hidden is now invisible-and-inert rather than absent, so
@@ -182,24 +184,24 @@ body.walk.desktop #khint{display:block}
 #creditSplash[hidden]{display:none}
 #creditSplash.out{opacity:0;pointer-events:none}
 #creditSplash .cs-in{max-width:420px;text-align:center;opacity:0;animation:csIn .9s ease .15s forwards}
-#creditSplash .cs-t{font-family:inherit;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#FFF6D6;opacity:.8;margin-bottom:14px}
+#creditSplash .cs-t{font-family:inherit;font-size:11px;letter-spacing:.01em;color:#FFF6D6;opacity:.8;margin-bottom:14px}
 #creditSplash p{margin:0;font-size:7.5px;line-height:1.6;letter-spacing:.02em;color:#fff;opacity:.5}
 @keyframes csIn{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#creditSplash .cs-in{animation:none;opacity:1}}
 .card{max-width:460px;width:100%}
-.eyebrow{font-size:10px;letter-spacing:.34em;text-transform:uppercase;opacity:.5;margin-bottom:16px}
-h1{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;
+.eyebrow{font-size:14px;letter-spacing:.01em;opacity:.5;margin-bottom:16px}
+h1{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-weight:400;
  font-size:clamp(40px,10.5vw,70px);line-height:.92;color:var(--moon)}
-h1 span{display:block;font-style:normal;font-size:.2em;letter-spacing:.28em;
- text-transform:uppercase;color:var(--bone);opacity:.6;margin-top:18px}
+h1 span{display:block;font-style:normal;font-size:.3em;letter-spacing:.01em;
+ color:var(--bone);opacity:.6;margin-top:18px}
 .body{font-size:13.5px;line-height:1.95;opacity:.78;margin-top:20px}
-.note-text{font-family:"Instrument Serif",serif;font-size:20px;line-height:1.65;font-style:italic;margin-top:20px}
+.note-text{font-family:"KCTW Hand","Instrument Serif",serif;font-size:20px;line-height:1.65;font-style:italic;margin-top:20px}
 /* MEASURED, not guessed: qa/uiaudit.mjs read these at 169.6 x 42 on a 390-wide phone. 42 is two
    pixels under the 44 that WCAG 2.5.5 and every phone HUD guideline ask of a thumb target, and
    "Step outside", "Go ashore" and "Put it back" are the three buttons the game is actually driven
    from. min-height does it without changing how any of them look. */
-button{pointer-events:auto;margin-top:26px;font-family:"DM Mono",monospace;font-size:11px;
- letter-spacing:.2em;text-transform:uppercase;padding:14px 32px;min-height:44px;border-radius:999px;border:0;
+button{pointer-events:auto;margin-top:26px;font-family:"KCTW Hand","DM Mono",monospace;font-size:15px;
+ letter-spacing:.01em;padding:14px 32px;min-height:44px;border-radius:15px 11px 17px 10px;border:0;
  cursor:pointer;background:var(--moon);color:var(--ink);transition:transform .18s}
 @media (hover:hover) and (pointer:fine){button:hover{transform:translateY(-2px)}}
 button:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
@@ -211,20 +213,20 @@ button.ghost{background:transparent;color:var(--bone);border:1px solid rgba(247,
 @media (hover:hover) and (pointer:fine){.pick:hover{border-color:var(--acc);transform:translateY(-2px)}}
 .pick:focus-visible,.isle[role=button]:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
 .isle[role=button]{cursor:pointer}
-.pick h3{font-family:"Instrument Serif",serif;font-style:italic;font-size:21px;color:var(--acc);font-weight:400}
-.pick .s{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-top:5px}
-.pick .st{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:11px;opacity:.55}
+.pick h3{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:21px;color:var(--acc);font-weight:400}
+.pick .s{font-size:12px;letter-spacing:.01em;opacity:.5;margin-top:5px}
+.pick .st{font-size:12px;letter-spacing:.01em;margin-top:11px;opacity:.55}
 .srow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;
  border-bottom:1px solid rgba(247,241,230,.09);font-size:12px;text-align:left}
-.srow .n{font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;color:var(--acc)}
-.srow .d{opacity:.6;letter-spacing:.08em;font-size:11px}
+.srow .n{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:19px;color:var(--acc)}
+.srow .d{opacity:.6;letter-spacing:.01em;font-size:11px}
 #fade{position:fixed;inset:0;z-index:10;background:var(--night);opacity:0;pointer-events:none;transition:opacity .8s}
 #fade.on{opacity:1;pointer-events:auto}
 /* the still screens everything heavy happens behind (Oct 28): a name, a line that fills, and a soft sweep along it that
    the compositor animates on its own, so it keeps moving even while the page is busy */
 #loadBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#FFF6D6;opacity:0;transition:opacity .45s;pointer-events:none}
 #fade.load #loadBox{opacity:1}
-#loadName{font-family:"Instrument Serif",serif;font-style:italic;font-size:44px;line-height:1.05;margin:0 0 6px}
+#loadName{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:44px;line-height:1.05;margin:0 0 6px}
 .lbar{position:relative;width:min(260px,62vw);height:3px;border-radius:2px;background:rgba(255,246,214,.16);overflow:hidden;margin:18px auto 0}
 .lbar i{display:block;height:100%;width:0;background:rgba(255,246,214,.85);border-radius:2px;transition:width .35s ease-out}
 .lbar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,246,214,.55),transparent);animation:lsweep 1.6s linear infinite;will-change:transform}
@@ -235,12 +237,12 @@ button.ghost{background:transparent;color:var(--bone);border:1px solid rgba(247,
 canvas{transition:opacity .9s}
 #cap{position:fixed;left:0;right:0;bottom:14%;z-index:6;text-align:center;opacity:0;transition:opacity 1s}
 #cap.on{opacity:1}
-#cap .q{font-family:"Instrument Serif",serif;font-style:italic;font-size:clamp(20px,5vw,30px);color:var(--moon);padding:0 24px}
+#cap .q{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:clamp(20px,5vw,30px);color:var(--moon);padding:0 24px}
 #sailhud{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;display:none;text-align:center;pointer-events:none}
 body.sail #sailhud{display:block}
-#sailhud .route{font:700 9px/1.2 "DM Mono",monospace;letter-spacing:.25em;text-transform:uppercase;color:#E4FFF6;text-shadow:0 1px 8px #063947}
+#sailhud .route{font:700 9px/1.2 "DM Mono",monospace;letter-spacing:.01em;color:#E4FFF6;text-shadow:0 1px 8px #063947}
 #sailhud .dest{margin-top:7px;font:italic 25px/1 "Instrument Serif",serif;color:#FFF2C8;text-shadow:0 2px 12px #063947}
-#sailhud .help{margin-top:8px;font:9px/1.2 "DM Mono",monospace;letter-spacing:.14em;color:#D4F7EC;opacity:.8}
+#sailhud .help{margin-top:8px;font:9px/1.2 "DM Mono",monospace;letter-spacing:.01em;color:#D4F7EC;opacity:.8}
 body.sail #stick{display:block;opacity:.78}
 body.sail #khint{display:block}
 /* ---- cut scenes ---- Lala asked for an animated scene when the horse is won, and for scenes on
@@ -255,13 +257,13 @@ body.sail #khint{display:block}
 #cutscene.on .cbar{height:11vh}
 .ctxt{position:absolute;left:0;right:0;bottom:15vh;text-align:center;padding:0 8vw;
   text-shadow:0 2px 18px rgba(0,0,0,.85)}
-#cutT{font-family:Georgia,serif;font-style:italic;font-size:clamp(20px,3.6vw,38px);color:#FFF6E6;
+#cutT{font-family:'KCTW Hand',Georgia,serif;font-style:italic;font-size:clamp(20px,3.6vw,38px);color:#FFF6E6;
   opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
-#cutS{margin-top:.5em;font-size:clamp(11px,1.5vw,15px);letter-spacing:.18em;text-transform:uppercase;
+#cutS{margin-top:.5em;font-size:clamp(11px,1.5vw,15px);letter-spacing:.01em;
   color:#E8DCC8;opacity:0;transform:translateY(10px);transition:opacity .7s .15s,transform .7s .15s}
 #cutT.in,#cutS.in{opacity:1;transform:none}
-#cutSkip{position:absolute;right:4vw;bottom:13.5vh;font-size:11px;letter-spacing:.16em;
-  text-transform:uppercase;color:rgba(255,255,255,.45)}
+#cutSkip{position:absolute;right:4vw;bottom:13.5vh;font-size:14px;letter-spacing:.01em;
+  color:rgba(255,255,255,.45)}
 /* ===================  TALK SCENES  ===================
    The dialogue technique from Once Upon a Time, on Lala's own characters: when she talks to someone the camera
    comes in on the two of them (a wide two-shot, then over her shoulder onto whoever is speaking), letterbox bars
@@ -275,17 +277,16 @@ body.sail #khint{display:block}
 #talk.in .tbar{height:9vh}
 #tkBox{position:absolute;left:50%;bottom:calc(9vh + 12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
   width:min(92vw,820px);box-sizing:border-box;padding:24px 26px 18px;opacity:0;
-  background:linear-gradient(180deg,rgba(30,24,44,.78),rgba(12,10,20,.92));
-  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  background:#171326;
+  
   border:1px solid rgba(255,246,214,.5);border-radius:6px 24px 6px 24px;
-  box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,246,214,.18),inset 0 0 0 4px rgba(0,0,0,.2),inset 0 0 0 5px rgba(255,246,214,.12);
+  box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,246,214,.18);
   transition:opacity .35s}
 #talk.in #tkBox{opacity:1}
-#tkBox::before{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,rgba(255,246,214,0),#FFF6D6,rgba(255,246,214,0))}
-#tkWho{position:absolute;top:-15px;left:24px;padding:6px 16px 5px;font:500 11px "DM Mono",monospace;letter-spacing:.22em;text-transform:uppercase;
-  color:#12101C;background:linear-gradient(180deg,#FFF6D6,#E9C98E);border-radius:3px 12px 3px 12px;box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
-#tkBox.narr #tkWho{color:#FFF6D6;background:linear-gradient(180deg,#5A4E78,#2C2440)}
-#tkLine{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(19px,2.9vw,26px);line-height:1.38;color:#FFF7EA;
+#tkWho{position:absolute;top:-15px;left:24px;padding:6px 16px 5px;font:500 11px "DM Mono",monospace;letter-spacing:.01em;
+  color:#12101C;background:#FFF6D6;border-radius:3px 12px 3px 12px;box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+#tkBox.narr #tkWho{color:#FFF6D6;background:#40345E}
+#tkLine{font-family:"KCTW Hand","Instrument Serif",Georgia,serif;font-size:clamp(19px,2.9vw,26px);line-height:1.38;color:#FFF7EA;
   text-shadow:0 1px 2px rgba(0,0,0,.6);min-height:2.76em}
 #tkBox.narr #tkLine{font-style:italic;color:#EADFCB}
 #tkMore{position:absolute;right:16px;bottom:10px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
@@ -294,7 +295,7 @@ body.sail #khint{display:block}
 @keyframes tkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 #tkBox.pop{animation:tkPop .3s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes tkPop{0%{transform:translateX(-50%) translateY(10px) scale(.985);opacity:.35}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
-#tkSkip{position:absolute;top:calc(9vh + 10px);right:14px;font:500 11px "DM Mono",monospace;letter-spacing:.16em;padding:9px 16px;border-radius:999px;
+#tkSkip{position:absolute;top:calc(9vh + 10px);right:14px;font:500 11px "DM Mono",monospace;letter-spacing:.01em;padding:9px 16px;border-radius:11px 8px 12px 7px;
   border:1px solid rgba(255,246,214,.55);background:rgba(18,16,28,.6);color:#FFF6D6;cursor:pointer;opacity:0;transition:opacity .4s}
 #talk.in #tkSkip{opacity:1}
 body.talking #stick,body.talking #cstick,body.talking #act,body.talking #jmp,body.talking #recenter,body.talking #khint,body.talking #prompt,
@@ -304,8 +305,8 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;text-align:center;
  opacity:0;transition:opacity .6s;pointer-events:none;width:90%}
 #toast.on{opacity:1}
-#toast .t1{font-family:"Instrument Serif",serif;font-style:italic;font-size:30px;color:var(--moon)}
-#toast .t2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:8px}
+#toast .t1{font-family:"KCTW Hand","Instrument Serif",serif;font-style:italic;font-size:30px;color:var(--moon)}
+#toast .t2{font-size:11px;letter-spacing:.01em;opacity:.6;margin-top:8px}
 @media (max-height:500px) and (orientation:landscape){ #toast{top:19%;max-width:40vw} #toast .t1{font-size:22px} #toast .t2{font-size:10px;margin-top:4px} }   /* phone on its side: clear of the counters and the stick */
 </style>
 </head>
@@ -339,7 +340,7 @@ body.talking .topbtn,body.talking #hud,body.talking #toast{opacity:0!important;p
 <div id="stick"><div id="nub"></div></div>
 <div id="cstick"><div id="cnub"></div></div>
 <div id="build"></div>
-<button id="recenter" class="rbtn" title="Put the camera behind Lala" aria-label="Put the camera behind Lala">⟲</button>
+<button id="recenter" class="rbtn" title="Put the camera behind Lala" aria-label="Put the camera behind Lala">↺</button>
 <div id="khint">WASD / arrows — walk · Q/E turn camera · R/F tilt · C recenter<br>Mouse drag — look · wheel — zoom<br>Space — jump (hold to glide) · E — interact</div>
 <button id="act" class="rbtn"><span class="albl">Interact</span></button>
 <button id="jmp" class="rbtn">Jump</button>
@@ -517,7 +518,7 @@ if(LEGACY_LIGHTS){
   C.lights_pars_begin = t;
 }
 /* profiling switches (?nobloom ?noshadow ?noink ?dpr=1) — used to measure what each pass costs on real hardware */
-const BUILD = "2026-12-21a";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
+const BUILD = "2026-12-30b";   /* bump on every deploy — shown bottom-right so a screenshot always tells us which build it is */
 const QS = new URLSearchParams(location.search);
 const SWASHQ = QS.get("swash") !== "old";   /* uneven, travelling swash on the beach; ?swash=old restores the striped foam band + wet strip */
 const SURFQ = QS.get("surf") !== "old";    /* breaking swells rolling into the beach; ?surf=old removes them */
@@ -982,7 +983,7 @@ function lightKey(I){
 function lightFrame(scene){
   const L = LIGHT; if(!L || !L.ok) return;
   const I = (typeof CUR !== "undefined" && CUR && CUR.scene === scene) ? CUR : null;
-  if(!I || !I.sun || !I.sunDir){ L.pass.enabled = false; return; }
+  if(!I || !I.sun || !I.sunDir || !STEADY.shafts){ L.pass.enabled = false; return; }
   const d = I.sunDir;
   camera.getWorldDirection(L.f);
   const facing = L.f.dot(d);
@@ -5645,6 +5646,11 @@ const KNEE_RE  = /(Left|Right)Leg$/i;
    that walking is made of) and the twist of the shin are both left alone, so stride survives.
    ?knee=1 leaves the clips as captured. */
 const KNEE = (() => { const v = parseFloat(QS.get("knee")); return isNaN(v) ? 0.25 : Math.max(0, Math.min(1, v)); })();
+/* Relaxing her standing thighs toward bind and NOT her knees and ankles left her in a half crouch: thighs upright, knees bent
+   about 45 degrees, shins slanting back under her. All three joints relax together now (STAND is how much of the captured bend
+   stays), and her hips come up by as much as the straighter legs are longer. ?stand=old for the crouch. */
+const STAND = QS.get("stand") === "old" ? null : (() => { const v = parseFloat(QS.get("stand")); return isNaN(v) ? 0.22 : Math.max(0, Math.min(1, v)); })();
+const ANKLE_RE = /(Left|Right)Foot$/i;
 const _knE = new THREE.Euler(0, 0, 0, "ZXY");
 const _knA = new THREE.Quaternion(), _knB = new THREE.Quaternion();
 /* Scale the world-Z (frontal-plane) part of a parent-frame rotation. Conjugating by the parent's
@@ -5685,9 +5691,17 @@ function narrowStance(model, clips){
     const f = fix[o.name]; if(!f) return;
     o.quaternion.premultiply(f); n++;   /* the bind pose, for anything that reads it */
   });
-  const q = new THREE.Quaternion();
+  const q = new THREE.Quaternion(), ankle = {};
+  model.traverse(o => { if(o.isBone && ANKLE_RE.test(o.name)) ankle[o.name] = {o, bind: o.quaternion.clone()}; });
+  /* how low the lower ankle hangs under the hips, with a clip's own rotations on the legs */
+  const hangs = (clip, t) => { let low = Infinity; const keep = [];
+    model.traverse(o => { if(!o.isBone) return; const tr = clip.tracks.find(x => x.name === o.name + ".quaternion"); if(!tr) return; keep.push([o, o.quaternion.clone()]); const i = Math.min(tr.times.length - 1, Math.round(t*(tr.times.length - 1)))*4; o.quaternion.fromArray(tr.values, i); });
+    model.updateMatrixWorld(true); const v = new THREE.Vector3(), h = new THREE.Vector3(); let hip = null; model.traverse(o => { if(o.isBone && /Hips$/i.test(o.name) && !hip) hip = o; }); hip.getWorldPosition(h);
+    for(const k in ankle) low = Math.min(low, ankle[k].o.getWorldPosition(v).y - h.y);
+    for(const [o, a] of keep) o.quaternion.copy(a); model.updateMatrixWorld(true); return {low, hip}; };
   for(const clip of (clips || [])){
     if(clip.userData && clip.userData.stanced) continue;
+    const standing = STAND != null && /idle|breath|stand/i.test(clip.name), was = standing ? [0, .25, .5, .75].map(t => hangs(clip, t).low) : null;
     const relax = (SPLAY < 1) && /idle|breath|stand/i.test(clip.name);
     for(const t of clip.tracks){
       const m = t.name.match(/^(.*)\.quaternion$/); if(!m) continue;
@@ -5697,10 +5711,12 @@ function narrowStance(model, clips){
         for(let i = 0; i < n2; i++){
           q.set(v2[i*4], v2[i*4+1], v2[i*4+2], v2[i*4+3]).multiply(kn.bindInv);
           dampSideways(q, kn.pw, kn.pwi, KNEE).multiply(kn.bind);
+          if(standing) q.slerp(kn.bind, 1 - STAND);
           v2[i*4] = q.x; v2[i*4+1] = q.y; v2[i*4+2] = q.z; v2[i*4+3] = q.w;
         }
         continue;
       }
+      if(standing && ankle[m[1]]){ const v3 = t.values, b3 = ankle[m[1]].bind; for(let i = 0; i < v3.length; i += 4) q.fromArray(v3, i).slerp(b3, 1 - STAND).toArray(v3, i); continue; }
       const f = fix[m[1]]; if(!f) continue;
       const b = bindQ[m[1]];
       const v = t.values, k = v.length / 4;
@@ -5709,11 +5725,14 @@ function narrowStance(model, clips){
         /* keep SPLAY of the captured pose, the rest comes back to bind. Written as one slerp on q
            itself: q.copy(b).slerp(q, ...) reads naturally but slerps the value against ITSELF,
            which silently replaced the whole idle leg pose with bind. */
-        if(relax && b) q.slerp(b, 1 - SPLAY);
+        if(relax && b) q.slerp(b, 1 - (standing ? STAND : SPLAY));
         q.premultiply(f);
         v[i*4] = q.x; v[i*4+1] = q.y; v[i*4+2] = q.z; v[i*4+3] = q.w;
       }
     }
+    if(standing){ let up = 0, hip = null; [0, .25, .5, .75].forEach((t, i) => { const r = hangs(clip, t); hip = r.hip; up += (was[i] - r.low)/4; });
+      const tr = clip.tracks.find(x => x.name === hip.name + ".position");
+      if(tr && Number.isFinite(up)){ const d = hip.parent.worldToLocal(new THREE.Vector3(0, up, 0)).sub(hip.parent.worldToLocal(new THREE.Vector3())); for(let i = 0; i < tr.values.length; i += 3){ tr.values[i] += d.x; tr.values[i+1] += d.y; tr.values[i+2] += d.z; } } }
     (clip.userData = clip.userData || {}).stanced = true;
   }
   return n;
@@ -8596,6 +8615,77 @@ function chunkMesh(mesh, scene, pad, cell){
   const par = mesh.parent; par.remove(mesh); out.forEach(m => par.add(m)); g.dispose();
   return out;
 }
+/* ===============  THE SURFACE PASS THAT toon() THREW AWAY  (?surface=new turns it on; default off until he picks)  ===============
+   stdMat() gives a material the triplanar detail patch, then toon() = toonRim(stdMat(..)) assigns a fresh
+   userData.patches and drops it. Measured on Town (qa/matbreak.mjs): 800 standard materials, 561 are "rim" only,
+   31 still carry "det". 162 have textures of their own.
+   This runs on the finished island, where the MESHES are known, and only takes still, opaque, unlit-from-inside ones:
+     - moving, skinned and instanced meshes are left alone (a world-space grain swims across them)
+     - glass, lamps, cut-out cards and the ground (it has its own sand and meadow shaders) are left alone
+   It CHAINS the way camFadeWrap does: call the previous hook, extend the previous key. The first version replaced
+   both, which lost the see-through fade on trees and gave different shaders one program key.
+   Leaf cards get sun coming THROUGH them, seen only when looking toward the sun.
+   One shared uniform (SURFN.on) switches all of it, so old and new can be compared from the same spot. */
+const SURFNEW = QS.get("surface") === "new";
+const SURFN = {on:{value:1}};
+if(SURFNEW){ const b = document.createElement("button"); b.id = "lookSwap"; b.type = "button"; b.textContent = "New look";
+  b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:8;min-height:46px;padding:0 20px;border-radius:9px 12px 10px 13px;border:1.5px solid #f3ead8;background:#2b2436;color:#f3ead8;font:600 15px Georgia,serif";
+  b.addEventListener("click", e => { e.stopPropagation(); const n = SURFN.on.value ? 0 : 1; SURFN.on.value = n; b.textContent = n ? "New look" : "Old look"; b.blur(); });
+  addEventListener("DOMContentLoaded", () => document.body.appendChild(b)); if(document.body) document.body.appendChild(b); }
+function surfWrap(m, colourToo){
+  if(m.userData.surfNew) return false; m.userData.surfNew = 1;
+  const prev = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, prevText = String(prev);
+  const col = colourToo || !m.map;
+  m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r);
+    sh.uniforms.uSnOn = SURFN.on; sh.uniforms.uSnTex = {value:detailTex()};
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSnP; varying vec3 vSnN;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvSnP = (modelMatrix*vec4(transformed, 1.0)).xyz; vSnN = mat3(modelMatrix)*objectNormal;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vSnP; varying vec3 vSnN; uniform sampler2D uSnTex; uniform float uSnOn;
+vec3 snW(){ vec3 w = pow(abs(normalize(vSnN)), vec3(4.0)); return w/max(w.x+w.y+w.z, 1e-4); }
+float snH(vec3 w, float k){ return texture2D(uSnTex, vSnP.zy*k).a*w.x + texture2D(uSnTex, vSnP.xz*k).a*w.y + texture2D(uSnTex, vSnP.xy*k).a*w.z; }`)
+      .replace("#include <color_fragment>", "#include <color_fragment>" + (col ? `
+{ vec3 w = snW(); float big = smoothstep(.30, .70, snH(w, .043)) - .5, mid = smoothstep(.30, .70, snH(w, .21)) - .5;
+  float k = (big*.30 + mid*.16)*uSnOn; diffuseColor.rgb *= (1.0 + k)*(vec3(1.0) + vec3(.10, .02, -.09)*k); }` : ""))
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (snH(snW(), .62) - .5)*.34*uSnOn, .06, 1.0);")
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ vec3 w = snW(); vec2 a = texture2D(uSnTex, vSnP.zy*.62).xy*2.0 - 1.0, b = texture2D(uSnTex, vSnP.xz*.62).xy*2.0 - 1.0, c = texture2D(uSnTex, vSnP.xy*.62).xy*2.0 - 1.0;
+  vec3 d = vec3(0.0, a.y, a.x)*w.x + vec3(b.x, 0.0, b.y)*w.y + vec3(c.x, c.y, 0.0)*w.z;
+  normal = normalize(normal + (viewMatrix*vec4(d, 0.0)).xyz*.55*uSnOn); }`); };
+  m.customProgramCacheKey = () => (own ? own.call(m) : prevText) + (col ? "|snc" : "|sn");
+  m.needsUpdate = true; return true;
+}
+function leafSunWrap(m){
+  if(m.userData.surfNew) return false; m.userData.surfNew = 1;
+  const prev = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, "customProgramCacheKey") ? m.customProgramCacheKey : null, prevText = String(prev);
+  m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r); sh.uniforms.uSnOn = SURFN.on;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSnOn;")
+      .replace("#include <opaque_fragment>", `#if NUM_DIR_LIGHTS > 0
+{ float b = pow(saturate(dot(-normalize(vViewPosition), directionalLights[0].direction)), 3.0);
+  outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(1.0, .95, .55)*b*.42*uSnOn; }
+#endif
+#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => (own ? own.call(m) : prevText) + "|leafsun";
+  m.needsUpdate = true; return true;
+}
+function surfaceNew(I, scene){
+  if(!SURFNEW) return null;
+  const moving = new Set(), add = v => { if(!v) return; if(v.isObject3D) v.traverse(q => moving.add(q)); else if(Array.isArray(v)) v.forEach(x => add(x && x.isObject3D ? x : x && x.mesh)); };
+  [I.boat, I.door, I.pickup, I.letterMesh, I.W && I.W.group, I.sea, I.moon, I.rain, I.bow, I.fleet, I.stones, I.moons, I.creatures, I.npcs, I.props, I.notes, I.mist, I.litter].forEach(add);
+  if(I.quest) Object.values(I.quest).forEach(add);
+  for(const [k, v] of Object.entries(I.fx || {})) if(k !== "canopies" && k !== "bushes") add(v && Array.isArray(v.list) ? v.list : v);
+  const house = new Set(); (I.buildings || []).forEach(b => { const o = b && (b.isObject3D ? b : b.group || b.mesh); if(o && o.isObject3D) o.traverse(q => house.add(q)); });
+  const use = new Map();
+  scene.traverse(o => { if(!o.isMesh) return; for(const m of [].concat(o.material)){ if(!m || !m.isMeshStandardMaterial) continue;
+    const e = use.get(m) || {ok:true, house:false}; if(o.isSkinnedMesh || o.isInstancedMesh || moving.has(o) || o.userData.ground) e.ok = false; if(house.has(o)) e.house = true; use.set(m, e); } });
+  const n = {surface:0, leaf:0, left:0};
+  use.forEach((e, m) => {
+    const card = m.alphaTest > 0 || !!m.alphaMap, lit = m.emissive && m.emissiveIntensity*Math.max(m.emissive.r, m.emissive.g, m.emissive.b) > .02;
+    if(card && m.side === THREE.DoubleSide && leafSunWrap(m)) n.leaf++;
+    else if(e.ok && !card && !m.transparent && !lit && surfWrap(m, e.house)) n.surface++;
+    else n.left++; });
+  return n;
+}
 /* ===============  A FLAT SHEET DOES NOT NEED TWO PASSES  ===============
    three r187 renders a transparent DoubleSide material TWICE — back faces, then front faces, with
    material.needsUpdate = true between them so the program state is rebuilt each way (WebGLRenderer
@@ -9020,6 +9110,13 @@ function lodInkStep(R, dc){
   for(const m of R.inkTwins) m.visible = p > 0;
 }
 const _lodM = new THREE.Matrix4(), _lodQ = new THREE.Quaternion(), _lodE = new THREE.Euler(), _lodS = new THREE.Vector3();
+/* A fan drawn by the proxy bank has its rig hidden, but its bones were still animated and placed every frame. While it is
+   hidden the rig stops and its time is saved up; the frame it comes back the saved time is played in one go, in place,
+   before anything is drawn. ?hidstop=0 restores the old way. */
+const HIDSTOP = QS.get("hidstop") !== "0", _still = () => {};
+function rigStill(g, dt){ const R = g.userData.R; if(R.owed == null){ R.owed = 0; R.model.updateMatrixWorld = _still; } R.owed += dt; }
+function rigThaw(g){ const u = g.userData, R = u.R; if(!R || R.owed == null) return;
+  delete R.model.updateMatrixWorld; R.model.matrixWorldNeedsUpdate = true; playClip(R, u.state === "walk" ? "walk" : "idle"); R.mixer.update(Math.min(R.owed, 30)); R.owed = null; }
 /* The fading version (default). Same cadence as the old one while nothing is mid-fade, every frame while
    anything is, so the outgoing version is dropped the frame its fade ends instead of up to .12 s late.
    Rig and proxy are both drawn only while 0 < p < 1. */
@@ -9051,7 +9148,7 @@ function crowdLOD(I, dt){
     if(S.dir > 0 ? p < 1 : p > 0) busy = true;
     if(p > 0 && p < 1){ twice++; fading.push({i:mi, dir:S.dir, p:+p.toFixed(3)}); }
     const rigOn = p < 1;
-    if(g.visible !== rigOn) g.visible = rigOn;
+    if(g.visible !== rigOn){ g.visible = rigOn; if(rigOn) rigThaw(g); }
     /* her contact shadow is a blended decal (it cannot dither) and the proxy has none, so it thins out with the rig */
     { const dec = g.userData.shadowDecal; if(dec){ const o = p > 0 ? .85*(1-p) : .85; if(dec.material.opacity !== o) dec.material.opacity = o; } }
     if(p > 0) (far[name] = far[name] || []).push({S, g});
@@ -10854,6 +10951,7 @@ function* skyBakeSteps(I){
     /* the town's houses arrive a moment after the build; baking without them would bake an empty street, then bake again */
     if(I.bldPending > 0){ I.skyDirty = true; DBG("SKYBAKE", key, "deferred: " + I.bldPending + " house model(s) still arriving, baked once they are here"); return; }
     I.skyDirty = false;
+    I.surfNew = surfaceNew(I, scene);   /* here, not in the build: this runs again when the real models land */
     const G = skyGL(), C = skyCollect(I), P = skyPatchAll(scene);
     if(!C.occ.length || !C.gnd.length || C.gbox.isEmpty() || C.gbox.max.x - C.gbox.min.x > 6000 || C.gbox.max.z - C.gbox.min.z > 6000){
       DBG("SKYBAKE NOTHING TO BAKE", key, "occluders", C.occ.length, "ground meshes", C.gnd.length, "ground box", C.gbox.isEmpty() ? "empty" : C.gbox.min.toArray().map(Math.round) + " .. " + C.gbox.max.toArray().map(Math.round), "left out", JSON.stringify(C.why)); return; }
@@ -13094,6 +13192,19 @@ function fpSole(st, L, heightFn){
    on    - placement wanted at all (on the ground, on foot, not in the water); eased in and out, never switched
    stand - she is standing still: soles planted on their own ground; otherwise (walking) the clip's swing is kept and
            only shifted by the slope. Eased between the two, so stopping and starting never snap a foot. */
+/* ===================  WEIGHT  ===================
+   She touched down like a chess piece: from a full jump to standing in one frame, knees straight. And she went round a
+   corner bolt upright. Now her knees take the landing (a spring, hit by how fast she came down; footPlant keeps her
+   boots where they are while the hips sink), and she tips into a turn by as much as the turn is worth.
+   Neither one touches where she is, how fast she goes or when she can jump again. ?moves=0 switches both off. */
+const MOVESQ = QS.get("moves") !== "0", SAG_HZ = 2.7, SAG_Z = .62, SAG_MAX = .36, LEAN_MAX = .17;
+function sagStep(W, dt){   /* exact for any frame rate */
+  const w = 6.2832*SAG_HZ, wd = w*Math.sqrt(1 - SAG_Z*SAG_Z), e = Math.exp(-SAG_Z*w*dt), c = Math.cos(wd*dt), q = Math.sin(wd*dt);
+  const x = W.sag || 0, v = W.sagV || 0, k = (v + SAG_Z*w*x)/wd;
+  const x1 = e*(x*c + k*q), v1 = e*((k*wd - SAG_Z*w*x)*c - (x*wd + SAG_Z*w*k)*q);
+  W.sag = Math.max(-SAG_MAX, Math.min(.05, x1)); W.sagV = v1;
+  if(Math.abs(x1) < 5e-4 && Math.abs(v1) < 5e-3) W.sag = W.sagV = 0;
+}
 const _fpRef = new THREE.Vector3(), _fpTmp = new THREE.Vector3(), _fpTmp2 = new THREE.Vector3();
 function footPlant(R, heightFn, dt, on, stand){
   const model = R && R.model; if(!model || !FEETQ) return;
@@ -13112,7 +13223,8 @@ function footPlant(R, heightFn, dt, on, stand){
   st.w += ((on ? 1 : 0) - st.w)*Math.min(1, dt*8);
   st.sw += ((on && stand ? 1 : 0) - st.sw)*Math.min(1, dt*7);
   if(!on) st.adj *= 1 - k;
-  if(st.w < .01 && Math.abs(st.p) < 1e-3){ st.p = 0; model.position.y = st.base; return; }
+  const sag = R.sag || 0;                                         /* knees giving on a landing (WEIGHT, above) */
+  if(!sag && st.w < .01 && Math.abs(st.p) < 1e-3){ st.p = 0; model.position.y = st.base; return; }
   model.position.y = st.base; model.updateMatrixWorld(true);
   R.group.getWorldDirection(st.fwd); st.fwd.y = 0; if(st.fwd.lengthSq() < 1e-8) st.fwd.set(0, 0, 1); st.fwd.normalize();
   const g0 = R.group.getWorldPosition(_fpV[0]), gC = heightFn(g0.x, g0.z);
@@ -13133,10 +13245,10 @@ function footPlant(R, heightFn, dt, on, stand){
   }
   /* 2. the hips come down only for a foot its leg cannot reach (plus what the settle check found still in the air) */
   st.p += (drop + st.adj*st.sw - st.p)*k;
-  model.position.y = st.base + st.p; model.updateMatrixWorld(true);
+  model.position.y = st.base + st.p + sag; model.updateMatrixWorld(true);
   _fpRef.crossVectors(st.fwd, _UP);                               /* the knee's hinge: across her, so it bends forward */
   for(const L of st.legs){
-    const lift = L.d - st.p;
+    const lift = L.d - st.p - sag;
     const a = L.up.getWorldPosition(_fpV[1]), b = L.knee.getWorldPosition(_fpV[2]), c = L.foot.getWorldPosition(_fpV[3]);
     const fq = L.foot.getWorldQuaternion(_fpQ[0]).clone();       /* the foot keeps the clip's angle through the bend */
     if(Math.abs(lift) > .004){
@@ -13988,7 +14100,7 @@ function walkerUpdate(I, dt, t){
     ground = I.height(W.x, W.z);
     if(W.y < ground) W.y = ground;
   }
-  if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(W.vy < -8) auStep(false); } W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
+  if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(MOVESQ && !W.mount && W.vy < -3) W.sagV = (W.sagV || 0) + Math.max(-11, W.vy*.66); if(W.vy < -8) auStep(false); } W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
   else if(wasGrounded && W.vy <= 0 && (W.y - ground) <= stepDown){ W.y = ground; W.vy = 0; W.grounded = true; W.gliding = false; }
   else W.grounded = false;
 
@@ -14027,6 +14139,7 @@ function walkerUpdate(I, dt, t){
     if(riding){ if(W.current) W.current.timeScale = 1; }
     else if(moving && W.current){ W.current.timeScale = curSpeed / (jog ? STRIDE_JOG : STRIDE_WALK); } else if(W.current) W.current.timeScale = 1;
     W.mixer.update(dt);
+    if(W.grounded && !W.mount && !W.hop && !W.seated){ if(W.sag || W.sagV) sagStep(W, dt); } else W.sag = W.sagV = 0;
     footPlant(W, I.height, dt, W.grounded && !W.mount && !W.hop && !W.wet && !W.seated, !moving); }
   if(moving && !(RIDEQ && W.mount)){ AU.stepT -= dt; if(AU.stepT <= 0){ if(W.wet) auWade(); else auStep(I.cfg.key==="town"||I.cfg.key==="hub"); AU.stepT = W.wet ? .40 : .34; } } else AU.stepT = 0;
   /* her shadow stays on the ground and softens as she rises, instead of riding up with her */
@@ -14078,7 +14191,10 @@ function walkerUpdate(I, dt, t){
     if(fitOK && !hop && W.model){ W.group.updateMatrixWorld(true); seatHipsOn(W, W.group, W.mount.position.y + fit.top); }
   } else {
   W.group.position.set(W.x, W.y + Math.abs(Math.sin(t*10))*.07*W.stepK, W.z);
-  W.group.rotation.z = W.gliding ? Math.sin(t*2)*.06 : 0;
+  /* lean: the angle a runner needs at this speed and this much turn, half of it, from the feet up. Only while she runs */
+  if(MOVESQ){ const yr = da*Math.min(1, dt*15)/Math.max(dt, .004), want = moving && !W.gliding && !W.wet ? -Math.max(-LEAN_MAX, Math.min(LEAN_MAX, Math.atan(curSpeed*Math.max(-4, Math.min(4, yr))/17)*.5)) : 0;
+    W.roll = (W.roll || 0) + (want - (W.roll || 0))*Math.min(1, dt*8); if(Math.abs(W.roll) < 1e-4) W.roll = 0; }
+  W.group.rotation.z = (W.gliding ? Math.sin(t*2)*.06 : 0) + (W.roll || 0);
   }
   /* the fans spread when she glides and fold when she lands; how big they are is eased, and so is whether they are on
      her at all (the wardrobe) */
@@ -14432,7 +14548,8 @@ function islandUpdate(I, dt, t){
     /* applySeated bends an ANIMATED pose into a seat; it is not a pose on its own. Stopping a
        mounted rider's mixer to stop it fighting the seat left the rig in its bind pose and
        applySeated folded her head-down over the shell. The mixer runs for everyone. */
-    if(R.mixer){ playClip(R, u.state === "walk" ? "walk" : "idle"); R.mixer.update(dt);
+    if(HIDSTOP && LODFADE && u.crowd && !g.visible && R.mixer && R.model && !u.cfg.mount && !u.cfg.post) rigStill(g, dt);
+    else if(R.mixer){ playClip(R, u.state === "walk" ? "walk" : "idle"); R.mixer.update(dt);
       /* their feet too, when the camera is close enough to see them (and never on a seat or a mount) */
       if(!u.cfg.mount && !u.cfg.post) footPlant(R, I.height, dt, camera.position.distanceTo(g.position) < 34, false); }
       /* slope only, never the standing plant: their auto-rigged boots have vertices weighted to BOTH legs, so bending one
@@ -15625,8 +15742,31 @@ $("bEnd").onclick = () => { ovNone(); goIsland(ISL.hub); };
 const clock = {t:performance.now(), getDelta(){ const n = performance.now(), d = (n - this.t)/1000; this.t = n; return d; }}; let T = 0;   /* THREE.Clock is deprecated in r187 */
 let FRAMES = 0, fpsAcc = 0, fpsN = 0, fpsT0 = 0;
 /* ?fps=1 shows a live performance readout (frame rate, triangles, draw calls) */
-const FPS_EL = new URLSearchParams(location.search).get("fps") ? (() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:20;font:11px/1.4 'DM Mono',monospace;letter-spacing:.1em;color:#FFF6D6;background:rgba(18,16,28,.55);padding:4px 10px;border-radius:999px;pointer-events:none"; document.body.appendChild(d); return d; })() : null;
+const FPS_EL = new URLSearchParams(location.search).get("fps") ? (() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:20;font:11px/1.4 'DM Mono',monospace;letter-spacing:.02em;color:#FFF6D6;background:rgba(18,16,28,.55);padding:4px 10px;border-radius:11px 8px 12px 7px;pointer-events:none"; document.body.appendChild(d); return d; })() : null;
 if(FPS_EL) renderer.info.autoReset = false;
+/* ===================  KEEPS UP ON CHEAP PHONES AND COMPUTERS  (?steady=0 turns it off)  ===================
+   Watches how long frames really take on an island and gives things up one at a time, only while each step makes frames
+   faster: a little sharpness, sun shafts, shadows redrawn every other frame, the glow. If three steps bought nothing (a
+   phone in low power mode runs at 30 whatever is drawn) it all goes back. A fast device never leaves step 0. */
+const STEADY = (() => {
+  const on = QS.get("steady") !== "0" && !QS.get("dpr") && !/qa/.test(location.search), steps = [[1,1,1,1],[.85,1,1,1],[.72,0,1,1],[.72,0,2,1],[.62,0,2,1],[.55,0,3,0]];
+  let i = 0, sum = 0, n = 0, skip = 60, from = null, good = 0, need = 8, hold = 0, rest = 12, rose = 0, f = 0;
+  const S = {level: 0, shafts: true, every: 1};
+  const go = k => { i = S.level = k; const [res, sh, ev, gl] = steps[k]; S.shafts = !!sh; S.every = ev; bloomPass.enabled = !!gl; if(LIGHT && LIGHT.pass && !sh) LIGHT.pass.enabled = false;
+    renderer.shadowMap.autoUpdate = ev === 1; renderer.shadowMap.needsUpdate = true; const d = PROF.dpr*res;
+    if(Math.abs(renderer.getPixelRatio() - d) > .001){ renderer.setPixelRatio(d); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(d); composer.setSize(innerWidth, innerHeight); }
+    skip = 10; sum = n = 0; };
+  S.go = go;
+  S.frame = ms => { if(S.every > 1 && f++ % S.every === 0) renderer.shadowMap.needsUpdate = true;
+    if(!on || !(ms > 0) || ms > 400) return; if(skip > 0){ skip--; return; } sum += ms; n++; if(sum < 900 || n < 6) return; const a = sum/n; sum = n = 0;
+    if(hold > 0){ hold--; return; } if(rose > 0) rose--;
+    if(a > 22.5){ good = 0; if(rose > 0){ need = Math.min(120, need*2); rose = 0; }
+      if(from && (i - from.i >= 3 || i === steps.length - 1) && a > from.a*.95){ const k = from.i; from = null; hold = rest; rest = Math.min(600, rest*4); if(k !== i) go(k); return; }
+      if(i < steps.length - 1){ from = from || {a, i}; go(i + 1); } return; }
+    from = null; if(i > 0 && a < 17.8 && ++good >= need){ good = 0; rose = 6; go(i - 1); } };
+  return S;
+})();
+let steadyT = 0;
 function tick(){
   requestAnimationFrame(tick);
   const dt = Math.min(clock.getDelta(), .05); T += dt; LODF.t.value = T;   /* the crowd cross-fade reads the game clock, so a fade pauses with the game */
@@ -15634,6 +15774,7 @@ function tick(){
     SAIL_MATS.forEach(m => { const u = m.userData.uniforms; if(u){ u.uTime.value = T; u.uWind.value = wnd; } }); }
   FRAMES++; if(FRAMES < 4 || FRAMES % 300 === 0) DBG("frame", FRAMES, "dt", dt.toFixed(3));
   if(LOADING){ if(MUS.bus) musPump(); return; }      /* a still screen is up and the loader owns the frame */
+  { const n = performance.now(); if(MODE === "island" && !ARRIVING.length && !document.hidden) STEADY.frame(n - steadyT); steadyT = n; }
   if(FRAMES > 2) prepTick();
   if(ARRIVING.length) arriveStep(dt);
   if(MUS.bus) musPump();          /* the frame is the clock that matters; the interval is the backstop */
