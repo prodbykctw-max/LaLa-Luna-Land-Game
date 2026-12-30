@@ -1,0 +1,7 @@
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --query=trees=A --tag=new --islands=town
+export AB_DIR=$PWD/qa/out; QA_ROOT=$BASE node qa/instab.mjs --tag=old --islands=town
+export AB_DIR=$PWD/qa/out; QA_ROOT=$BASE node qa/instab.mjs --tag=old2 --islands=town
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --tag=defc --islands=hub,green
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --query=trees=C --tag=c --islands=hub,green
+echo ==NEW overhead; node qa/overhead.mjs; echo rc=$?
+echo ==NEW console_load; node qa/console_load.mjs; echo rc=$?
