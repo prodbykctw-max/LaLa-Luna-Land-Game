@@ -1,0 +1,2839 @@
+==NEW codehealth
+{
+ "stats": {
+  "totalLines": 16058,
+  "scriptLines": 15553,
+  "longestLine": 73922,
+  "linesOver200": 296,
+  "functions": 422,
+  "listeners": 46
+ },
+ "todo": [],
+ "magicNumbers": {
+  "cameraCollide": {
+   "lines": [
+    3893,
+    3926
+   ],
+   "numbers": [
+    {
+     "line": 3898,
+     "nums": [
+      "1.5"
+     ],
+     "text": "const buffer = 1.5;"
+    },
+    {
+     "line": 3901,
+     "nums": [
+      ".9"
+     ],
+     "text": "const cr = c.camR != null ? c.camR : c.r; if(cr < .9) continue;      /* thin posts and pebbles never grab the "
+    },
+    {
+     "line": 3909,
+     "nums": [
+      "23",
+      "153"
+     ],
+     "text": "every floored frame on GR's A and D segments to this loop: 23 of 153 frames jammed at the"
+    },
+    {
+     "line": 3910,
+     "nums": [
+      "3.5"
+     ],
+     "text": "3.5 floor, flapping in and out as she strafes past decor."
+    },
+    {
+     "line": 3924,
+     "nums": [
+      "5.0"
+     ],
+     "text": "clamped = Math.max(clamped, minDist ?? 5.0);"
+    }
+   ]
+  },
+  "walkerUpdate": {
+   "lines": [
+    14099,
+    14357
+   ],
+   "numbers": [
+    {
+     "line": 14125,
+     "nums": [
+      "34",
+      "46",
+      "0.22",
+      "7.4"
+     ],
+     "text": "const ACCEL = 34, DECEL = 46, AIR = 0.22, TURN = 7.4, STOPQ = QS.get(\"stop\") !== \"glide\";"
+    },
+    {
+     "line": 14129,
+     "nums": [
+      "1.35"
+     ],
+     "text": "const boost = W.gliding ? 1.35 : (W.mount ? RIDE_MUL : 1);"
+    },
+    {
+     "line": 14130,
+     "nums": [
+      ".55",
+      "1.0"
+     ],
+     "text": "const wade  = 1 - .55*Math.min(1, (W.depth||0)/1.0);     /* water drags at her legs: waist-deep is about half "
+    },
+    {
+     "line": 14133,
+     "nums": [
+      ".08"
+     ],
+     "text": "if(mag > .08){ ang = Math.atan2(-ix,-iz) + W.camYaw; tvx = Math.sin(ang)*top*mag; tvz = Math.cos(ang)*top*mag;"
+    },
+    {
+     "line": 14138,
+     "nums": [
+      "104"
+     ],
+     "text": "basis, which moved the target: qa/camera.mjs caught it as -104 deg of yaw drift on a strafe and her"
+    },
+    {
+     "line": 14139,
+     "nums": [
+      "37.3",
+      "8.5"
+     ],
+     "text": "distance covered collapsing 37.3 -> 8.5 u. She was running in a circle. The stick does not lag. */"
+    },
+    {
+     "line": 14140,
+     "nums": [
+      ".08"
+     ],
+     "text": "{ const h = Math.hypot(ix, iz); W.stickAway = h > .08 ? Math.max(0, -iz / h) : 0; }"
+    },
+    {
+     "line": 14142,
+     "nums": [
+      ".08"
+     ],
+     "text": "W.vx = tvx; W.vz = tvz; if(mag > .08) W.heading = ang;"
+    },
+    {
+     "line": 14145,
+     "nums": [
+      ".08"
+     ],
+     "text": "const rate = (mag > .08 ? ACCEL : DECEL) * grip;"
+    },
+    {
+     "line": 14146,
+     "nums": [
+      "0.001"
+     ],
+     "text": "const k = Math.min(1, rate*dt / Math.max(0.001, top));  /* normalised so the feel holds at any top speed */"
+    },
+    {
+     "line": 14149,
+     "nums": [
+      ".02",
+      ".08"
+     ],
+     "text": "if(Math.abs(W.vx) < .02 && Math.abs(W.vz) < .02 && mag <= .08){ W.vx = 0; W.vz = 0; }"
+    },
+    {
+     "line": 14150,
+     "nums": [
+      "30"
+     ],
+     "text": "/* Melvin, Oct 30: \"once I'm done moving she should stop immediately ... there's a little bit of movement"
+    },
+    {
+     "line": 14154,
+     "nums": [
+      ".08"
+     ],
+     "text": "if(STOPQ && mag <= .08 && W.grounded && !W.mount){ W.vx = 0; W.vz = 0; }"
+    },
+    {
+     "line": 14161,
+     "nums": [
+      "23",
+      "28"
+     ],
+     "text": "chased heading. Holding W straight through GR's collider cluster swung the camera 23-28"
+    },
+    {
+     "line": 14163,
+     "nums": [
+      "2026",
+      "09"
+     ],
+     "text": "plain A/D, on segments that read flat 0 in every report before 2026-09-14a."
+    },
+    {
+     "line": 14169,
+     "nums": [
+      ".08"
+     ],
+     "text": "const driven = mag > .08;"
+    },
+    {
+     "line": 14170,
+     "nums": [
+      ".25"
+     ],
+     "text": "if(driven || sp > .25){"
+    },
+    {
+     "line": 14178,
+     "nums": [
+      ".02"
+     ],
+     "text": "if(curSpeed > .02){"
+    },
+    {
+     "line": 14193,
+     "nums": [
+      ".5"
+     ],
+     "text": "const rr = c.r + .5, dx = W.x-c.x, dz = W.z-c.z, d = Math.hypot(dx,dz);      /* her own body radius on top of "
+    },
+    {
+     "line": 14197,
+     "nums": [
+      "1.1",
+      "2.5"
+     ],
+     "text": "if(d < 1.1 && d > 1e-4 && Math.abs(W.y - g.position.y) < 2.5){ const px = g.position.x + dx/d*1.1, pz = g.posi"
+    },
+    {
+     "line": 14212,
+     "nums": [
+      ".5"
+     ],
+     "text": "W.y += (!JUMP_OLD && Number.isFinite(vy0) ? .5*(vy0+W.vy) : W.vy)*dt;"
+    },
+    {
+     "line": 14221,
+     "nums": [
+      "2.2"
+     ],
+     "text": "There was a 2.2-unit step-UP tolerance and nothing for stepping DOWN. This is that: while she"
+    },
+    {
+     "line": 14226,
+     "nums": [
+      "0.75",
+      "3.2"
+     ],
+     "text": "const stepDown = Math.max(0.75, (curSpeed || 0) * dt * 3.2);"
+    },
+    {
+     "line": 14236,
+     "nums": [
+      ".55"
+     ],
+     "text": "const E = .55;"
+    },
+    {
+     "line": 14237,
+     "nums": [
+      "40"
+     ],
+     "text": "for(let k = 0; k < 40; k++){"
+    },
+    {
+     "line": 14241,
+     "nums": [
+      "1.4"
+     ],
+     "text": "const nx = W.x - gx/m*1.4, nz = W.z - gz/m*1.4;"
+    },
+    {
+     "line": 14249,
+     "nums": [
+      ".35",
+      "11",
+      ".66"
+     ],
+     "text": "if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(LANDQ && !W.mount && W.vy < -3) landHit(W, W.vy, Math."
+    },
+    {
+     "line": 14254,
+     "nums": [
+      "15"
+     ],
+     "text": "W.group.rotation.y += da*Math.min(1, dt*15);"
+    },
+    {
+     "line": 14257,
+     "nums": [
+      ".35"
+     ],
+     "text": "const moving = curSpeed > .35 && W.grounded;"
+    },
+    {
+     "line": 14258,
+     "nums": [
+      ".1"
+     ],
+     "text": "W.speedNow = curSpeed > .1 ? curSpeed : 0;                 /* what the shore birds judge her by */"
+    },
+    {
+     "line": 14262,
+     "nums": [
+      "99"
+     ],
+     "text": "{ const seaY = I.seaY ? I.seaY(W.x, W.z, t) : -99, depth = W.grounded ? Math.max(0, seaY - W.y) : 0;"
+    },
+    {
+     "line": 14263,
+     "nums": [
+      ".05"
+     ],
+     "text": "const wasWet = !!W.wet; W.depth = depth; W.wet = depth > .05;"
+    },
+    {
+     "line": 14268,
+     "nums": [
+      "36",
+      "1.5",
+      "2.2",
+      "1.2",
+      ".2"
+     ],
+     "text": "if(big || (W.wet && !wasWet && !W.grounded)){ I.water.splash(px, seaY, pz, 36, 1.5); I.water.ripple(px, pz, 2."
+    },
+    {
+     "line": 14270,
+     "nums": [
+      "1.3"
+     ],
+     "text": "const k = Math.min(1.3, curSpeed/SPEED), horse = !!W.mount;"
+    },
+    {
+     "line": 14271,
+     "nums": [
+      ".5",
+      ".8",
+      ".7",
+      ".9"
+     ],
+     "text": "I.water.ripple(px + (Math.random()-.5)*.5, pz + (Math.random()-.5)*.5, .8 + Math.min(1, depth)*.7 + (horse ? ."
+    },
+    {
+     "line": 14272,
+     "nums": [
+      "12",
+      ".55",
+      ".35"
+     ],
+     "text": "I.water.splash(px, seaY, pz, horse ? 12 : 4 + Math.round(depth*6), .55 + k*.55 + (horse ? .35 : 0));"
+    },
+    {
+     "line": 14273,
+     "nums": [
+      ".10",
+      ".15"
+     ],
+     "text": "W.rippleT = horse ? .10 : .15; }"
+    },
+    {
+     "line": 14274,
+     "nums": [
+      ".6",
+      ".4",
+      "1.2"
+     ],
+     "text": "else if(!moving && W.rippleT <= 0){ I.water.ripple(px, pz, .6 + depth*.4); W.rippleT = 1.2 + Math.random()*.6;"
+    },
+    {
+     "line": 14277,
+     "nums": [
+      "10",
+      ".3"
+     ],
+     "text": "W.legs.forEach((l,i) => l.position.z = moving ? Math.sin(t*10+i*Math.PI)*.3 : 0);"
+    },
+    {
+     "line": 14280,
+     "nums": [
+      ".62"
+     ],
+     "text": "const jog = curSpeed > SPEED*.62;"
+    },
+    {
+     "line": 14282,
+     "nums": [
+      "28"
+     ],
+     "text": "at riding speed (Oct 28) */"
+    },
+    {
+     "line": 14292,
+     "nums": [
+      ".40",
+      ".34"
+     ],
+     "text": "if(moving && !(RIDEQ && W.mount)){ AU.stepT -= dt; if(AU.stepT <= 0){ if(W.wet) auWade(); else auStep(I.cfg.ke"
+    },
+    {
+     "line": 14296,
+     "nums": [
+      ".035"
+     ],
+     "text": "W.shadow.position.y = .035 - (W.group.position.y - gy);"
+    },
+    {
+     "line": 14297,
+     "nums": [
+      ".22"
+     ],
+     "text": "const k = 1 / (1 + lift*.22);"
+    },
+    {
+     "line": 14298,
+     "nums": [
+      "1.1",
+      "0.55"
+     ],
+     "text": "W.shadow.scale.set(1.1*(0.55*2)*k, 1.1*(0.55*2)*k, 1);"
+    },
+    {
+     "line": 14299,
+     "nums": [
+      ".85",
+      ".15"
+     ],
+     "text": "W.shadow.material.opacity = .85 * Math.max(.15, k);"
+    },
+    {
+     "line": 14307,
+     "nums": [
+      ".09"
+     ],
+     "text": "/* The animal bobs with its stride and so does she - it used to bob alone (up to .09 u) and she stayed at a fi"
+    },
+    {
+     "line": 14309,
+     "nums": [
+      ".09"
+     ],
+     "text": "const bob = Math.abs(Math.sin(t*7))*.09*rk;"
+    },
+    {
+     "line": 14314,
+     "nums": [
+      "1.3"
+     ],
+     "text": "const fx = Math.sin(W.group.rotation.y)*1.3, fz = Math.cos(W.group.rotation.y)*1.3;"
+    },
+    {
+     "line": 14315,
+     "nums": [
+      ".28",
+      "2.6"
+     ],
+     "text": "const pt = Math.max(-.28, Math.min(.28, Math.atan2(I.height(W.x+fx, W.z+fz) - I.height(W.x-fx, W.z-fz), 2.6)))"
+    },
+    {
+     "line": 14319,
+     "nums": [
+      ".55"
+     ],
+     "text": "(W.mount.userData.legs||[]).forEach((l,i) => { if(l.userData.trot != null) l.rotation.z = (l.userData.rz0||0) "
+    },
+    {
+     "line": 14324,
+     "nums": [
+      "2.4"
+     ],
+     "text": "const gal = MR.actions.run && MR.actions.run !== MR.actions.walk && MR.speeds.walk && v > MR.speeds.walk * 2.4"
+    },
+    {
+     "line": 14325,
+     "nums": [
+      ".15",
+      ".25"
+     ],
+     "text": "playClip(MR, rk < .15 ? \"idle\" : gal ? \"run\" : \"walk\", .25);"
+    },
+    {
+     "line": 14327,
+     "nums": [
+      ".15",
+      ".05",
+      "2.2",
+      ".5"
+     ],
+     "text": "MR.mixer.update(dt * (rk < .15 || !(cv > .05) ? 1 : Math.min(2.2, Math.max(.5, v / cv)))); }"
+    },
+    {
+     "line": 14328,
+     "nums": [
+      ".35",
+      "1.15"
+     ],
+     "text": "else MR.mixer.update(dt * (.35 + 1.15*rk)); }"
+    },
+    {
+     "line": 14331,
+     "nums": [
+      ".2",
+      ".62"
+     ],
+     "text": "const SY = fitOK ? Math.max(.2, fit.top + SEAT_PAD - (W.seatHipDY != null ? W.seatHipDY : M(.62))) : SADDLE_Y;"
+    },
+    {
+     "line": 14336,
+     "nums": [
+      ".3",
+      ".7",
+      ".6"
+     ],
+     "text": "W.seatW = hop ? (hop.kind === \"on\" ? wdEase((hop.k - .3)/.7) : 1 - wdEase(hop.k/.6)) : 1;"
+    },
+    {
+     "line": 14341,
+     "nums": [
+      "10",
+      ".07"
+     ],
+     "text": "W.group.position.set(W.x, W.y + Math.abs(Math.sin(t*10))*.07*W.stepK, W.z);"
+    },
+    {
+     "line": 14343,
+     "nums": [
+      "15",
+      ".004",
+      "17",
+      ".5"
+     ],
+     "text": "if(MOVESQ){ const yr = da*Math.min(1, dt*15)/Math.max(dt, .004), want = moving && !W.gliding && !W.wet ? -Math"
+    },
+    {
+     "line": 14345,
+     "nums": [
+      ".06"
+     ],
+     "text": "W.group.rotation.z = (W.gliding ? Math.sin(t*2)*.06 : 0) + (W.roll || 0);"
+    },
+    {
+     "line": 14349,
+     "nums": [
+      ".62",
+      "1.6",
+      ".7"
+     ],
+     "text": "if(ab.glide) W.fanMeshes.forEach((f,i) => { const s = (W.model ? .62 : 1) * (W.gliding ? 1.6 : .7);"
+    },
+    {
+     "line": 14352,
+     "nums": [
+      "1.6",
+      ".9",
+      ".05"
+     ],
+     "text": "if(W.model) f.rotation.z = (i?1:-1)*(W.gliding ? 1.6 : .9) + Math.sin(t*3+i)*.05;"
+    },
+    {
+     "line": 14353,
+     "nums": [
+      "1.25",
+      ".5",
+      ".05"
+     ],
+     "text": "else f.rotation.z = (i?1:-1)*(W.gliding ? 1.25 : .5) + Math.sin(t*3+i)*.05; });"
+    },
+    {
+     "line": 14356,
+     "nums": [
+      ".08"
+     ],
+     "text": "updateCamera(I, dt, mag > .08 ? curSpeed : 0);"
+    }
+   ]
+  },
+  "lookHandlers": {
+   "lines": [
+    6131,
+    6143
+   ],
+   "numbers": [
+    {
+     "line": 6135,
+     "nums": [
+      ".5",
+      ".35"
+     ],
+     "text": "if(e.clientX < innerWidth*.5 && (isTouch || e.clientY > innerHeight*.35)) return;"
+    },
+    {
+     "line": 6137,
+     "nums": [
+      "78"
+     ],
+     "text": "if(isTouch && cstick){ cstick.style.left = (e.clientX-78)+\"px\"; cstick.style.top = (e.clientY-78)+\"px\"; cstick"
+    },
+    {
+     "line": 6142,
+     "nums": [
+      ".0062",
+      ".0045",
+      ".7"
+     ],
+     "text": "CUR.W.camYaw -= dx*.0062; CUR.W.camPitch += dy*.0045; CUR.W.lookHold = .7; CUR.W.recenter = false; }"
+    }
+   ]
+  },
+  "joyHandlers": {
+   "lines": [
+    6105,
+    6125
+   ],
+   "numbers": [
+    {
+     "line": 6105,
+     "nums": [
+      "62"
+     ],
+     "text": "let joy = {x:0,y:0,id:null,cx:0,cy:0}; const MAXR = 62;"
+    },
+    {
+     "line": 6110,
+     "nums": [
+      ".5",
+      ".35"
+     ],
+     "text": "const inLeft = e.clientX < innerWidth*.5 && e.clientY > innerHeight*.35;"
+    },
+    {
+     "line": 6114,
+     "nums": [
+      "78"
+     ],
+     "text": "if(!onStick){ stick.style.left = (joy.cx-78)+\"px\"; stick.style.top = (joy.cy-78)+\"px\"; stick.style.bottom = \"a"
+    }
+   ]
+  },
+  "goIslandCam": {
+   "lines": [
+    15724,
+    15731
+   ],
+   "numbers": []
+  }
+ },
+ "duplicatedLiterals": [
+  {
+   "literal": ".5",
+   "uses": 584,
+   "lines": [
+    635,
+    663,
+    688,
+    690,
+    791,
+    826,
+    827,
+    922,
+    948,
+    968,
+    1065,
+    1065
+   ]
+  },
+  {
+   "literal": "1.0",
+   "uses": 452,
+   "lines": [
+    546,
+    568,
+    570,
+    712,
+    771,
+    783,
+    791,
+    792,
+    802,
+    802,
+    889,
+    893
+   ]
+  },
+  {
+   "literal": ".55",
+   "uses": 194,
+   "lines": [
+    761,
+    1023,
+    1379,
+    1448,
+    1580,
+    1580,
+    1580,
+    1580,
+    1586,
+    1725,
+    1735,
+    1827
+   ]
+  },
+  {
+   "literal": "0.0",
+   "uses": 184,
+   "lines": [
+    569,
+    783,
+    792,
+    949,
+    949,
+    972,
+    973,
+    1141,
+    1141,
+    1228,
+    1235,
+    1762
+   ]
+  },
+  {
+   "literal": ".6",
+   "uses": 158,
+   "lines": [
+    545,
+    1316,
+    1378,
+    1441,
+    1532,
+    1580,
+    1610,
+    1735,
+    1819,
+    1865,
+    1869,
+    1871
+   ]
+  },
+  {
+   "literal": ".05",
+   "uses": 148,
+   "lines": [
+    952,
+    1521,
+    1587,
+    1588,
+    1610,
+    1689,
+    1738,
+    1761,
+    1771,
+    1857,
+    1859,
+    1868
+   ]
+  },
+  {
+   "literal": ".35",
+   "uses": 148,
+   "lines": [
+    1456,
+    1558,
+    1580,
+    1635,
+    1648,
+    1648,
+    1846,
+    1868,
+    1877,
+    1926,
+    1961,
+    1999
+   ]
+  },
+  {
+   "literal": ".9",
+   "uses": 146,
+   "lines": [
+    940,
+    1023,
+    1064,
+    1067,
+    1317,
+    1557,
+    1572,
+    1573,
+    1578,
+    1578,
+    1580,
+    1636
+   ]
+  },
+  {
+   "literal": ".45",
+   "uses": 137,
+   "lines": [
+    791,
+    1060,
+    1078,
+    1341,
+    1555,
+    1561,
+    1580,
+    1665,
+    1746,
+    1771,
+    1779,
+    1851
+   ]
+  },
+  {
+   "literal": ".8",
+   "uses": 134,
+   "lines": [
+    663,
+    1024,
+    1062,
+    1078,
+    1579,
+    1580,
+    1822,
+    1854,
+    1873,
+    1880,
+    1910,
+    1926
+   ]
+  },
+  {
+   "literal": ".3",
+   "uses": 130,
+   "lines": [
+    1331,
+    1362,
+    1440,
+    1444,
+    1453,
+    1578,
+    1771,
+    1860,
+    1864,
+    1869,
+    1871,
+    1874
+   ]
+  },
+  {
+   "literal": ".25",
+   "uses": 127,
+   "lines": [
+    1340,
+    1610,
+    1639,
+    1645,
+    1689,
+    1737,
+    1761,
+    1851,
+    1856,
+    1868,
+    1873,
+    1873
+   ]
+  },
+  {
+   "literal": ".7",
+   "uses": 125,
+   "lines": [
+    1331,
+    1342,
+    1362,
+    1364,
+    1380,
+    1444,
+    1453,
+    1535,
+    1579,
+    1580,
+    1610,
+    1610
+   ]
+  },
+  {
+   "literal": ".4",
+   "uses": 112,
+   "lines": [
+    635,
+    663,
+    724,
+    926,
+    1580,
+    1580,
+    1586,
+    1610,
+    1636,
+    1672,
+    1734,
+    1827
+   ]
+  },
+  {
+   "literal": "1.5",
+   "uses": 111,
+   "lines": [
+    606,
+    611,
+    890,
+    1339,
+    1441,
+    1629,
+    1820,
+    1820,
+    1864,
+    1891,
+    1926,
+    1967
+   ]
+  },
+  {
+   "literal": ".30",
+   "uses": 107,
+   "lines": [
+    728,
+    801,
+    966,
+    1186,
+    1341,
+    1555,
+    1639,
+    1664,
+    1720,
+    1736,
+    1770,
+    1867
+   ]
+  },
+  {
+   "literal": "1.6",
+   "uses": 104,
+   "lines": [
+    572,
+    663,
+    941,
+    1378,
+    1449,
+    1464,
+    1525,
+    1576,
+    1720,
+    1812,
+    1857,
+    1857
+   ]
+  },
+  {
+   "literal": ".62",
+   "uses": 101,
+   "lines": [
+    802,
+    940,
+    1580,
+    1639,
+    1871,
+    1877,
+    1983,
+    2039,
+    2098,
+    2186,
+    2384,
+    3080
+   ]
+  },
+  {
+   "literal": ".22",
+   "uses": 98,
+   "lines": [
+    635,
+    663,
+    767,
+    801,
+    1369,
+    1865,
+    1874,
+    1926,
+    1984,
+    1985,
+    2277,
+    2283
+   ]
+  },
+  {
+   "literal": "2.0",
+   "uses": 92,
+   "lines": [
+    788,
+    963,
+    1228,
+    1590,
+    1737,
+    1827,
+    2344,
+    2354,
+    2354,
+    2354,
+    2354,
+    2691
+   ]
+  },
+  {
+   "literal": "1.3",
+   "uses": 91,
+   "lines": [
+    514,
+    1589,
+    1629,
+    1654,
+    1673,
+    1674,
+    1737,
+    1740,
+    1819,
+    1819,
+    1819,
+    1820
+   ]
+  },
+  {
+   "literal": ".12",
+   "uses": 90,
+   "lines": [
+    631,
+    701,
+    701,
+    941,
+    1059,
+    1873,
+    1876,
+    1967,
+    1967,
+    1980,
+    1980,
+    2063
+   ]
+  },
+  {
+   "literal": ".2",
+   "uses": 88,
+   "lines": [
+    905,
+    1419,
+    1579,
+    1579,
+    1580,
+    1580,
+    1822,
+    1869,
+    1910,
+    1926,
+    1926,
+    1936
+   ]
+  },
+  {
+   "literal": "14",
+   "uses": 87,
+   "lines": [
+    607,
+    627,
+    922,
+    1720,
+    2100,
+    2888,
+    2888,
+    2988,
+    2988,
+    2988,
+    2992,
+    2992
+   ]
+  },
+  {
+   "literal": ".10",
+   "uses": 86,
+   "lines": [
+    768,
+    801,
+    1058,
+    1456,
+    1623,
+    1638,
+    1673,
+    1689,
+    1723,
+    1761,
+    1847,
+    1898
+   ]
+  }
+ ],
+ "possiblyUnused": [
+  "shoreMaskTexture",
+  "applyLook",
+  "realDinghy",
+  "dMergeParts",
+  "_sceneOf",
+  "shoreRocks",
+  "shoreDuneGrass",
+  "grassField",
+  "reliefBuild",
+  "_tkL"
+ ],
+ "duplicatedLines": [
+  {
+   "lines": [
+    531,
+    3930,
+    4193,
+    5912,
+    6084,
+    6181,
+    8097,
+    8352,
+    8543,
+    8980,
+    13114,
+    14478,
+    15302,
+    15530,
+    15891
+   ],
+   "text": "============================================================ */"
+  },
+  {
+   "lines": [
+    806,
+    819
+   ],
+   "text": "if(LOOK_EXP0 === null) LOOK_EXP0 = renderer.toneMappingExposure;"
+  },
+  {
+   "lines": [
+    937,
+    965
+   ],
+   "text": "vec2 dv = (vUv - sunUV) * vec2(aspect, 1.0); float r2 = dot(dv, dv);"
+  },
+  {
+   "lines": [
+    1252,
+    2532,
+    2538,
+    6807,
+    9486,
+    10028
+   ],
+   "text": "m.onBeforeCompile = sh => m.userData.patches.forEach(([,fn]) => fn(sh));"
+  },
+  {
+   "lines": [
+    1253,
+    2533,
+    2539,
+    6808,
+    9487,
+    10029
+   ],
+   "text": "m.customProgramCacheKey = () => m.userData.patches.map(([n]) => n).join(\"_\");"
+  },
+  {
+   "lines": [
+    1303,
+    2562,
+    7055
+   ],
+   "text": "mat.onBeforeCompile = sh => mat.userData.patches.forEach(([,fn]) => fn(sh));"
+  },
+  {
+   "lines": [
+    1304,
+    2563
+   ],
+   "text": "mat.customProgramCacheKey = () => mat.userData.patches.map(([n]) => n).join(\"_\");"
+  },
+  {
+   "lines": [
+    1311,
+    1402
+   ],
+   "text": "const S = 256, cv = document.createElement(\"canvas\"); cv.width = cv.height = S;"
+  },
+  {
+   "lines": [
+    1325,
+    1357
+   ],
+   "text": "const S = 512, cv = document.createElement(\"canvas\"); cv.width = cv.height = S;"
+  },
+  {
+   "lines": [
+    1499,
+    1786
+   ],
+   "text": "t.anisotropy = 4; if(srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };"
+  },
+  {
+   "lines": [
+    1566,
+    1622
+   ],
+   "text": "const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vec"
+  },
+  {
+   "lines": [
+    1773,
+    1781
+   ],
+   "text": "sh.vertexShader = sh.vertexShader.replace(\"#include <common>\", \"#include <common>\\n\" + TREE_SWAY_DECL).replace(\"#include"
+  },
+  {
+   "lines": [
+    2144,
+    6816
+   ],
+   "text": "const hsh = (x, y, z) => { const s = Math.sin(x*127.1 + y*311.7 + z*74.7)*43758.5453; return s - Math.floor(s); };"
+  },
+  {
+   "lines": [
+    2145,
+    6817
+   ],
+   "text": "const vn3 = (x, y, z) => { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = x-ix, fy = y-iy, fz = "
+  },
+  {
+   "lines": [
+    2146,
+    6818
+   ],
+   "text": "const sx = fx*fx*(3-2*fx), sy = fy*fy*(3-2*fy), sz = fz*fz*(3-2*fz); let r = 0;"
+  },
+  {
+   "lines": [
+    2147,
+    6819
+   ],
+   "text": "for(let a=0;a<2;a++) for(let b=0;b<2;b++) for(let c=0;c<2;c++) r += hsh(ix+a, iy+b, iz+c) * (a?sx:1-sx) * (b?sy:1-sy) * "
+  },
+  {
+   "lines": [
+    2165,
+    6850
+   ],
+   "text": "v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);"
+  },
+  {
+   "lines": [
+    2173,
+    6860,
+    6897
+   ],
+   "text": "g.setAttribute(\"position\", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute(\"normal\", new THREE.Float32BufferAt"
+  },
+  {
+   "lines": [
+    2174,
+    6861
+   ],
+   "text": "g.setAttribute(\"aObj\", new THREE.Float32BufferAttribute(ob, 3)); g.setIndex(idx); g.computeBoundingSphere();"
+  },
+  {
+   "lines": [
+    2181,
+    6869
+   ],
+   "text": ".replace(\"#include <map_fragment>\", `{ vec3 bw = pow(abs(normalize(vObjN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);"
+  }
+ ],
+ "debugLogging": {
+  "count": 65,
+  "sample": [
+   {
+    "line": 527,
+    "text": "function(){ try { if(onError) return onError.apply(this, arguments); else console.warn(\"asset failed\", url); } finally { fin(); } }); }; });"
+   },
+   {
+    "line": 583,
+    "text": "if(n !== 6) console.warn(\"legacy lights: only \" + n + \"/6 patches applied\");"
+   },
+   {
+    "line": 909,
+    "text": "} else console.warn(\"shadow filter: r187 PCF block not found, keeping its 5 taps\");"
+   },
+   {
+    "line": 993,
+    "text": "}catch(e){ console.warn(\"light pass failed, shafts off\", e && e.message, e && e.stack && e.stack.split(\"\\n\")[1]); L.ok = false; }   /* DBG i"
+   },
+   {
+    "line": 1100,
+    "text": "DBG(\"webgl context lost\");"
+   },
+   {
+    "line": 1104,
+    "text": "DBG(\"webgl context restored\");"
+   },
+   {
+    "line": 1706,
+    "text": "DBG(\"real trees\", TR.pos.length/3, \"trunk verts\", LF.pos.length/12, \"leaf cards\", FR.idx.length/6, \"frond quads\");"
+   },
+   {
+    "line": 2118,
+    "text": "DBG(\"tree field\", tag, items.length, \"instances\", groups.length, \"variants\");"
+   }
+  ]
+ },
+ "emptyCatch": [
+  {
+   "line": 1101,
+   "text": "try{ const el = $(\"ctxLost\"); if(el) el.classList.remove(\"hide\"); }catch(e2){}"
+  },
+  {
+   "line": 1108,
+   "text": "}catch(e2){}"
+  },
+  {
+   "line": 1115,
+   "text": "try{ if(AU.ctx && AU.ctx.state === \"suspended\") AU.ctx.resume(); }catch(e2){}"
+  },
+  {
+   "line": 4594,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 5455,
+   "text": "try{ window.HAT_SEAT = HAT_SEAT; window.HAT_TILT_MAX = HAT_TILT_MAX; window.HAT_CLEAR = HAT_CLEAR; window.HAT_FIT = HAT_FIT; }catch(e){}"
+  },
+  {
+   "line": 5839,
+   "text": "try{ window.narrowStance = narrowStance; }catch(e){}"
+  },
+  {
+   "line": 5880,
+   "text": "try{ window.levelClipHeads = levelClipHeads; }catch(e){}"
+  },
+  {
+   "line": 5908,
+   "text": "try{ window.applyOutfit = applyOutfit; window.applyHeadwear = applyHeadwear; }catch(e){}"
+  },
+  {
+   "line": 5923,
+   "text": "try{ const u = new URL(location.href); u.searchParams.delete(\"reset\"); history.replaceState(null, \"\", u); }catch(e){}"
+  },
+  {
+   "line": 5927,
+   "text": "try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){}"
+  },
+  {
+   "line": 5935,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 5939,
+   "text": "try{ localStorage.removeItem(SAVE_KEY); }catch(e){}"
+  },
+  {
+   "line": 5941,
+   "text": "else if(window.storage && window.storage.set) await window.storage.set(SAVE_KEY, \"\"); }catch(e){}"
+  },
+  {
+   "line": 5945,
+   "text": "try{ localStorage.setItem(SAVE_KEY, s); }catch(e){}"
+  },
+  {
+   "line": 5946,
+   "text": "try{ if(window.storage && window.storage.set) await window.storage.set(SAVE_KEY, s); }catch(e){}"
+  },
+  {
+   "line": 5971,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 6020,
+   "text": "function glideStop(id){ const a = glideAnim[id]; if(a){ glideAnim[id] = null; try{ a.cancel(); }catch(e){} } }"
+  },
+  {
+   "line": 6047,
+   "text": "try{ a.cancel(); }catch(e){} card.style.transition = \"\"; };"
+  },
+  {
+   "line": 6067,
+   "text": "let ql = \"\"; try{ const o = CUR ? objectiveOf(CUR) : null; if(o) ql = o.label; }catch(e){}"
+  },
+  {
+   "line": 6078,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 7762,
+   "text": "if(PARTMERGE){ try{ mergePartsByMaterial(g, g); }catch(e){} }   /* the body and its two feelers are one opaque mesh (one material, one geome"
+  },
+  {
+   "line": 8855,
+   "text": "for(const k of Object.keys(I)){ if(k === \"scene\" || k === \"cfg\" || k === \"W\") continue; try{ scan(I[k], 0); }catch(e){} } }"
+  },
+  {
+   "line": 11257,
+   "text": "try{ gradePass.uniforms.airCol.value.copy(fogCol); }catch(e){}"
+  },
+  {
+   "line": 12988,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 14517,
+   "text": "if(CUR === I){ try{ gradePass.uniforms.airCol.value.copy(fog.color); }catch(e){} }"
+  },
+  {
+   "line": 15008,
+   "text": "if(CUR === I){ try{ gradePass.uniforms.airCol.value.copy(fog.color); }catch(e){} }"
+  },
+  {
+   "line": 15606,
+   "text": "let par = false; try { par = !!(renderer.extensions && renderer.extensions.has(\"KHR_parallel_shader_compile\")); } catch(e){}"
+  },
+  {
+   "line": 15793,
+   "text": "try{ if(CUR && CUR.W) CUR.W.active = false; }catch(e){}"
+  },
+  {
+   "line": 15842,
+   "text": "try{ if(CUR && CUR.W) CUR.W.active = false; }catch(e){}"
+  },
+  {
+   "line": 16022,
+   "text": "try{ ctxBack = sessionStorage.getItem(\"lala:ctxIsland\"); sessionStorage.removeItem(\"lala:ctxIsland\"); }catch(e){}"
+  }
+ ]
+}
+rc=0
+==OLD codehealth
+{
+ "stats": {
+  "totalLines": 15612,
+  "scriptLines": 15107,
+  "longestLine": 73922,
+  "linesOver200": 241,
+  "functions": 416,
+  "listeners": 46
+ },
+ "todo": [],
+ "magicNumbers": {
+  "cameraCollide": {
+   "lines": [
+    3454,
+    3487
+   ],
+   "numbers": [
+    {
+     "line": 3459,
+     "nums": [
+      "1.5"
+     ],
+     "text": "const buffer = 1.5;"
+    },
+    {
+     "line": 3462,
+     "nums": [
+      ".9"
+     ],
+     "text": "const cr = c.camR != null ? c.camR : c.r; if(cr < .9) continue;      /* thin posts and pebbles never grab the "
+    },
+    {
+     "line": 3470,
+     "nums": [
+      "23",
+      "153"
+     ],
+     "text": "every floored frame on GR's A and D segments to this loop: 23 of 153 frames jammed at the"
+    },
+    {
+     "line": 3471,
+     "nums": [
+      "3.5"
+     ],
+     "text": "3.5 floor, flapping in and out as she strafes past decor."
+    },
+    {
+     "line": 3485,
+     "nums": [
+      "5.0"
+     ],
+     "text": "clamped = Math.max(clamped, minDist ?? 5.0);"
+    }
+   ]
+  },
+  "walkerUpdate": {
+   "lines": [
+    13654,
+    13912
+   ],
+   "numbers": [
+    {
+     "line": 13680,
+     "nums": [
+      "34",
+      "46",
+      "0.22",
+      "7.4"
+     ],
+     "text": "const ACCEL = 34, DECEL = 46, AIR = 0.22, TURN = 7.4, STOPQ = QS.get(\"stop\") !== \"glide\";"
+    },
+    {
+     "line": 13684,
+     "nums": [
+      "1.35"
+     ],
+     "text": "const boost = W.gliding ? 1.35 : (W.mount ? RIDE_MUL : 1);"
+    },
+    {
+     "line": 13685,
+     "nums": [
+      ".55",
+      "1.0"
+     ],
+     "text": "const wade  = 1 - .55*Math.min(1, (W.depth||0)/1.0);     /* water drags at her legs: waist-deep is about half "
+    },
+    {
+     "line": 13688,
+     "nums": [
+      ".08"
+     ],
+     "text": "if(mag > .08){ ang = Math.atan2(-ix,-iz) + W.camYaw; tvx = Math.sin(ang)*top*mag; tvz = Math.cos(ang)*top*mag;"
+    },
+    {
+     "line": 13693,
+     "nums": [
+      "104"
+     ],
+     "text": "basis, which moved the target: qa/camera.mjs caught it as -104 deg of yaw drift on a strafe and her"
+    },
+    {
+     "line": 13694,
+     "nums": [
+      "37.3",
+      "8.5"
+     ],
+     "text": "distance covered collapsing 37.3 -> 8.5 u. She was running in a circle. The stick does not lag. */"
+    },
+    {
+     "line": 13695,
+     "nums": [
+      ".08"
+     ],
+     "text": "{ const h = Math.hypot(ix, iz); W.stickAway = h > .08 ? Math.max(0, -iz / h) : 0; }"
+    },
+    {
+     "line": 13697,
+     "nums": [
+      ".08"
+     ],
+     "text": "W.vx = tvx; W.vz = tvz; if(mag > .08) W.heading = ang;"
+    },
+    {
+     "line": 13700,
+     "nums": [
+      ".08"
+     ],
+     "text": "const rate = (mag > .08 ? ACCEL : DECEL) * grip;"
+    },
+    {
+     "line": 13701,
+     "nums": [
+      "0.001"
+     ],
+     "text": "const k = Math.min(1, rate*dt / Math.max(0.001, top));  /* normalised so the feel holds at any top speed */"
+    },
+    {
+     "line": 13704,
+     "nums": [
+      ".02",
+      ".08"
+     ],
+     "text": "if(Math.abs(W.vx) < .02 && Math.abs(W.vz) < .02 && mag <= .08){ W.vx = 0; W.vz = 0; }"
+    },
+    {
+     "line": 13705,
+     "nums": [
+      "30"
+     ],
+     "text": "/* Melvin, Oct 30: \"once I'm done moving she should stop immediately ... there's a little bit of movement"
+    },
+    {
+     "line": 13709,
+     "nums": [
+      ".08"
+     ],
+     "text": "if(STOPQ && mag <= .08 && W.grounded && !W.mount){ W.vx = 0; W.vz = 0; }"
+    },
+    {
+     "line": 13716,
+     "nums": [
+      "23",
+      "28"
+     ],
+     "text": "chased heading. Holding W straight through GR's collider cluster swung the camera 23-28"
+    },
+    {
+     "line": 13718,
+     "nums": [
+      "2026",
+      "09"
+     ],
+     "text": "plain A/D, on segments that read flat 0 in every report before 2026-09-14a."
+    },
+    {
+     "line": 13724,
+     "nums": [
+      ".08"
+     ],
+     "text": "const driven = mag > .08;"
+    },
+    {
+     "line": 13725,
+     "nums": [
+      ".25"
+     ],
+     "text": "if(driven || sp > .25){"
+    },
+    {
+     "line": 13733,
+     "nums": [
+      ".02"
+     ],
+     "text": "if(curSpeed > .02){"
+    },
+    {
+     "line": 13748,
+     "nums": [
+      ".5"
+     ],
+     "text": "const rr = c.r + .5, dx = W.x-c.x, dz = W.z-c.z, d = Math.hypot(dx,dz);      /* her own body radius on top of "
+    },
+    {
+     "line": 13752,
+     "nums": [
+      "1.1",
+      "2.5"
+     ],
+     "text": "if(d < 1.1 && d > 1e-4 && Math.abs(W.y - g.position.y) < 2.5){ const px = g.position.x + dx/d*1.1, pz = g.posi"
+    },
+    {
+     "line": 13767,
+     "nums": [
+      ".5"
+     ],
+     "text": "W.y += (!JUMP_OLD && Number.isFinite(vy0) ? .5*(vy0+W.vy) : W.vy)*dt;"
+    },
+    {
+     "line": 13776,
+     "nums": [
+      "2.2"
+     ],
+     "text": "There was a 2.2-unit step-UP tolerance and nothing for stepping DOWN. This is that: while she"
+    },
+    {
+     "line": 13781,
+     "nums": [
+      "0.75",
+      "3.2"
+     ],
+     "text": "const stepDown = Math.max(0.75, (curSpeed || 0) * dt * 3.2);"
+    },
+    {
+     "line": 13791,
+     "nums": [
+      ".55"
+     ],
+     "text": "const E = .55;"
+    },
+    {
+     "line": 13792,
+     "nums": [
+      "40"
+     ],
+     "text": "for(let k = 0; k < 40; k++){"
+    },
+    {
+     "line": 13796,
+     "nums": [
+      "1.4"
+     ],
+     "text": "const nx = W.x - gx/m*1.4, nz = W.z - gz/m*1.4;"
+    },
+    {
+     "line": 13804,
+     "nums": [
+      ".35",
+      "11",
+      ".66"
+     ],
+     "text": "if(W.y <= ground){ if(!W.grounded){ W.landVy = W.vy; if(LANDQ && !W.mount && W.vy < -3) landHit(W, W.vy, Math."
+    },
+    {
+     "line": 13809,
+     "nums": [
+      "15"
+     ],
+     "text": "W.group.rotation.y += da*Math.min(1, dt*15);"
+    },
+    {
+     "line": 13812,
+     "nums": [
+      ".35"
+     ],
+     "text": "const moving = curSpeed > .35 && W.grounded;"
+    },
+    {
+     "line": 13813,
+     "nums": [
+      ".1"
+     ],
+     "text": "W.speedNow = curSpeed > .1 ? curSpeed : 0;                 /* what the shore birds judge her by */"
+    },
+    {
+     "line": 13817,
+     "nums": [
+      "99"
+     ],
+     "text": "{ const seaY = I.seaY ? I.seaY(W.x, W.z, t) : -99, depth = W.grounded ? Math.max(0, seaY - W.y) : 0;"
+    },
+    {
+     "line": 13818,
+     "nums": [
+      ".05"
+     ],
+     "text": "const wasWet = !!W.wet; W.depth = depth; W.wet = depth > .05;"
+    },
+    {
+     "line": 13823,
+     "nums": [
+      "36",
+      "1.5",
+      "2.2",
+      "1.2",
+      ".2"
+     ],
+     "text": "if(big || (W.wet && !wasWet && !W.grounded)){ I.water.splash(px, seaY, pz, 36, 1.5); I.water.ripple(px, pz, 2."
+    },
+    {
+     "line": 13825,
+     "nums": [
+      "1.3"
+     ],
+     "text": "const k = Math.min(1.3, curSpeed/SPEED), horse = !!W.mount;"
+    },
+    {
+     "line": 13826,
+     "nums": [
+      ".5",
+      ".8",
+      ".7",
+      ".9"
+     ],
+     "text": "I.water.ripple(px + (Math.random()-.5)*.5, pz + (Math.random()-.5)*.5, .8 + Math.min(1, depth)*.7 + (horse ? ."
+    },
+    {
+     "line": 13827,
+     "nums": [
+      "12",
+      ".55",
+      ".35"
+     ],
+     "text": "I.water.splash(px, seaY, pz, horse ? 12 : 4 + Math.round(depth*6), .55 + k*.55 + (horse ? .35 : 0));"
+    },
+    {
+     "line": 13828,
+     "nums": [
+      ".10",
+      ".15"
+     ],
+     "text": "W.rippleT = horse ? .10 : .15; }"
+    },
+    {
+     "line": 13829,
+     "nums": [
+      ".6",
+      ".4",
+      "1.2"
+     ],
+     "text": "else if(!moving && W.rippleT <= 0){ I.water.ripple(px, pz, .6 + depth*.4); W.rippleT = 1.2 + Math.random()*.6;"
+    },
+    {
+     "line": 13832,
+     "nums": [
+      "10",
+      ".3"
+     ],
+     "text": "W.legs.forEach((l,i) => l.position.z = moving ? Math.sin(t*10+i*Math.PI)*.3 : 0);"
+    },
+    {
+     "line": 13835,
+     "nums": [
+      ".62"
+     ],
+     "text": "const jog = curSpeed > SPEED*.62;"
+    },
+    {
+     "line": 13837,
+     "nums": [
+      "28"
+     ],
+     "text": "at riding speed (Oct 28) */"
+    },
+    {
+     "line": 13847,
+     "nums": [
+      ".40",
+      ".34"
+     ],
+     "text": "if(moving && !(RIDEQ && W.mount)){ AU.stepT -= dt; if(AU.stepT <= 0){ if(W.wet) auWade(); else auStep(I.cfg.ke"
+    },
+    {
+     "line": 13851,
+     "nums": [
+      ".035"
+     ],
+     "text": "W.shadow.position.y = .035 - (W.group.position.y - gy);"
+    },
+    {
+     "line": 13852,
+     "nums": [
+      ".22"
+     ],
+     "text": "const k = 1 / (1 + lift*.22);"
+    },
+    {
+     "line": 13853,
+     "nums": [
+      "1.1",
+      "0.55"
+     ],
+     "text": "W.shadow.scale.set(1.1*(0.55*2)*k, 1.1*(0.55*2)*k, 1);"
+    },
+    {
+     "line": 13854,
+     "nums": [
+      ".85",
+      ".15"
+     ],
+     "text": "W.shadow.material.opacity = .85 * Math.max(.15, k);"
+    },
+    {
+     "line": 13862,
+     "nums": [
+      ".09"
+     ],
+     "text": "/* The animal bobs with its stride and so does she - it used to bob alone (up to .09 u) and she stayed at a fi"
+    },
+    {
+     "line": 13864,
+     "nums": [
+      ".09"
+     ],
+     "text": "const bob = Math.abs(Math.sin(t*7))*.09*rk;"
+    },
+    {
+     "line": 13869,
+     "nums": [
+      "1.3"
+     ],
+     "text": "const fx = Math.sin(W.group.rotation.y)*1.3, fz = Math.cos(W.group.rotation.y)*1.3;"
+    },
+    {
+     "line": 13870,
+     "nums": [
+      ".28",
+      "2.6"
+     ],
+     "text": "const pt = Math.max(-.28, Math.min(.28, Math.atan2(I.height(W.x+fx, W.z+fz) - I.height(W.x-fx, W.z-fz), 2.6)))"
+    },
+    {
+     "line": 13874,
+     "nums": [
+      ".55"
+     ],
+     "text": "(W.mount.userData.legs||[]).forEach((l,i) => { if(l.userData.trot != null) l.rotation.z = (l.userData.rz0||0) "
+    },
+    {
+     "line": 13879,
+     "nums": [
+      "2.4"
+     ],
+     "text": "const gal = MR.actions.run && MR.actions.run !== MR.actions.walk && MR.speeds.walk && v > MR.speeds.walk * 2.4"
+    },
+    {
+     "line": 13880,
+     "nums": [
+      ".15",
+      ".25"
+     ],
+     "text": "playClip(MR, rk < .15 ? \"idle\" : gal ? \"run\" : \"walk\", .25);"
+    },
+    {
+     "line": 13882,
+     "nums": [
+      ".15",
+      ".05",
+      "2.2",
+      ".5"
+     ],
+     "text": "MR.mixer.update(dt * (rk < .15 || !(cv > .05) ? 1 : Math.min(2.2, Math.max(.5, v / cv)))); }"
+    },
+    {
+     "line": 13883,
+     "nums": [
+      ".35",
+      "1.15"
+     ],
+     "text": "else MR.mixer.update(dt * (.35 + 1.15*rk)); }"
+    },
+    {
+     "line": 13886,
+     "nums": [
+      ".2",
+      ".62"
+     ],
+     "text": "const SY = fitOK ? Math.max(.2, fit.top + SEAT_PAD - (W.seatHipDY != null ? W.seatHipDY : M(.62))) : SADDLE_Y;"
+    },
+    {
+     "line": 13891,
+     "nums": [
+      ".3",
+      ".7",
+      ".6"
+     ],
+     "text": "W.seatW = hop ? (hop.kind === \"on\" ? wdEase((hop.k - .3)/.7) : 1 - wdEase(hop.k/.6)) : 1;"
+    },
+    {
+     "line": 13896,
+     "nums": [
+      "10",
+      ".07"
+     ],
+     "text": "W.group.position.set(W.x, W.y + Math.abs(Math.sin(t*10))*.07*W.stepK, W.z);"
+    },
+    {
+     "line": 13898,
+     "nums": [
+      "15",
+      ".004",
+      "17",
+      ".5"
+     ],
+     "text": "if(MOVESQ){ const yr = da*Math.min(1, dt*15)/Math.max(dt, .004), want = moving && !W.gliding && !W.wet ? -Math"
+    },
+    {
+     "line": 13900,
+     "nums": [
+      ".06"
+     ],
+     "text": "W.group.rotation.z = (W.gliding ? Math.sin(t*2)*.06 : 0) + (W.roll || 0);"
+    },
+    {
+     "line": 13904,
+     "nums": [
+      ".62",
+      "1.6",
+      ".7"
+     ],
+     "text": "if(ab.glide) W.fanMeshes.forEach((f,i) => { const s = (W.model ? .62 : 1) * (W.gliding ? 1.6 : .7);"
+    },
+    {
+     "line": 13907,
+     "nums": [
+      "1.6",
+      ".9",
+      ".05"
+     ],
+     "text": "if(W.model) f.rotation.z = (i?1:-1)*(W.gliding ? 1.6 : .9) + Math.sin(t*3+i)*.05;"
+    },
+    {
+     "line": 13908,
+     "nums": [
+      "1.25",
+      ".5",
+      ".05"
+     ],
+     "text": "else f.rotation.z = (i?1:-1)*(W.gliding ? 1.25 : .5) + Math.sin(t*3+i)*.05; });"
+    },
+    {
+     "line": 13911,
+     "nums": [
+      ".08"
+     ],
+     "text": "updateCamera(I, dt, mag > .08 ? curSpeed : 0);"
+    }
+   ]
+  },
+  "lookHandlers": {
+   "lines": [
+    5692,
+    5704
+   ],
+   "numbers": [
+    {
+     "line": 5696,
+     "nums": [
+      ".5",
+      ".35"
+     ],
+     "text": "if(e.clientX < innerWidth*.5 && (isTouch || e.clientY > innerHeight*.35)) return;"
+    },
+    {
+     "line": 5698,
+     "nums": [
+      "78"
+     ],
+     "text": "if(isTouch && cstick){ cstick.style.left = (e.clientX-78)+\"px\"; cstick.style.top = (e.clientY-78)+\"px\"; cstick"
+    },
+    {
+     "line": 5703,
+     "nums": [
+      ".0062",
+      ".0045",
+      ".7"
+     ],
+     "text": "CUR.W.camYaw -= dx*.0062; CUR.W.camPitch += dy*.0045; CUR.W.lookHold = .7; CUR.W.recenter = false; }"
+    }
+   ]
+  },
+  "joyHandlers": {
+   "lines": [
+    5666,
+    5686
+   ],
+   "numbers": [
+    {
+     "line": 5666,
+     "nums": [
+      "62"
+     ],
+     "text": "let joy = {x:0,y:0,id:null,cx:0,cy:0}; const MAXR = 62;"
+    },
+    {
+     "line": 5671,
+     "nums": [
+      ".5",
+      ".35"
+     ],
+     "text": "const inLeft = e.clientX < innerWidth*.5 && e.clientY > innerHeight*.35;"
+    },
+    {
+     "line": 5675,
+     "nums": [
+      "78"
+     ],
+     "text": "if(!onStick){ stick.style.left = (joy.cx-78)+\"px\"; stick.style.top = (joy.cy-78)+\"px\"; stick.style.bottom = \"a"
+    }
+   ]
+  },
+  "goIslandCam": {
+   "lines": [
+    15278,
+    15285
+   ],
+   "numbers": []
+  }
+ },
+ "duplicatedLiterals": [
+  {
+   "literal": ".5",
+   "uses": 519,
+   "lines": [
+    633,
+    661,
+    686,
+    688,
+    789,
+    824,
+    825,
+    920,
+    946,
+    966,
+    1063,
+    1063
+   ]
+  },
+  {
+   "literal": "1.0",
+   "uses": 441,
+   "lines": [
+    544,
+    566,
+    568,
+    710,
+    769,
+    781,
+    789,
+    790,
+    800,
+    800,
+    887,
+    891
+   ]
+  },
+  {
+   "literal": ".55",
+   "uses": 185,
+   "lines": [
+    759,
+    1021,
+    1377,
+    1446,
+    1576,
+    1576,
+    1576,
+    1576,
+    1582,
+    1712,
+    1838,
+    1838
+   ]
+  },
+  {
+   "literal": "0.0",
+   "uses": 182,
+   "lines": [
+    567,
+    781,
+    790,
+    947,
+    947,
+    970,
+    971,
+    1139,
+    1139,
+    1226,
+    1233,
+    2027
+   ]
+  },
+  {
+   "literal": ".6",
+   "uses": 147,
+   "lines": [
+    543,
+    1314,
+    1376,
+    1439,
+    1528,
+    1576,
+    1590,
+    1746,
+    1839,
+    1850,
+    1887,
+    1915
+   ]
+  },
+  {
+   "literal": ".35",
+   "uses": 137,
+   "lines": [
+    1454,
+    1554,
+    1576,
+    1613,
+    1626,
+    1626,
+    1835,
+    1835,
+    1842,
+    1842,
+    1994,
+    1995
+   ]
+  },
+  {
+   "literal": ".05",
+   "uses": 136,
+   "lines": [
+    950,
+    1517,
+    1583,
+    1584,
+    1590,
+    1666,
+    1715,
+    1835,
+    1838,
+    1838,
+    1848,
+    2045
+   ]
+  },
+  {
+   "literal": ".9",
+   "uses": 133,
+   "lines": [
+    938,
+    1021,
+    1062,
+    1065,
+    1315,
+    1553,
+    1568,
+    1569,
+    1574,
+    1574,
+    1576,
+    1614
+   ]
+  },
+  {
+   "literal": ".45",
+   "uses": 124,
+   "lines": [
+    789,
+    1058,
+    1076,
+    1339,
+    1551,
+    1557,
+    1576,
+    1642,
+    1844,
+    1860,
+    1886,
+    1899
+   ]
+  },
+  {
+   "literal": ".8",
+   "uses": 123,
+   "lines": [
+    661,
+    1022,
+    1060,
+    1076,
+    1575,
+    1576,
+    1712,
+    1712,
+    1872,
+    1888,
+    1917,
+    2044
+   ]
+  },
+  {
+   "literal": ".7",
+   "uses": 120,
+   "lines": [
+    1329,
+    1340,
+    1360,
+    1362,
+    1378,
+    1442,
+    1451,
+    1531,
+    1575,
+    1576,
+    1590,
+    1590
+   ]
+  },
+  {
+   "literal": ".3",
+   "uses": 119,
+   "lines": [
+    1329,
+    1360,
+    1438,
+    1442,
+    1451,
+    1574,
+    1835,
+    1835,
+    1838,
+    1838,
+    1860,
+    1885
+   ]
+  },
+  {
+   "literal": ".25",
+   "uses": 117,
+   "lines": [
+    1338,
+    1590,
+    1617,
+    1623,
+    1666,
+    1712,
+    1717,
+    1717,
+    1717,
+    1717,
+    1721,
+    1721
+   ]
+  },
+  {
+   "literal": "1.5",
+   "uses": 102,
+   "lines": [
+    604,
+    609,
+    888,
+    1337,
+    1439,
+    1607,
+    1838,
+    1838,
+    1921,
+    2189,
+    2553,
+    2667
+   ]
+  },
+  {
+   "literal": ".4",
+   "uses": 101,
+   "lines": [
+    633,
+    661,
+    722,
+    924,
+    1576,
+    1576,
+    1582,
+    1590,
+    1614,
+    1649,
+    1746,
+    2360
+   ]
+  },
+  {
+   "literal": "1.6",
+   "uses": 98,
+   "lines": [
+    570,
+    661,
+    939,
+    1376,
+    1447,
+    1462,
+    1521,
+    1572,
+    1864,
+    1887,
+    1905,
+    1915
+   ]
+  },
+  {
+   "literal": ".62",
+   "uses": 96,
+   "lines": [
+    800,
+    938,
+    1576,
+    1617,
+    1747,
+    1945,
+    2641,
+    2642,
+    2647,
+    2648,
+    2655,
+    2749
+   ]
+  },
+  {
+   "literal": ".30",
+   "uses": 94,
+   "lines": [
+    726,
+    799,
+    964,
+    1184,
+    1339,
+    1551,
+    1617,
+    1641,
+    1715,
+    1959,
+    1993,
+    2200
+   ]
+  },
+  {
+   "literal": ".22",
+   "uses": 93,
+   "lines": [
+    633,
+    661,
+    765,
+    799,
+    1367,
+    1838,
+    1844,
+    1901,
+    1901,
+    1916,
+    1923,
+    1945
+   ]
+  },
+  {
+   "literal": "2.0",
+   "uses": 90,
+   "lines": [
+    786,
+    961,
+    1226,
+    1586,
+    1905,
+    1915,
+    1915,
+    1915,
+    1915,
+    2252,
+    2319,
+    2339
+   ]
+  },
+  {
+   "literal": "14",
+   "uses": 85,
+   "lines": [
+    605,
+    625,
+    920,
+    2449,
+    2449,
+    2549,
+    2549,
+    2549,
+    2553,
+    2553,
+    2553,
+    2572
+   ]
+  },
+  {
+   "literal": "255",
+   "uses": 85,
+   "lines": [
+    689,
+    690,
+    838,
+    1127,
+    1195,
+    1196,
+    1197,
+    1198,
+    1198,
+    1314,
+    1325,
+    1360
+   ]
+  },
+  {
+   "literal": ".12",
+   "uses": 82,
+   "lines": [
+    629,
+    699,
+    699,
+    939,
+    1057,
+    1835,
+    1835,
+    1835,
+    1838,
+    1844,
+    1859,
+    1940
+   ]
+  },
+  {
+   "literal": "1.3",
+   "uses": 80,
+   "lines": [
+    512,
+    1585,
+    1607,
+    1632,
+    1650,
+    1651,
+    1715,
+    1715,
+    1715,
+    1769,
+    1860,
+    1887
+   ]
+  },
+  {
+   "literal": "1.4",
+   "uses": 79,
+   "lines": [
+    699,
+    1060,
+    1367,
+    1447,
+    1627,
+    1887,
+    1940,
+    2251,
+    2300,
+    2433,
+    2450,
+    2679
+   ]
+  }
+ ],
+ "possiblyUnused": [
+  "shoreMaskTexture",
+  "applyLook",
+  "realDinghy",
+  "dMergeParts",
+  "_sceneOf",
+  "shoreRocks",
+  "shoreDuneGrass",
+  "grassField",
+  "reliefBuild",
+  "_tkL"
+ ],
+ "duplicatedLines": [
+  {
+   "lines": [
+    529,
+    3491,
+    3754,
+    5473,
+    5645,
+    5742,
+    7658,
+    7913,
+    8104,
+    8541,
+    12669,
+    14033,
+    14856,
+    15084,
+    15445
+   ],
+   "text": "============================================================ */"
+  },
+  {
+   "lines": [
+    804,
+    817
+   ],
+   "text": "if(LOOK_EXP0 === null) LOOK_EXP0 = renderer.toneMappingExposure;"
+  },
+  {
+   "lines": [
+    935,
+    963
+   ],
+   "text": "vec2 dv = (vUv - sunUV) * vec2(aspect, 1.0); float r2 = dot(dv, dv);"
+  },
+  {
+   "lines": [
+    1250,
+    2093,
+    2099,
+    6368,
+    9047,
+    9589
+   ],
+   "text": "m.onBeforeCompile = sh => m.userData.patches.forEach(([,fn]) => fn(sh));"
+  },
+  {
+   "lines": [
+    1251,
+    2094,
+    2100,
+    6369,
+    9048,
+    9590
+   ],
+   "text": "m.customProgramCacheKey = () => m.userData.patches.map(([n]) => n).join(\"_\");"
+  },
+  {
+   "lines": [
+    1301,
+    2123,
+    6616
+   ],
+   "text": "mat.onBeforeCompile = sh => mat.userData.patches.forEach(([,fn]) => fn(sh));"
+  },
+  {
+   "lines": [
+    1302,
+    2124
+   ],
+   "text": "mat.customProgramCacheKey = () => mat.userData.patches.map(([n]) => n).join(\"_\");"
+  },
+  {
+   "lines": [
+    1309,
+    1400
+   ],
+   "text": "const S = 256, cv = document.createElement(\"canvas\"); cv.width = cv.height = S;"
+  },
+  {
+   "lines": [
+    1323,
+    1355
+   ],
+   "text": "const S = 512, cv = document.createElement(\"canvas\"); cv.width = cv.height = S;"
+  },
+  {
+   "lines": [
+    1562,
+    1600
+   ],
+   "text": "const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vec"
+  },
+  {
+   "lines": [
+    1705,
+    6377
+   ],
+   "text": "const hsh = (x, y, z) => { const s = Math.sin(x*127.1 + y*311.7 + z*74.7)*43758.5453; return s - Math.floor(s); };"
+  },
+  {
+   "lines": [
+    1706,
+    6378
+   ],
+   "text": "const vn3 = (x, y, z) => { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = x-ix, fy = y-iy, fz = "
+  },
+  {
+   "lines": [
+    1707,
+    6379
+   ],
+   "text": "const sx = fx*fx*(3-2*fx), sy = fy*fy*(3-2*fy), sz = fz*fz*(3-2*fz); let r = 0;"
+  },
+  {
+   "lines": [
+    1708,
+    6380
+   ],
+   "text": "for(let a=0;a<2;a++) for(let b=0;b<2;b++) for(let c=0;c<2;c++) r += hsh(ix+a, iy+b, iz+c) * (a?sx:1-sx) * (b?sy:1-sy) * "
+  },
+  {
+   "lines": [
+    1726,
+    6411
+   ],
+   "text": "v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);"
+  },
+  {
+   "lines": [
+    1734,
+    6421,
+    6458
+   ],
+   "text": "g.setAttribute(\"position\", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute(\"normal\", new THREE.Float32BufferAt"
+  },
+  {
+   "lines": [
+    1735,
+    6422
+   ],
+   "text": "g.setAttribute(\"aObj\", new THREE.Float32BufferAttribute(ob, 3)); g.setIndex(idx); g.computeBoundingSphere();"
+  },
+  {
+   "lines": [
+    1742,
+    6430
+   ],
+   "text": ".replace(\"#include <map_fragment>\", `{ vec3 bw = pow(abs(normalize(vObjN)), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);"
+  },
+  {
+   "lines": [
+    1744,
+    6432
+   ],
+   "text": "vec4 tx = texture2D(map, q.zy)*bw.x + texture2D(map, q.xz)*bw.y + texture2D(map, q.xy)*bw.z;"
+  },
+  {
+   "lines": [
+    1751,
+    6423
+   ],
+   "text": "g.setAttribute(\"uv\", new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2), 2));"
+  }
+ ],
+ "debugLogging": {
+  "count": 64,
+  "sample": [
+   {
+    "line": 525,
+    "text": "function(){ try { if(onError) return onError.apply(this, arguments); else console.warn(\"asset failed\", url); } finally { fin(); } }); }; });"
+   },
+   {
+    "line": 581,
+    "text": "if(n !== 6) console.warn(\"legacy lights: only \" + n + \"/6 patches applied\");"
+   },
+   {
+    "line": 907,
+    "text": "} else console.warn(\"shadow filter: r187 PCF block not found, keeping its 5 taps\");"
+   },
+   {
+    "line": 991,
+    "text": "}catch(e){ console.warn(\"light pass failed, shafts off\", e && e.message, e && e.stack && e.stack.split(\"\\n\")[1]); L.ok = false; }   /* DBG i"
+   },
+   {
+    "line": 1098,
+    "text": "DBG(\"webgl context lost\");"
+   },
+   {
+    "line": 1102,
+    "text": "DBG(\"webgl context restored\");"
+   },
+   {
+    "line": 1679,
+    "text": "DBG(\"real trees\", TR.pos.length/3, \"trunk verts\", LF.pos.length/12, \"leaf cards\", FR.idx.length/6, \"frond quads\");"
+   },
+   {
+    "line": 2180,
+    "text": "}catch(e){ DBG(\"normalFromTex failed\", e && e.message); out = null; }"
+   }
+  ]
+ },
+ "emptyCatch": [
+  {
+   "line": 1099,
+   "text": "try{ const el = $(\"ctxLost\"); if(el) el.classList.remove(\"hide\"); }catch(e2){}"
+  },
+  {
+   "line": 1106,
+   "text": "}catch(e2){}"
+  },
+  {
+   "line": 1113,
+   "text": "try{ if(AU.ctx && AU.ctx.state === \"suspended\") AU.ctx.resume(); }catch(e2){}"
+  },
+  {
+   "line": 4155,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 5016,
+   "text": "try{ window.HAT_SEAT = HAT_SEAT; window.HAT_TILT_MAX = HAT_TILT_MAX; window.HAT_CLEAR = HAT_CLEAR; window.HAT_FIT = HAT_FIT; }catch(e){}"
+  },
+  {
+   "line": 5400,
+   "text": "try{ window.narrowStance = narrowStance; }catch(e){}"
+  },
+  {
+   "line": 5441,
+   "text": "try{ window.levelClipHeads = levelClipHeads; }catch(e){}"
+  },
+  {
+   "line": 5469,
+   "text": "try{ window.applyOutfit = applyOutfit; window.applyHeadwear = applyHeadwear; }catch(e){}"
+  },
+  {
+   "line": 5484,
+   "text": "try{ const u = new URL(location.href); u.searchParams.delete(\"reset\"); history.replaceState(null, \"\", u); }catch(e){}"
+  },
+  {
+   "line": 5488,
+   "text": "try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){}"
+  },
+  {
+   "line": 5496,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 5500,
+   "text": "try{ localStorage.removeItem(SAVE_KEY); }catch(e){}"
+  },
+  {
+   "line": 5502,
+   "text": "else if(window.storage && window.storage.set) await window.storage.set(SAVE_KEY, \"\"); }catch(e){}"
+  },
+  {
+   "line": 5506,
+   "text": "try{ localStorage.setItem(SAVE_KEY, s); }catch(e){}"
+  },
+  {
+   "line": 5507,
+   "text": "try{ if(window.storage && window.storage.set) await window.storage.set(SAVE_KEY, s); }catch(e){}"
+  },
+  {
+   "line": 5532,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 5581,
+   "text": "function glideStop(id){ const a = glideAnim[id]; if(a){ glideAnim[id] = null; try{ a.cancel(); }catch(e){} } }"
+  },
+  {
+   "line": 5608,
+   "text": "try{ a.cancel(); }catch(e){} card.style.transition = \"\"; };"
+  },
+  {
+   "line": 5628,
+   "text": "let ql = \"\"; try{ const o = CUR ? objectiveOf(CUR) : null; if(o) ql = o.label; }catch(e){}"
+  },
+  {
+   "line": 5639,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 7323,
+   "text": "if(PARTMERGE){ try{ mergePartsByMaterial(g, g); }catch(e){} }   /* the body and its two feelers are one opaque mesh (one material, one geome"
+  },
+  {
+   "line": 8416,
+   "text": "for(const k of Object.keys(I)){ if(k === \"scene\" || k === \"cfg\" || k === \"W\") continue; try{ scan(I[k], 0); }catch(e){} } }"
+  },
+  {
+   "line": 10818,
+   "text": "try{ gradePass.uniforms.airCol.value.copy(fogCol); }catch(e){}"
+  },
+  {
+   "line": 12543,
+   "text": "}catch(e){}"
+  },
+  {
+   "line": 14072,
+   "text": "if(CUR === I){ try{ gradePass.uniforms.airCol.value.copy(fog.color); }catch(e){} }"
+  },
+  {
+   "line": 14562,
+   "text": "if(CUR === I){ try{ gradePass.uniforms.airCol.value.copy(fog.color); }catch(e){} }"
+  },
+  {
+   "line": 15160,
+   "text": "let par = false; try { par = !!(renderer.extensions && renderer.extensions.has(\"KHR_parallel_shader_compile\")); } catch(e){}"
+  },
+  {
+   "line": 15347,
+   "text": "try{ if(CUR && CUR.W) CUR.W.active = false; }catch(e){}"
+  },
+  {
+   "line": 15396,
+   "text": "try{ if(CUR && CUR.W) CUR.W.active = false; }catch(e){}"
+  },
+  {
+   "line": 15576,
+   "text": "try{ ctxBack = sessionStorage.getItem(\"lala:ctxIsland\"); sessionStorage.removeItem(\"lala:ctxIsland\"); }catch(e){}"
+  }
+ ]
+}
+rc=0
+rc=0
