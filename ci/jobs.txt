@@ -1,0 +1,8 @@
+echo ==NEW overhead; node qa/overhead.mjs; echo rc=$?
+echo ==NEW overhead b; node qa/overhead.mjs; echo rc=$?
+echo ==NEW camera; node qa/camera.mjs; echo rc=$?
+echo ==NEW determinism; node qa/determinism.mjs; echo rc=$?; echo ==NEW b; node qa/determinism.mjs; echo rc=$?
+echo ==OLD determinism; QA_ROOT=$BASE node qa/determinism.mjs; echo rc=$?; echo ==OLD b; QA_ROOT=$BASE node qa/determinism.mjs; echo rc=$?
+export AB_DIR=$PWD/qa/out; node qa/instab.mjs --query=trees=A --tag=new --islands=town
+export AB_DIR=$PWD/qa/out; QA_ROOT=$BASE node qa/instab.mjs --tag=old --islands=town
+export AB_DIR=$PWD/qa/out; QA_ROOT=$BASE node qa/instab.mjs --tag=old2 --islands=town
