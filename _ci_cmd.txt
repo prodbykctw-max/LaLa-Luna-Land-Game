@@ -1,0 +1,1 @@
+echo ==NEW vmat; node qa/vmat.mjs; echo rc=$?; echo ==OLD vmat; QA_ROOT=$BASE node qa/vmat.mjs; echo rc=$?; mkdir -p qa/out/old; cp -r $BASE/qa/out/. qa/out/old/ 2>/dev/null; true
