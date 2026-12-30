@@ -1,0 +1,94 @@
+==NEW float
+   in motion: 0 of 4 states off the ground
+
+== hub: 9 characters, 0 not touching the ground
+   in motion: 2 of 14 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== green: 14 characters, 1 not touching the ground
+   FLOAT       2u   ground   2.64  foot   4.65   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== gr: 12 characters, 1 not touching the ground
+   FLOAT    2.01u   ground   0.44  foot   2.45   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== sanity: 12 characters, 1 not touching the ground
+   FLOAT       2u   ground   0.44  foot   2.45   Ollie the postman
+   in motion: 25 of 41 states off the ground:
+     FLOAT    2.02u  Ollie the postman [idle]
+     FLOAT    2.02u  Ollie the postman [walking]
+     SUNK    -1.34u  crowd:fan10 [idle]
+     SUNK    -1.34u  crowd:fan10 [walking]
+     SUNK    -1.05u  crowd:fan12 [idle]
+     SUNK    -1.05u  crowd:fan12 [walking]
+     SUNK    -0.91u  crowd:fan3 [walking]
+     SUNK    -0.91u  crowd:fan3 [idle]
+     SUNK    -0.81u  crowd:fan5 [idle]
+     SUNK    -0.81u  crowd:fan5 [walking]
+
+== town: 50 characters, 9 not touching the ground
+   FLOAT    2.01u   ground   1.55  foot   3.55   Ollie the postman
+   SUNK    -0.91u   ground   6.48  foot   5.57   crowd:fan3
+   SUNK    -0.63u   ground   3.17  foot   2.55   crowd:fan5
+   SUNK    -0.61u   ground   8.02  foot   7.41   crowd:fan12
+   SUNK    -0.57u   ground   9.86  foot    9.3   crowd:fan2
+   SUNK    -0.45u   ground   6.17  foot   5.72   crowd:fan5
+   SUNK    -0.38u   ground   9.88  foot   9.51   crowd:fan5
+   SUNK    -0.29u   ground   2.25  foot   1.96   Lala
+   SUNK    -0.22u   ground   5.91  foot   5.69   crowd:fan7
+rc=0
+==OLD float
+   in motion: 0 of 4 states off the ground
+
+== hub: 9 characters, 0 not touching the ground
+   in motion: 2 of 14 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== green: 14 characters, 1 not touching the ground
+   FLOAT    2.02u   ground   2.71  foot   4.73   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.02u  Ollie the postman [idle]
+
+== gr: 12 characters, 1 not touching the ground
+   FLOAT    1.93u   ground   0.16  foot   2.09   Ollie the postman
+   in motion: 2 of 10 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+
+== sanity: 12 characters, 1 not touching the ground
+   FLOAT       2u   ground   0.37  foot   2.37   Ollie the postman
+   in motion: 26 of 41 states off the ground:
+     FLOAT    2.02u  Ollie the postman [walking]
+     FLOAT    2.01u  Ollie the postman [idle]
+     SUNK    -1.37u  crowd:fan12 [idle]
+     SUNK    -1.37u  crowd:fan12 [walking]
+     SUNK    -1.21u  crowd:fan1 [idle]
+     SUNK    -1.21u  crowd:fan1 [walking]
+     SUNK     -1.1u  crowd:fan4 [idle]
+     SUNK     -1.1u  crowd:fan4 [walking]
+     SUNK    -1.02u  crowd:fan8 [walking]
+     SUNK    -1.02u  crowd:fan8 [idle]
+
+== town: 50 characters, 12 not touching the ground
+   FLOAT    1.93u   ground   3.05  foot   4.98   Ollie the postman
+   SUNK    -0.77u   ground   5.22  foot   4.44   crowd:fan8
+   SUNK    -0.47u   ground   3.02  foot   2.55   crowd:fan12
+   SUNK    -0.43u   ground   7.49  foot   7.06   crowd:fan2
+   SUNK    -0.33u   ground   4.42  foot    4.1   crowd:fan4
+   SUNK    -0.29u   ground   2.25  foot   1.96   Lala
+   SUNK    -0.26u   ground    9.4  foot   9.14   crowd:fan11
+   SUNK    -0.26u   ground   2.09  foot   1.83   crowd:fan3
+   SUNK    -0.25u   ground   5.82  foot   5.57   crowd:fan3
+   SUNK    -0.24u   ground   9.53  foot    9.3   crowd:fan2
+   SUNK     -0.2u   ground   2.02  foot   1.82   crowd:fan4
+   SUNK    -0.17u   ground   1.97  foot    1.8   crowd:fan6
+rc=0
+rc=0
