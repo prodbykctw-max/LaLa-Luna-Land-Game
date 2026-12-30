@@ -1,0 +1,139 @@
+==NEW determinism
+[det] hub: seeded MATCH (c80ed649 / c80ed649, 355 meshes) · ?seed=random differs true · other seed differs true · creatures still drift true
+[det] green: seeded MATCH (cd542c9f / cd542c9f, 556 meshes) · ?seed=random differs true · other seed differs true · creatures still drift true
+[det] gr: seeded MATCH (298e9b34 / 298e9b34, 406 meshes) · ?seed=random differs true · other seed differs true · creatures still drift false
+[det] sanity: seeded MATCH (cd5decf9 / cd5decf9, 412 meshes) · ?seed=random differs true · other seed differs true · creatures still drift true
+[det] town: seeded DIFFER (fc820d34 / a3885722, 704 meshes) · ?seed=random differs true · other seed differs true · creatures still drift false
+{
+ "hub": {
+  "seeded": {
+   "runA": "c80ed649",
+   "runB": "c80ed649",
+   "meshesA": 355,
+   "meshesB": 355,
+   "MATCH": true
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": true
+ },
+ "green": {
+  "seeded": {
+   "runA": "cd542c9f",
+   "runB": "cd542c9f",
+   "meshesA": 556,
+   "meshesB": 556,
+   "MATCH": true
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": true
+ },
+ "gr": {
+  "seeded": {
+   "runA": "298e9b34",
+   "runB": "298e9b34",
+   "meshesA": 406,
+   "meshesB": 406,
+   "MATCH": true
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": false
+ },
+ "sanity": {
+  "seeded": {
+   "runA": "cd5decf9",
+   "runB": "cd5decf9",
+   "meshesA": 412,
+   "meshesB": 412,
+   "MATCH": true
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": true
+ },
+ "town": {
+  "seeded": {
+   "runA": "fc820d34",
+   "runB": "a3885722",
+   "meshesA": 704,
+   "meshesB": 679,
+   "MATCH": false
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": false
+ }
+}
+rc=0
+==OLD determinism
+[det] hub: seeded MATCH (c80ed649 / c80ed649, 355 meshes) · ?seed=random differs true · other seed differs true · creatures still drift true
+[det] green: seeded DIFFER (433304bc / cd542c9f, 557 meshes) · ?seed=random differs true · other seed differs true · creatures still drift true
+[det] gr: seeded MATCH (298e9b34 / 298e9b34, 406 meshes) · ?seed=random differs true · other seed differs true · creatures still drift true
+[det] sanity: seeded DIFFER (b0e8c121 / c6964619, 411 meshes) · ?seed=random differs true · other seed differs true · creatures still drift false
+[det] town: seeded DIFFER (3db48642 / 7500b0ca, 680 meshes) · ?seed=random differs true · other seed differs true · creatures still drift false
+{
+ "hub": {
+  "seeded": {
+   "runA": "c80ed649",
+   "runB": "c80ed649",
+   "meshesA": 355,
+   "meshesB": 355,
+   "MATCH": true
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": true
+ },
+ "green": {
+  "seeded": {
+   "runA": "433304bc",
+   "runB": "cd542c9f",
+   "meshesA": 557,
+   "meshesB": 556,
+   "MATCH": false
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": true
+ },
+ "gr": {
+  "seeded": {
+   "runA": "298e9b34",
+   "runB": "298e9b34",
+   "meshesA": 406,
+   "meshesB": 406,
+   "MATCH": true
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": true
+ },
+ "sanity": {
+  "seeded": {
+   "runA": "b0e8c121",
+   "runB": "c6964619",
+   "meshesA": 411,
+   "meshesB": 413,
+   "MATCH": false
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": false
+ },
+ "town": {
+  "seeded": {
+   "runA": "3db48642",
+   "runB": "7500b0ca",
+   "meshesA": 680,
+   "meshesB": 680,
+   "MATCH": false
+  },
+  "unseededDiffers": true,
+  "otherSeedDiffers": true,
+  "creatureDrift": false
+ }
+}
+rc=0
+rc=0
